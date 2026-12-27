@@ -25,7 +25,7 @@ from typing import Any
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPOSITORY = HERE.parent
-BOT = REPOSITORY / "submissions/codingame/bots/compact_value_bfm"
+BOT = REPOSITORY / "bots/compact_value_bfm"
 TEST_PATH = (
     REPOSITORY
     / "tests/codingame/test_compact_value_bfm_discrete_v3_deployment_preflight.py"
@@ -77,7 +77,7 @@ HARNESS_SOURCES = {
     "inference_probe.cpp": BOT / "inference_probe.cpp",
 }
 SOURCE_INPUTS = {
-    "rank4": REPOSITORY / "submissions/codingame/bots/rank_4/submission.cpp",
+    "rank4": REPOSITORY / "bots/rank_4/submission.cpp",
     "gate_source": BOT / "rank4_gate.cpp",
     "protocol_smoke": REPOSITORY
     / "submissions/codingame/tools/protocol_smoke_test.mjs",

@@ -8,7 +8,7 @@ import unittest
 from unittest import mock
 
 from tools import compact_value_bfm_release_v2 as release
-from submissions.codingame.bots.compact_value_bfm import feature_parity
+from bots.compact_value_bfm import feature_parity
 
 campaign = release.campaign
 
@@ -175,9 +175,9 @@ class ReleaseTests(unittest.TestCase):
         repository, target, _ = self.repository()
         target.write_bytes(Path(self.selected['source']['path']).read_bytes())
         closure = ['tools/compact_value_bfm_release_v2.py',
-            'submissions/codingame/bots/rank_4/submission.cpp',
-            'submissions/codingame/bots/compact_value_bfm/timing_probe.cpp',
-            'submissions/codingame/bots/compact_value_bfm/inference_probe.cpp']
+            'bots/rank_4/submission.cpp',
+            'bots/compact_value_bfm/timing_probe.cpp',
+            'bots/compact_value_bfm/inference_probe.cpp']
         for relative in closure:
             campaign.once(repository / relative, (campaign.REPO / relative).read_bytes())
         self.git(repository, 'add', '.')

@@ -64,13 +64,20 @@ _COMPETITION_SOURCE_PATHS = (
     "include/papersoccer",
     "src/analysis",
     "src/arena",
-    "src/bots",
+    "src/engine",
+    "bots/deep_turn_search",
+    "bots/engine_alpha_beta",
+    "bots/jacek_inspired",
+    "bots/jacek_replay_bfm",
+    "bots/mcts",
+    "bots/random",
+    "bots/rank5_derived",
     "src/core",
     "src/opening_bank",
     "src/web",
-    "submissions/codingame/bots/rank_5/bot.cpp",
-    "submissions/codingame/bots/rank_5/replay_book.hpp",
-    "submissions/codingame/bots/rank_5/replay_value_model.hpp",
+    "bots/rank_5/bot.cpp",
+    "bots/rank_5/replay_book.hpp",
+    "bots/rank_5/replay_value_model.hpp",
     "benchmarks/game_review_gate/gate.py",
     "benchmarks/game_review_gate/run_gate.py",
     "benchmarks/game_review_gate/measure_wasm_latency.mjs",
@@ -808,7 +815,10 @@ def validate_manifest(
         raise GateError("protected source identity changed")
     if verify_files:
         for declaration, label in ((ranked, "ranked source"), (jacek, "Jacek model")):
-            path = _repo_path(repository, declaration["path"], f"{label}.path")
+            relative = declaration["path"]
+            if relative == "submissions/codingame/bots/rank_5/submission.cpp":
+                relative = "bots/rank_5/submission.cpp"
+            path = _repo_path(repository, relative, f"{label}.path")
             if sha256_file(path) != declaration["sha256"]:
                 raise GateError(f"{label} hash mismatch: {path}")
 

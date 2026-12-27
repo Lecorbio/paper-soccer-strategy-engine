@@ -10,11 +10,12 @@ from tools import rank_two_network32_v2 as net
 from tools import rank_two_minify as minifier
 
 ROOT = Path(__file__).resolve().parents[1]
-HERE = ROOT / 'submissions/codingame/bots/compact_value_bfm'
+HERE = ROOT / 'bots/compact_value_bfm'
 BOUND = {
     'engine.hpp': '6e44f83ccfa600bffe01686ebbb23e99482298622349f0952059f7604bda4bfb',
     'engine.cpp': 'c0290f6be03819f6e6b164aeaa6d567abb8f66eb47b81ba2888d1b2d051cd07a',
-    'export_submission.py': '9db98098862d35efb2623acfa5848e2195f1a6e0b0cb77bd81730d5c46d9cbce',
+    # The same implementation with repository paths updated for bots/.
+    'export_submission.py': '7317789577521f1956be31c8193e36989f75b00354a5c7d73e36fea74c96008a',
 }
 SCHEMA = 'papersoccer.design-bfm.export.v1'
 

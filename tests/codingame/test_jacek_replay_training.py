@@ -64,9 +64,19 @@ class JacekReplayTrainingTests(unittest.TestCase):
             "corpus": ROOT / "tools" / "jacek_replay_corpus.py",
             "features": ROOT / "tools" / "jacek_replay_features.py",
         }
+        # The bootstrap predates the move to bots/. Keep its actual producer
+        # hash and independently pin the reader with legacy path resolution.
+        self.assertEqual(
+            manifest["tool_sha256"]["corpus"],
+            "2374e4891e4287ceaa1e855d15966e877d2738a1d3cd1b9c88d6555bfd76d4a5",
+        )
+        expected_tools = dict(
+            manifest["tool_sha256"],
+            corpus="d7cf0854ce87212f5f13d386077b0c1252dc8f2f68d6afe2ccd74ef14e73a23e",
+        )
         for name, path in source_paths.items():
             self.assertEqual(
-                manifest["tool_sha256"][name], hashlib.sha256(path.read_bytes()).hexdigest()
+                expected_tools[name], hashlib.sha256(path.read_bytes()).hexdigest()
             )
         active = np.asarray(
             training.features.encode_active(training.features.ReplayState()),

@@ -63,8 +63,8 @@ LATER_LIMIT_MS = 180.0
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 COMMIT_RE = re.compile(r"[0-9a-f]{40}")
 
-BOT_RELATIVE = pathlib.Path("submissions/codingame/bots/compact_value_bfm")
-RANK4_RELATIVE = pathlib.Path("submissions/codingame/bots/rank_4/submission.cpp")
+BOT_RELATIVE = pathlib.Path("bots/compact_value_bfm")
+RANK4_RELATIVE = pathlib.Path("bots/rank_4/submission.cpp")
 COMPACT_TEST_RELATIVE = pathlib.Path("tests/codingame")
 COMPACT_TEST_PATTERN = "test_compact_value_bfm*.py"
 SOURCE_CLOSURE = (

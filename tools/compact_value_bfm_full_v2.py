@@ -19,7 +19,7 @@ from tools import compact_value_bfm_stream_v2 as positions
 from tools import compact_value_bfm_labels_v2 as labels
 from tools import compact_value_bfm_pilot_gate_v2 as gate
 from tools import compact_value_bfm_intervention_v2 as intervention
-from submissions.codingame.bots.compact_value_bfm import rank4_gate_support
+from bots.compact_value_bfm import rank4_gate_support
 
 
 def admitted_pilot(context,phase):

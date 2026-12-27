@@ -64,5 +64,5 @@ gate errors, and source artifact hashes. Raw receipts, weights, data, and games
 remain in the retained local campaign namespace
 `results/compact_value_bfm/compact-value-bfm-trained-v2/`. This compact record
 supports checking the reported arithmetic; it cannot reproduce training
-without those local inputs. The [implementation contract](../../docs/compact-value-bfm-trained-v2.md)
+without those local inputs. The [implementation contract](../../docs/archive/compact-value/trained-v2.md)
 documents the original execution and qualification requirements.

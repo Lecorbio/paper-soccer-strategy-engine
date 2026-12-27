@@ -1,6 +1,6 @@
 #define PAPER_SOCCER_TURN_ACTION_V2_NO_MAIN
 #define turn_action_v2 jacek_replay_continuation_teacher
-#include "../submissions/codingame/bots/rank_4/bot.cpp"
+#include "../bots/rank_4/bot.cpp"
 #undef turn_action_v2
 
 #if defined(__GNUC__) && !defined(__clang__)
@@ -17,7 +17,7 @@ using namespace
 
 #define PAPER_SOCCER_TURN_ACTION_V2_NO_MAIN
 #define turn_action_v2 jacek_replay_continuation_jacek_nn
-#include "../submissions/codingame/bots/jacek_nn/bot.cpp"
+#include "../bots/jacek_nn/bot.cpp"
 #undef turn_action_v2
 
 #include "papersoccer/bot.hpp"

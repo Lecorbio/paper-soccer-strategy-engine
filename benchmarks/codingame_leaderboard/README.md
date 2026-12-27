@@ -22,6 +22,13 @@ This checks that all 22 CMake-registered generated submissions are represented
 by the 22-entrant roster. Source hashes must be current, and the seeded schedule
 must retain all frozen balance properties.
 
+The roster and tournament retain the original paths and documentation URLs.
+For each entrant or alias, validation maps its recorded
+`submissions/codingame/bots/<id>/submission.cpp` to the current
+[`bots/<id>/submission.cpp`](../../bots/README.md) and checks those bytes
+against the recorded SHA-256. The website updates the links when displaying
+the standings, leaving the published snapshot unchanged.
+
 ## Run or resume
 
 Build the Release referee and all submission executables, then run games

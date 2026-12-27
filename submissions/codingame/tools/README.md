@@ -15,7 +15,7 @@ Every bot has a `submission.json` descriptor. For generated bots, the tool reads
 headers, and checks the source-size limit. `--check` rejects stale output instead
 of rewriting it.
 
-The [quantized alpha-beta bot](../bots/quantized_alpha_beta/README.md) is a
+The [quantized alpha-beta bot](../../../bots/quantized_alpha_beta/README.md) is a
 standalone snapshot. Both normal invocation and `--check` verify its hash,
 ASCII encoding, and size without changing the source. It has no concatenation
 or model-generation step.
@@ -48,7 +48,7 @@ the matching ignored raw result tree and sealed-final ledger described in
 ```sh
 python3 submissions/codingame/tools/analyze_arena.py AGENT_ID --pretty
 python3 submissions/codingame/tools/screen_replay_book.py \
-  AGENT_ID submissions/codingame/bots/BOT_NAME/replay_book.json
+  AGENT_ID bots/BOT_NAME/replay_book.json
 ```
 
 The first command downloads completed public battles and summarizes opponents

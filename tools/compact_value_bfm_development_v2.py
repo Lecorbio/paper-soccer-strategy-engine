@@ -28,9 +28,9 @@ from tools import compact_value_bfm_full_selection_v2 as full_selection
 from tools import compact_value_bfm_opponent_suite_v2 as suite
 from tools import compact_value_bfm_search_v2 as search
 from tools import compact_value_bfm_teacher_training as maintained
-from submissions.codingame.bots.compact_value_bfm import rank4_gate_support as gate
+from bots.compact_value_bfm import rank4_gate_support as gate
 
-GATE_SOURCE = campaign.REPO / 'submissions/codingame/bots/compact_value_bfm/rank4_gate_trajectories.cpp'
+GATE_SOURCE = campaign.REPO / 'bots/compact_value_bfm/rank4_gate_trajectories.cpp'
 
 POLICY = {
     'schema': campaign.ID + '.development-policy.v2', 'pairs': 500,

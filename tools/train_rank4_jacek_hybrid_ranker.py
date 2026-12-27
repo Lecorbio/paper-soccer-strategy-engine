@@ -765,19 +765,19 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
         "--hybrid-source",
         type=pathlib.Path,
         default=pathlib.Path(
-            "submissions/codingame/bots/rank_4_jacek_hybrid/submission.cpp"
+            "bots/rank_4_jacek_hybrid/submission.cpp"
         ),
     )
     parser.add_argument(
         "--teacher-source",
         type=pathlib.Path,
-        default=pathlib.Path("submissions/codingame/bots/rank_4/submission.cpp"),
+        default=pathlib.Path("bots/rank_4/submission.cpp"),
     )
     parser.add_argument(
         "--residual-model",
         type=pathlib.Path,
         default=pathlib.Path(
-            "submissions/codingame/bots/rank_4/teacher_residual_model.json"
+            "bots/rank_4/teacher_residual_model.json"
         ),
     )
     # Rank-4's non-mate value scale is 100,000, so 10,000 is a 0.10 margin.

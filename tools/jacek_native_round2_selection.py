@@ -29,17 +29,20 @@ from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 EXPORTER_DIRECTORY = ROOT / "submissions" / "codingame" / "tools"
-if str(EXPORTER_DIRECTORY) in sys.path:
-    sys.path.remove(str(EXPORTER_DIRECTORY))
-sys.path.insert(0, str(EXPORTER_DIRECTORY))
+for directory in (ROOT / "tools", EXPORTER_DIRECTORY):
+    if str(directory) in sys.path:
+        sys.path.remove(str(directory))
+    sys.path.insert(0, str(directory))
+import jacek_native_corpus as corpus  # noqa: E402
 import generate_jacek_native_model as round1_exporter  # noqa: E402
 import generate_jacek_native_model_round2 as round2_exporter  # noqa: E402
 
-for module, expected_name in (
-    (round1_exporter, "generate_jacek_native_model.py"),
-    (round2_exporter, "generate_jacek_native_model_round2.py"),
+for module, source_path in (
+    (corpus, ROOT / "tools" / "jacek_native_corpus.py"),
+    (round1_exporter, EXPORTER_DIRECTORY / "generate_jacek_native_model.py"),
+    (round2_exporter, EXPORTER_DIRECTORY / "generate_jacek_native_model_round2.py"),
 ):
-    expected_path = (EXPORTER_DIRECTORY / expected_name).resolve()
+    expected_path = source_path.resolve()
     actual_path = pathlib.Path(getattr(module, "__file__", "")).resolve()
     if actual_path != expected_path:
         raise ImportError(
@@ -738,7 +741,7 @@ def _reject_self_referential_baseline(
 def _source_identities() -> list[dict[str, str]]:
     result = []
     for relative in GATE_SOURCE_PATHS:
-        path = ROOT / relative
+        path = corpus.build_path(ROOT, relative)
         if not path.is_file():
             raise SelectionError(f"gate source is missing: {relative}")
         result.append({"path": relative, "sha256": _sha256(path.read_bytes())})

@@ -29,15 +29,15 @@ from tools import compact_value_bfm_upload as maintained
 
 PUBLICATION_SCHEMA = campaign.ID + '.ci-source-publication.v2'
 CI_SCHEMA = campaign.ID + '.github-ci-evidence.v2'
-SUPPORTED_SOURCE = 'submissions/codingame/bots/compact_value_bfm/submission.cpp'
-RELEASE_SOURCE = 'submissions/codingame/bots/compact_value_bfm/trained_v2_candidate.cpp'
+SUPPORTED_SOURCE = 'bots/compact_value_bfm/submission.cpp'
+RELEASE_SOURCE = 'bots/compact_value_bfm/trained_v2_candidate.cpp'
 SUPPORTED_SOURCES = (SUPPORTED_SOURCE, RELEASE_SOURCE)
 COVERAGE_PATHS = ('.github/workflows/' + maintained.WORKFLOW_FILE, 'CMakeLists.txt',
                   'scripts/build-and-test.sh',
-                  'submissions/codingame/bots/compact_value_bfm/submission_test.cpp')
+                  'bots/compact_value_bfm/submission_test.cpp')
 RELEASE_COVERAGE_PATHS = ('cmake/CompactCandidateChecks.cmake',
-    'submissions/codingame/bots/compact_value_bfm/feature_probe.cpp',
-    'submissions/codingame/bots/compact_value_bfm/inference_probe.cpp')
+    'bots/compact_value_bfm/feature_probe.cpp',
+    'bots/compact_value_bfm/inference_probe.cpp')
 COMMIT_RE = re.compile(r'[0-9a-f]{40}')
 SHA_RE = re.compile(r'[0-9a-f]{64}')
 

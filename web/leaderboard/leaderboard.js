@@ -181,13 +181,27 @@
     }
   }
 
+  function botDocumentationUrl({id, documentationUrl}) {
+    // Keep the frozen snapshot intact and redirect only its two GitHub link formats.
+    const repository = "https://github.com/Lecorbio/paper-soccer-strategy-engine";
+    if (/^[a-z0-9_]+$/.test(id)) {
+      if (documentationUrl === `${repository}/blob/main/submissions/codingame/bots/${id}/README.md`) {
+        return `${repository}/blob/main/bots/${id}/README.md`;
+      }
+      if (documentationUrl === `${repository}/tree/main/submissions/codingame/bots/${id}`) {
+        return `${repository}/tree/main/bots/${id}`;
+      }
+    }
+    return documentationUrl;
+  }
+
   function createBotIdentity(doc, entrant, withRank) {
     const wrapper = createElement(doc, "div", "bot-identity");
     const name = typeof entrant.documentationUrl === "string" && entrant.documentationUrl
       ? createElement(doc, "a", "bot-name", entrant.displayName)
       : createElement(doc, "span", "bot-name", entrant.displayName);
     if (name.tagName === "A") {
-      name.href = entrant.documentationUrl;
+      name.href = botDocumentationUrl(entrant);
     }
     const metadata = createElement(
       doc,

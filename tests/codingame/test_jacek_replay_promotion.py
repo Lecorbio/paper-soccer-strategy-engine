@@ -836,13 +836,13 @@ class JacekReplayPromotionTests(unittest.TestCase):
             ).hexdigest()
             source_paths = {
                 "rank4_control_sha256": ROOT
-                / "submissions/codingame/bots/rank_4/submission.cpp",
+                / "bots/rank_4/submission.cpp",
                 "rank4_engine_sha256": ROOT
-                / "submissions/codingame/bots/rank_4/bot.cpp",
+                / "bots/rank_4/bot.cpp",
                 "neural_puct_control_sha256": ROOT
-                / "submissions/codingame/bots/neural_puct/submission.cpp",
+                / "bots/neural_puct/submission.cpp",
                 "neural_puct_engine_sha256": ROOT
-                / "submissions/codingame/bots/neural_puct/bot.cpp",
+                / "bots/neural_puct/bot.cpp",
                 "rank4_adapter_sha256": ROOT
                 / "tools/jacek_replay_bfm_rank4_control.cpp",
                 "neural_puct_adapter_sha256": ROOT

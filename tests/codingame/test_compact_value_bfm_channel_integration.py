@@ -24,7 +24,7 @@ os.environ['PAPERSOCCER_COMPACT_TRAINING_THREADS_FIXED_BEFORE_NUMPY'] = '1'
 from tools import compact_value_bfm_train as trainer
 
 ROOT = Path(__file__).resolve().parents[2]
-BOT = ROOT / 'submissions/codingame/bots/compact_value_bfm'
+BOT = ROOT / 'bots/compact_value_bfm'
 
 
 def load_module(path, name):

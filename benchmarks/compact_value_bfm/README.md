@@ -2,7 +2,7 @@
 
 Choose the record that matches the campaign:
 
-- [Completed Rank-4 challenger and live diagnostic](../../docs/compact-value-bfm-rank4-campaign-outcome.md)
+- [Completed Rank-4 challenger and live diagnostic](../../docs/archive/compact-value/rank4-campaign-outcome.md)
 - [Closed mandatory-training v2 experiment](TRAINED_V2_OUTCOME.md)
 - [Generic evidence publisher](REPORT.md): its separate publication contract
   remains incomplete; this generated placeholder is preserved for its verifier.

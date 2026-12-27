@@ -63,9 +63,9 @@ files must retain their original bytes.
 
 | Family | What it covers | Documentation |
 | --- | --- | --- |
-| `rank_two_focused_*` | Small-network training, checkpoint conversion, data isolation, and native validation | [Focused-network study](focused-network-campaign.md) |
-| `rank_two_live_eight_*` | Eight-unit models, quantization, timing, and matched live comparisons | [Eight-unit outcome](live-eight-campaign-outcome.md) |
-| `rank_two_live_*` | Historical platform observations, game archives, and comparison windows | [Live comparison protocol](rank-two-live-research.md) |
+| `rank_two_focused_*` | Small-network training, checkpoint conversion, data isolation, and native validation | [Focused-network study](archive/search/focused-network.md) |
+| `rank_two_live_eight_*` | Eight-unit models, quantization, timing, and matched live comparisons | [Eight-unit outcome](archive/arena/live-eight-outcome.md) |
+| `rank_two_live_*` | Historical platform observations, game archives, and comparison windows | [Live comparison protocol](archive/arena/rank-two.md) |
 | `top_three_*` and versioned queue modules | Earlier search experiments and bounded job execution | [Research archive](archive/README.md) |
 
 The [experiment catalog](campaigns.md) records the status of each study. Version

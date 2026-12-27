@@ -102,7 +102,7 @@ def write_round2_run(
     _, compiler = compiler_identity()
     sources = [{
         "path": path,
-        "sha256": hashlib.sha256((ROOT / path).read_bytes()).hexdigest(),
+        "sha256": hashlib.sha256(round1.build_path(ROOT, path).read_bytes()).hexdigest(),
     } for path in corpus.BUILD_SOURCE_PATHS]
     if not matches_local_build:
         sources[0]["sha256"] = (

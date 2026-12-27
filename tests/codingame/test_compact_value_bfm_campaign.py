@@ -18,7 +18,7 @@ assert SPEC is not None and SPEC.loader is not None
 SPEC.loader.exec_module(campaign)
 base = campaign.base
 
-RANK4 = ROOT / "submissions/codingame/bots/rank_4/submission.cpp"
+RANK4 = ROOT / "bots/rank_4/submission.cpp"
 COMMIT = "b" * 40
 
 

@@ -225,7 +225,7 @@ def _fixture() -> tuple[dict, dict, dict, dict, dict, dict]:
             "analysis_contract_path": "benchmarks/flagship_study/analysis_contract.md",
             "analysis_contract_sha256": "2" * 64,
             "protected_artifacts": {
-                "rank5_submission_path": "submissions/codingame/bots/rank_5/submission.cpp",
+                "rank5_submission_path": "bots/rank_5/submission.cpp",
                 "rank5_submission_sha256": studylib.RANK5_SOURCE_SHA256,
                 "jacek_model_path": "models/jacek_article_value_model.json",
                 "jacek_model_sha256": "3" * 64,

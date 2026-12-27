@@ -27,8 +27,8 @@ if __name__ == '__main__':
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from tools import compact_value_bfm_campaign_v2 as campaign
 from tools import compact_value_bfm_qualification as legacy
-from submissions.codingame.bots.compact_value_bfm import live_window as collector
-from submissions.codingame.bots.neural_puct import collect_live_replays as shared
+from bots.compact_value_bfm import live_window as collector
+from bots.neural_puct import collect_live_replays as shared
 
 TARGET=Decimal('44.29750553418035')
 # Public ranking DTOs round/truncate to hundredths. A whole hundredth is a

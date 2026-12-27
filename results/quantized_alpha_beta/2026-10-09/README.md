@@ -1,4 +1,4 @@
-[Competition records](../../README.md) / [Quantized alpha-beta](../../../submissions/codingame/bots/quantized_alpha_beta/README.md)
+[Competition records](../../README.md) / [Quantized alpha-beta](../../../bots/quantized_alpha_beta/README.md)
 
 # Quantized alpha-beta · 9 October 2026
 
@@ -8,7 +8,7 @@ record does not include a rating.
 
 ![CodinGame rank 2 of 212 on 9 October 2026](leaderboard.png)
 
-The [same program](../../../submissions/codingame/bots/quantized_alpha_beta/submission.cpp)
+The [same program](../../../bots/quantized_alpha_beta/submission.cpp)
 had finished its [27 September calibration](../2026-09-27/README.md) in
 third place. The leaderboard changed without a new submission. The September
 games remain the basis for the match statistics.

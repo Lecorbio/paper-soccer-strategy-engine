@@ -15,7 +15,7 @@ SPEC.loader.exec_module(q)
 
 
 COMMIT = "a" * 40
-RANK4 = ROOT / "submissions" / "codingame" / "bots" / "rank_4" / "submission.cpp"
+RANK4 = ROOT / "bots" / "rank_4" / "submission.cpp"
 
 
 def base_summary():

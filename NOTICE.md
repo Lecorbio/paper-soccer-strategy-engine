@@ -9,8 +9,8 @@ the underlying data identified below.
 Some historical experiment artifacts were built from public CodinGame arena
 games involving other participants. The affected material includes:
 
-- `submissions/codingame/bots/*/replay_book.json` and generated replay headers;
-- replay-trained model JSON/headers under `submissions/codingame/bots/`;
+- `bots/*/replay_book.json` and generated replay headers;
+- replay-trained model JSON/headers under `bots/`;
 - `arena_batch_*.json`, arena-loss regressions, and replay-screen reports; and
 - generated `submission.cpp` files to the extent they embed that data.
 
@@ -35,9 +35,9 @@ The Relay project uses its own contest code and fitted network. Its offline
 training used evaluation scores from the public
 [QtPaperSoccer desktop model](https://github.com/jdermont/QtPaperSoccer/tree/256ce57c76aefa2410884452342343fe8c951e58/src)
 by Jacek Dermont (Apache-2.0) on locally generated positions. Relay's
-[teacher adapter](submissions/codingame/research/relay/teacher.hpp) reads that
+[teacher adapter](bots/relay/training/teacher.hpp) reads that
 model for offline experiments. The upstream checkpoint stays outside this
-repository and the contest program. See the [training notes](submissions/codingame/research/relay/README.md)
+repository and the contest program. See the [training notes](bots/relay/training/README.md)
 and the [Apache 2.0 license](https://github.com/jdermont/QtPaperSoccer/blob/256ce57c76aefa2410884452342343fe8c951e58/LICENSE).
 
 The `jacek_native_bfm` and `compact_value_bfm` CodinGame research tracks and
@@ -47,7 +47,7 @@ of public architectural behavior in Jacek Dermont's
 `366d5304c09c2c820bd3ef4ea94624c034b8d955` (2026-03-08). The upstream project
 is Apache-2.0 licensed. Its full license and the adaptation's modification and
 provenance notice are retained in
-`submissions/codingame/bots/jacek_native_bfm/`.
+`bots/jacek_native_bfm/`.
 
 The repository's MIT license does not relicense Apache-licensed upstream
 portions. No upstream network checkpoint or unpublished CodinGame source is

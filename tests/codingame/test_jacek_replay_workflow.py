@@ -690,8 +690,8 @@ class JacekReplayWorkflowLineageTests(unittest.TestCase):
 
     def test_expanded_source_closure_and_release_build_are_recursive(self):
         required = {
-            "src/bots/bot.cpp",
-            "src/bots/mcts_internal.hpp",
+            "src/engine/bot.cpp",
+            "src/engine/mcts_internal.hpp",
             "include/papersoccer/types.hpp",
             "include/papersoccer/geometry.hpp",
             "include/papersoccer/rules.hpp",

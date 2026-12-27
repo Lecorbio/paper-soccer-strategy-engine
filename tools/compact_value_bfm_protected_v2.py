@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools import compact_value_bfm_campaign_v2 as campaign
 from tools import compact_value_bfm_development_v2 as development
 from tools import compact_value_bfm_stream_v2 as stream
-from submissions.codingame.bots.compact_value_bfm import rank4_gate_support as gate
+from bots.compact_value_bfm import rank4_gate_support as gate
 
 POLICY = {
     'schema': campaign.ID + '.protected-policy.v2', 'gates': ['a', 'b'],

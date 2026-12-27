@@ -6,7 +6,7 @@ import unittest
 from tools import compact_value_bfm_timing_instrumentation_v2 as timing
 
 REPO = Path(__file__).resolve().parents[2]
-SOURCE = REPO / 'submissions/codingame/bots/compact_value_bfm/submission.cpp'
+SOURCE = REPO / 'bots/compact_value_bfm/submission.cpp'
 
 
 def original_probe(payload):

@@ -14,7 +14,7 @@ from tools import compact_value_bfm_campaign_v2 as campaign
 from tools import compact_value_bfm_pilot_selection_v2 as selection
 from tools import compact_value_bfm_ranking_store as storage
 from tools import compact_value_bfm_stream_v2 as stream
-from submissions.codingame.bots.compact_value_bfm import rank4_gate_support
+from bots.compact_value_bfm import rank4_gate_support
 
 
 def bound(record, path):

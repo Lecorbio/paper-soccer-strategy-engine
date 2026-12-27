@@ -38,7 +38,7 @@ RUNNER_TEST_PATH = (
     REPOSITORY
     / "tests/codingame/test_compact_value_bfm_discrete_v3_recovery_runner.py"
 )
-BOT_ROOT = REPOSITORY / "submissions/codingame/bots/compact_value_bfm"
+BOT_ROOT = REPOSITORY / "bots/compact_value_bfm"
 RECOVERY_RUNNER_PATH = BOT_ROOT / "discrete_v3_recovery_runner.py"
 
 

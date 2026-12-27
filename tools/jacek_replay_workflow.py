@@ -70,8 +70,8 @@ CANDIDATE_SOURCE_CLOSURE_PATHS = (
     "include/papersoccer/types.hpp",
     "include/papersoccer/geometry.hpp",
     "include/papersoccer/rules.hpp",
-    "src/bots/bot.cpp",
-    "src/bots/mcts_internal.hpp",
+    "src/engine/bot.cpp",
+    "src/engine/mcts_internal.hpp",
     "src/core/geometry.cpp",
     "src/core/rules.cpp",
 )
@@ -269,7 +269,7 @@ def source_closure_sha256(repository: pathlib.Path) -> str:
     repository = repository.resolve()
     candidates = [repository / path for path in CANDIDATE_SOURCE_CLOSURE_PATHS]
     candidates.extend(
-        sorted((repository / "src/bots/jacek_replay_bfm").glob("**/*"))
+        sorted((repository / "bots/jacek_replay_bfm").glob("**/*"))
     )
     files = [path for path in candidates if path.is_file()]
     if not files:

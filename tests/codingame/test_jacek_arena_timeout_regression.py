@@ -9,7 +9,7 @@ import unittest
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BOT = ROOT / "submissions" / "codingame" / "bots" / "jacek_arena_bfm"
+BOT = ROOT / "bots" / "jacek_arena_bfm"
 CASES = BOT / "window001_timeout_regressions.tsv"
 PROBE = BOT / "timeout_regression_probe.cpp"
 EXACT_SOURCE_SHA256 = "3883f4c3f29a32c039492adc6151e94b5dfd84653ce0dfb2383356e7f5e3c9f8"

@@ -8,10 +8,10 @@ import unittest
 from unittest import mock
 
 
-from submissions.codingame.bots.compact_value_bfm import (
+from bots.compact_value_bfm import (
     discrete_v3_development_runner as v3runner,
 )
-from submissions.codingame.bots.compact_value_bfm import (
+from bots.compact_value_bfm import (
     test_development_runner as base_test,
 )
 from tools import compact_value_bfm_discrete_v3_development as development

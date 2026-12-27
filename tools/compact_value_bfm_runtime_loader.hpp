@@ -4,7 +4,7 @@
 #include <memory>
 #include <string>
 
-#include "submissions/codingame/bots/compact_value_bfm/engine.hpp"
+#include "bots/compact_value_bfm/engine.hpp"
 
 namespace papersoccer::compact_value_bfm_runtime {
 

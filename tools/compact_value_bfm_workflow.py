@@ -114,7 +114,7 @@ FORBIDDEN_PATH_MARKERS = (
 
 REPOSITORY = pathlib.Path(__file__).resolve().parents[1]
 TRAINER_PATH = REPOSITORY / "tools/compact_value_bfm_train.py"
-BOT_DIRECTORY = REPOSITORY / "submissions/codingame/bots/compact_value_bfm"
+BOT_DIRECTORY = REPOSITORY / "bots/compact_value_bfm"
 MODEL_EXPORTER_PATH = BOT_DIRECTORY / "export_model.py"
 SUBMISSION_EXPORTER_PATH = BOT_DIRECTORY / "export_submission.py"
 ARCHITECTURE_ORDER = (

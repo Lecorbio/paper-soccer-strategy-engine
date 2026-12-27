@@ -62,4 +62,4 @@ Historical branch names in a frozen protocol are evidence identifiers, not a
 list of active branches. Use the recorded source commit for an audit and a
 new source/input plan for a new experiment. A completed-run metadata check does
 not claim a fresh numerical replay. See [development](development.md) and the
-[rebuild lifecycle](jacek-replay-rebuild.md#completed-runs-and-explicit-replay).
+[rebuild lifecycle](archive/replay/rebuild.md#completed-runs-and-explicit-replay).

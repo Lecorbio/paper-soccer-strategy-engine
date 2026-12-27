@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 
 const toolsDirectory = path.dirname(fileURLToPath(import.meta.url));
 const codingameDirectory = path.resolve(toolsDirectory, "..");
-const botsDirectory = path.join(codingameDirectory, "bots");
 const repositoryRoot = path.resolve(codingameDirectory, "../..");
+const botsDirectory = path.join(repositoryRoot, "bots");
 
 function fail(message) {
   process.stderr.write(`${message}\n`);

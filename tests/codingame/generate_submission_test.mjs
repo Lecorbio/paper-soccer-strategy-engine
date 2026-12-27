@@ -13,7 +13,7 @@ const generator = path.join(root, "submissions/codingame/tools/generate_submissi
 function fixture(run) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "papersoccer-submission-"));
   const tools = path.join(directory, "submissions/codingame/tools");
-  const bot = path.join(directory, "submissions/codingame/bots/fixture");
+  const bot = path.join(directory, "bots/fixture");
   fs.mkdirSync(tools, { recursive: true });
   fs.mkdirSync(bot, { recursive: true });
   const script = path.join(tools, "generate_submission.mjs");
@@ -150,7 +150,7 @@ test("generated submissions still assemble sources and reject a stale --check", 
       allowed_local_includes: [],
       source_limit: 100_000,
     }));
-    fs.writeFileSync(path.join(bot, "sources.txt"), "submissions/codingame/bots/fixture/bot.cpp\n");
+    fs.writeFileSync(path.join(bot, "sources.txt"), "bots/fixture/bot.cpp\n");
     fs.writeFileSync(path.join(bot, "bot.cpp"),
       "// maintained comment\n#include <iostream>\n#include <iostream>\nint main() { return 0; }\n");
     let result = invoke();

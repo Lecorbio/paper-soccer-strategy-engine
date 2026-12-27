@@ -25,7 +25,7 @@
 // frozen Rank-4 implementation.
 #define private public
 #define PAPER_SOCCER_TURN_ACTION_V2_NO_MAIN
-#include "../../submissions/codingame/bots/rank_4/submission.cpp"
+#include "../../bots/rank_4/submission.cpp"
 #undef PAPER_SOCCER_TURN_ACTION_V2_NO_MAIN
 #undef private
 

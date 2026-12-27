@@ -80,21 +80,22 @@ else()
 endif()
 
 add_library(papersoccer_core
+  bots/deep_turn_search/deep_turn_search.cpp
   src/analysis/complete_turn_analysis.cpp
   src/analysis/exact_endgame_solver.cpp
   src/analysis/game_review_session.cpp
-  src/bots/alpha_beta/alpha_beta.cpp
-  src/bots/bot.cpp
-  src/bots/jacek_inspired/jacek_features.cpp
-  src/bots/jacek_inspired/jacek_inspired.cpp
-  src/bots/jacek_inspired/jacek_neural.cpp
-  src/bots/jacek_replay_bfm/features.cpp
-  src/bots/jacek_replay_bfm/jacek_replay_bfm.cpp
-  src/bots/jacek_replay_bfm/model.cpp
-  src/bots/mcts/mcts.cpp
-  src/bots/mcts/tactical_search.cpp
-  src/bots/rank5_derived/rank5_derived.cpp
-  src/bots/random/random_bot.cpp
+  bots/engine_alpha_beta/alpha_beta.cpp
+  src/engine/bot.cpp
+  bots/jacek_inspired/jacek_features.cpp
+  bots/jacek_inspired/jacek_inspired.cpp
+  bots/jacek_inspired/jacek_neural.cpp
+  bots/jacek_replay_bfm/features.cpp
+  bots/jacek_replay_bfm/jacek_replay_bfm.cpp
+  bots/jacek_replay_bfm/model.cpp
+  bots/mcts/mcts.cpp
+  bots/mcts/tactical_search.cpp
+  bots/rank5_derived/rank5_derived.cpp
+  bots/random/random_bot.cpp
   src/core/debug.cpp
   src/core/geometry.cpp
   src/core/match.cpp
@@ -102,7 +103,7 @@ add_library(papersoccer_core
   src/web/web_game.cpp
 )
 target_include_directories(papersoccer_core PUBLIC include)
-target_include_directories(papersoccer_core PRIVATE src/bots)
+target_include_directories(papersoccer_core PRIVATE src/engine bots)
 target_compile_definitions(papersoccer_core PRIVATE
   PAPERSOCCER_GAME_REVIEW_LOCK_PRESENT=${PAPERSOCCER_GAME_REVIEW_LOCK_PRESENT})
 if(EMSCRIPTEN)
@@ -158,19 +159,19 @@ endif()
 
 add_executable(papersoccer_tests
   tests/analysis/game_review_test.cpp
-  tests/bots/alpha_beta/alpha_beta_test.cpp
-  tests/bots/jacek_inspired/jacek_inspired_test.cpp
-  tests/bots/jacek_replay_bfm/jacek_replay_bfm_test.cpp
-  tests/bots/mcts/mcts_test.cpp
-  tests/bots/rank5_derived/rank5_derived_test.cpp
-  tests/bots/random/random_bot_test.cpp
+  bots/engine_alpha_beta/tests/alpha_beta_test.cpp
+  bots/jacek_inspired/tests/jacek_inspired_test.cpp
+  bots/jacek_replay_bfm/tests/jacek_replay_bfm_test.cpp
+  bots/mcts/tests/mcts_test.cpp
+  bots/rank5_derived/tests/rank5_derived_test.cpp
+  bots/random/tests/random_bot_test.cpp
   tests/core/match_test.cpp
   tests/core/rules_test.cpp
   tests/test_main.cpp
   tests/web/web_game_session_test.cpp
 )
 target_link_libraries(papersoccer_tests PRIVATE papersoccer_core)
-target_include_directories(papersoccer_tests PRIVATE src/bots)
+target_include_directories(papersoccer_tests PRIVATE src/engine bots)
 if(EMSCRIPTEN)
   target_compile_definitions(papersoccer_tests PRIVATE
     PAPERSOCCER_SOURCE_DIR="")
@@ -214,7 +215,7 @@ macro(papersoccer_register_codingame_submissions)
     papersoccer_codingame_target_prefix(
       PAPERSOCCER_CODINGAME_PREFIX "${PAPERSOCCER_CODINGAME_BOT}")
     set(PAPERSOCCER_CODINGAME_BOT_DIRECTORY
-      "${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/${PAPERSOCCER_CODINGAME_BOT}")
+      "${CMAKE_CURRENT_SOURCE_DIR}/bots/${PAPERSOCCER_CODINGAME_BOT}")
 
     add_executable(${PAPERSOCCER_CODINGAME_PREFIX}_submission
       "${PAPERSOCCER_CODINGAME_BOT_DIRECTORY}/submission.cpp")
@@ -223,7 +224,7 @@ macro(papersoccer_register_codingame_submissions)
         add_test(NAME ${PAPERSOCCER_CODINGAME_PREFIX}_artifact_identity
           COMMAND ${CMAKE_COMMAND} -E env PYTHONDONTWRITEBYTECODE=1
             ${Python3_EXECUTABLE} -m unittest
-            tests.codingame.test_rank_two_release.RankTwoRelease.test_published_source_and_screenshot_match_manifest)
+            bots.quantized_alpha_beta.tests.test_release)
         set_tests_properties(${PAPERSOCCER_CODINGAME_PREFIX}_artifact_identity
           PROPERTIES WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
       endif()
@@ -232,7 +233,11 @@ macro(papersoccer_register_codingame_submissions)
     if(PAPERSOCCER_CODINGAME_BOT STREQUAL "relay" AND Python3_Interpreter_FOUND)
       add_test(NAME ${PAPERSOCCER_CODINGAME_PREFIX}_artifact_identity
         COMMAND ${CMAKE_COMMAND} -E env PYTHONDONTWRITEBYTECODE=1
-          ${Python3_EXECUTABLE} -m unittest tests.codingame.test_relay_release)
+          ${Python3_EXECUTABLE} -m unittest bots.relay.tests.test_release)
+      add_test(NAME ${PAPERSOCCER_CODINGAME_PREFIX}_parity
+        COMMAND ${Python3_EXECUTABLE}
+          "${PAPERSOCCER_CODINGAME_BOT_DIRECTORY}/tests/parity.py"
+          --cxx "${CMAKE_CXX_COMPILER}")
       set_tests_properties(${PAPERSOCCER_CODINGAME_PREFIX}_artifact_identity
         PROPERTIES WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
     endif()
@@ -248,7 +253,7 @@ macro(papersoccer_register_codingame_submissions)
        PAPERSOCCER_CODINGAME_BOT STREQUAL "jacek_native_bfm" OR
        PAPERSOCCER_CODINGAME_BOT STREQUAL "rank_4_exchange")
       target_include_directories(${PAPERSOCCER_CODINGAME_PREFIX}_submission_test
-        PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+        PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
       target_link_libraries(${PAPERSOCCER_CODINGAME_PREFIX}_submission_test
         PRIVATE papersoccer_core)
     endif()
@@ -328,7 +333,7 @@ macro(papersoccer_register_codingame_submissions)
       if(NOT PAPERSOCCER_CODINGAME_BOT STREQUAL "jacek_arena_bfm" AND
          NOT PAPERSOCCER_CODINGAME_BOT STREQUAL "compact_value_bfm")
         target_include_directories(${PAPERSOCCER_CODINGAME_PREFIX}_comparison_gate
-          PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+          PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
         target_link_libraries(${PAPERSOCCER_CODINGAME_PREFIX}_comparison_gate
           PRIVATE papersoccer_core)
       endif()
@@ -487,7 +492,7 @@ macro(papersoccer_register_submission_protocol_checks)
           add_test(
             NAME ${PAPERSOCCER_CODINGAME_PREFIX}_submission_current
             COMMAND ${Python3_EXECUTABLE}
-                    ${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/compact_value_bfm/export_submission.py
+                    ${CMAKE_CURRENT_SOURCE_DIR}/bots/compact_value_bfm/export_submission.py
                     --check)
         else()
           add_test(

@@ -12,6 +12,9 @@ from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
+LIVE_BOT = ROOT / "bots/rank_4_jacek_hybrid"
+LIVE_GATE = LIVE_BOT / "comparison_gate.cpp"
+LIVE_WRAPPER = LIVE_BOT / "comparison_gate_heldout.cpp"
 PRODUCER_PATH = (
     ROOT / "tools/record_rank4_jacek_hybrid_final_source_preflight.py"
 )
@@ -429,22 +432,20 @@ class FinalSourcePreflightTest(unittest.TestCase):
                 self.assertEqual(marker.read_text(encoding="ascii"), "preserve\n")
 
     def test_recovery_policy_requires_direct_child_and_exact_path_closure(self):
-        head = "a" * 40
+        head = "c8077067cafff2e0fed8b4c85082de0392fc453c"
+        with self.assertRaisesRegex(ValueError, "sole direct child"):
+            preflight.technical_recovery_record(preflight.PREDECESSOR_HEAD)
+
+        # Even when both Git reads match today's gate, it must fail the
+        # independent byte count and hash recorded for the original gate.
         comparison_gate_frozen = tuple(
-            record for record in preflight.UNCHANGED_FINALIST_FILES
-            if record[0] == preflight.ORDINARY_GATE_SOURCE
+            (LIVE_GATE, size, digest)
+            for path, size, digest in preflight.UNCHANGED_FINALIST_FILES
+            if path == preflight.ORDINARY_GATE_SOURCE
         )
         self.assertEqual(len(comparison_gate_frozen), 1)
 
-        def git_text(*arguments: str) -> str:
-            if arguments[:3] == ("rev-list", "--parents", "-n"):
-                return f"{head} {preflight.FAILED_SUCCESSOR_HEAD}"
-            if arguments[:2] == ("diff", "--name-only"):
-                return "\n".join(preflight.TECHNICAL_RECOVERY_ALLOWED_PATHS)
-            raise AssertionError(arguments)
-
-        with mock.patch.object(preflight, "git_text", side_effect=git_text), \
-                mock.patch.object(preflight, "validate_recovery_plan"), \
+        with mock.patch.object(preflight, "validate_recovery_plan"), \
                 mock.patch.object(
                     preflight, "validate_failed_successor_evidence",
                     return_value={"plan_v2": {}, "plan_v3": {}},
@@ -463,54 +464,41 @@ class FinalSourcePreflightTest(unittest.TestCase):
                 ):
             preflight.technical_recovery_record(head)
 
-        # V19 intentionally changed the live DEVELOPMENT comparison gate.  The
-        # historical recovery recorder must reject that drift.  Exact blobs
-        # from the frozen recovery head exercise its accepting path without
-        # changing or rebaselining any frozen identity.
-        with tempfile.TemporaryDirectory() as directory:
+        # Reconstruct the six inputs under their Git names inside this checkout
+        # so the accepting case checks the real parent, diff and both revisions.
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=build) as directory:
+            fixture = Path(directory)
             historical_finalists = []
-            historical_labels = {}
-            for index, (path, expected_bytes, expected_sha256) in enumerate(
-                    preflight.UNCHANGED_FINALIST_FILES):
+            for path, size, digest in preflight.UNCHANGED_FINALIST_FILES:
                 raw = preflight.git_blob(preflight.FAILED_SUCCESSOR_HEAD, path)
-                self.assertEqual(len(raw), expected_bytes)
-                self.assertEqual(preflight.sha256_bytes(raw), expected_sha256)
-                fixture = Path(directory) / f"{index}-{path.name}"
-                fixture.write_bytes(raw)
-                historical_labels[fixture] = preflight.identity_label(path)
-                historical_finalists.append(
-                    (fixture, expected_bytes, expected_sha256)
-                )
+                self.assertEqual(len(raw), size)
+                self.assertEqual(preflight.sha256_bytes(raw), digest)
+                snapshot = fixture / path.relative_to(ROOT)
+                snapshot.parent.mkdir(parents=True, exist_ok=True)
+                snapshot.write_bytes(raw)
+                historical_finalists.append((snapshot, size, digest))
             self.assertEqual(len(historical_finalists), 6)
 
-            original_identity_label = preflight.identity_label
-
-            def historical_identity_label(path: Path) -> str:
-                if path in historical_labels:
-                    return historical_labels[path]
-                return original_identity_label(path)
-
-            with mock.patch.object(
-                    preflight, "git_text", side_effect=git_text
-            ), mock.patch.object(preflight, "validate_recovery_plan"), \
-                    mock.patch.object(
-                        preflight, "validate_failed_successor_evidence",
-                        return_value={"plan_v2": {}, "plan_v3": {}},
-                    ), mock.patch.object(
-                        preflight, "historical_workspace_evidence",
-                        return_value={"stable": True},
-                    ), mock.patch.object(
-                        preflight, "UNCHANGED_FINALIST_FILES",
-                        tuple(historical_finalists),
-                    ), mock.patch.object(
-                        preflight, "identity_label",
-                        side_effect=historical_identity_label,
-                    ), mock.patch.object(
-                        preflight, "git_blob",
-                        side_effect=lambda _head, path: path.read_bytes(),
-                    ):
+            with mock.patch.multiple(
+                preflight,
+                ROOT=fixture,
+                BUILD_ROOT=fixture / preflight.BUILD_ROOT.relative_to(ROOT),
+                ISOLATED_HOME=fixture / preflight.ISOLATED_HOME.relative_to(ROOT),
+                UNCHANGED_FINALIST_FILES=tuple(historical_finalists),
+            ), mock.patch.object(preflight, "validate_recovery_plan"), mock.patch.object(
+                preflight, "validate_failed_successor_evidence",
+                return_value={"plan_v2": {}, "plan_v3": {}},
+            ), mock.patch.object(
+                preflight, "historical_workspace_evidence", return_value={"stable": True},
+            ):
                 record = preflight.technical_recovery_record(head)
         self.assertTrue(record["direct_parent_verified"])
+        self.assertEqual(
+            set(record["unchanged_finalist_identities"]),
+            {str(path.relative_to(ROOT)) for path, _, _ in preflight.UNCHANGED_FINALIST_FILES},
+        )
         self.assertEqual(
             record["changed_paths"],
             sorted(preflight.TECHNICAL_RECOVERY_ALLOWED_PATHS),
@@ -711,12 +699,8 @@ class FinalSourcePreflightTest(unittest.TestCase):
             )
 
     def test_dedicated_gate_wrapper_and_development_contract_are_fixed(self):
-        wrapper = (
-            preflight.BOT / "comparison_gate_heldout.cpp"
-        ).read_text(encoding="ascii")
-        generic = (preflight.BOT / "comparison_gate.cpp").read_text(
-            encoding="ascii"
-        )
+        wrapper = LIVE_WRAPPER.read_text(encoding="ascii")
+        generic = LIVE_GATE.read_text(encoding="ascii")
         cmake = (ROOT / "CMakeLists.txt").read_text(encoding="ascii")
         self.assertIn("include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/CodingameTargets.cmake)", cmake)
         native_targets = (ROOT / "cmake/CodingameTargets.cmake").read_text(encoding="ascii")
@@ -725,7 +709,9 @@ class FinalSourcePreflightTest(unittest.TestCase):
             "#define PAPERSOCCER_HELDOUT_SWEEP_ACCOUNTING 1\n"
             "#include \"comparison_gate.cpp\"\n",
         )
-        with self.assertRaisesRegex(
+        with mock.patch.multiple(
+            preflight, ORDINARY_GATE_SOURCE=LIVE_GATE, HELDOUT_GATE_WRAPPER=LIVE_WRAPPER
+        ), self.assertRaisesRegex(
             ValueError, "ordinary comparison-gate projection changed"
         ):
             preflight.heldout_gate_isolation_checks()
@@ -736,7 +722,9 @@ class FinalSourcePreflightTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             fixture = Path(directory) / "comparison_gate.cpp"
             fixture.write_bytes(historical_gate)
-            with mock.patch.object(preflight, "ORDINARY_GATE_SOURCE", fixture):
+            with mock.patch.multiple(
+                preflight, ORDINARY_GATE_SOURCE=fixture, HELDOUT_GATE_WRAPPER=LIVE_WRAPPER
+            ):
                 isolation = preflight.heldout_gate_isolation_checks()
         self.assertTrue(isolation["passed"])
         self.assertEqual(

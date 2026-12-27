@@ -14,7 +14,7 @@ except ImportError:  # The repository's optional research environment owns NumPy
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BOT_DIR = ROOT / "submissions" / "codingame" / "bots" / "jacek_arena_bfm"
+BOT_DIR = ROOT / "bots" / "jacek_arena_bfm"
 sys.path.insert(0, str(BOT_DIR))
 
 import fresh_corpus as corpus  # noqa: E402

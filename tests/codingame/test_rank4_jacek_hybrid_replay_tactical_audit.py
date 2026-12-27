@@ -6,9 +6,9 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 AUDIT = (
     ROOT
-    / "submissions/codingame/bots/rank_4_jacek_hybrid/replay_tactical_audit.cpp"
+    / "bots/rank_4_jacek_hybrid/replay_tactical_audit.cpp"
 )
-BOOK = ROOT / "submissions/codingame/bots/rank_4_jacek_hybrid/replay_book.hpp"
+BOOK = ROOT / "bots/rank_4_jacek_hybrid/replay_book.hpp"
 
 
 class ReplayTacticalAuditContractTest(unittest.TestCase):

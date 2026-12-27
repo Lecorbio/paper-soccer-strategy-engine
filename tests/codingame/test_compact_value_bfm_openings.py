@@ -13,7 +13,7 @@ assert SPEC is not None and SPEC.loader is not None
 SPEC.loader.exec_module(openings)
 base = openings.base
 
-RANK4 = ROOT / "submissions/codingame/bots/rank_4/submission.cpp"
+RANK4 = ROOT / "bots/rank_4/submission.cpp"
 COMMIT = "c" * 40
 EXAMPLE = "5/2/2/0/1/4/1/17/6/0/75"
 EXAMPLE_12 = "3/1/6/7/5/3/4/2/2/2/0/0"

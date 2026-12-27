@@ -19,7 +19,7 @@ campaign = final.campaign
 opening_tools = final.opening_tools
 preflight = final.preflight_tools
 
-RANK4 = ROOT / "submissions/codingame/bots/rank_4/submission.cpp"
+RANK4 = ROOT / "bots/rank_4/submission.cpp"
 COMMIT = "d" * 40
 EXAMPLE = "5/2/2/0/1/4/1/17/6/0/75"
 

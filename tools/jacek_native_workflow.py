@@ -16,42 +16,18 @@ import time
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-BUILD_PROVENANCE_SCHEMA = "papersoccer.jacek-native-build-provenance/v1"
-BUILD_PROVENANCE_NAME = "build-provenance.json"
-ARCHIVED_BINARY_NAME = "selfplay-binary"
-SELFPLAY_SOURCE = ROOT / "tools" / "jacek_native_selfplay.cpp"
-ENGINE_SOURCE = (
-    ROOT / "submissions" / "codingame" / "bots" / "jacek_native_bfm" /
-    "bot.cpp"
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+import jacek_native_corpus as contract  # noqa: E402
+
+
+BUILD_PROVENANCE_SCHEMA = contract.BUILD_PROVENANCE_SCHEMA
+BUILD_PROVENANCE_NAME = contract.BUILD_PROVENANCE_NAME
+ARCHIVED_BINARY_NAME = contract.ARCHIVED_BINARY_NAME
+PROVENANCE_SOURCES = tuple(
+    contract.build_path(ROOT, name) for name in contract.BUILD_SOURCE_PATHS
 )
-MODEL_HEADER = ENGINE_SOURCE.with_name("jacek_native_model.hpp")
-PROVENANCE_SOURCES = (
-    SELFPLAY_SOURCE,
-    ENGINE_SOURCE,
-    MODEL_HEADER,
-    ROOT / "src" / "core" / "rules.cpp",
-    ROOT / "src" / "core" / "geometry.cpp",
-    ROOT / "src" / "bots" / "mcts_internal.hpp",
-    ROOT / "include" / "papersoccer" / "types.hpp",
-    ROOT / "include" / "papersoccer" / "geometry.hpp",
-    ROOT / "include" / "papersoccer" / "rules.hpp",
-)
-CANONICAL_BUILD_ARGV = (
-    "$CXX",
-    "-std=c++20",
-    "-O3",
-    "-DNDEBUG",
-    "-Wall",
-    "-Wextra",
-    "-Wpedantic",
-    "-Iinclude",
-    "-Isrc/bots",
-    "tools/jacek_native_selfplay.cpp",
-    "src/core/rules.cpp",
-    "src/core/geometry.cpp",
-    "-o",
-    "$OUTPUT",
-)
+CANONICAL_BUILD_ARGV = contract.CANONICAL_BUILD_ARGV
 
 
 def sha256(path: pathlib.Path) -> str:
@@ -66,11 +42,8 @@ def canonical_json_bytes(value: dict) -> bytes:
 
 def source_contract() -> list[dict[str, str]]:
     return [
-        {
-            "path": path.relative_to(ROOT).as_posix(),
-            "sha256": sha256(path),
-        }
-        for path in PROVENANCE_SOURCES
+        {"path": name, "sha256": sha256(path)}
+        for name, path in zip(contract.BUILD_SOURCE_PATHS, PROVENANCE_SOURCES, strict=True)
     ]
 
 
@@ -144,7 +117,7 @@ def materialize_build_command(
         elif argument == "$OUTPUT":
             result.append(str(binary))
         elif argument.startswith("-I"):
-            result.append(f"-I{ROOT / argument[2:]}")
+            result.append(f"-I{contract.build_path(ROOT, argument[2:])}")
         elif argument in source_paths:
             result.append(str(ROOT / argument))
         else:

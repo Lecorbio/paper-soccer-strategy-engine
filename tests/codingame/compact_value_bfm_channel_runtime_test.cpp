@@ -1,4 +1,4 @@
-#include "submissions/codingame/bots/compact_value_bfm/engine.hpp"
+#include "bots/compact_value_bfm/engine.hpp"
 
 #include <algorithm>
 #include <bit>

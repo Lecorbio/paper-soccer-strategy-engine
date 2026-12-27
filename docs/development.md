@@ -70,4 +70,4 @@ on an experiment worktree.
 
 The rebuild runner's ordinary `run --resume` reads a verified terminal outcome.
 Its optional `--replay-completed` performs the expensive computational audit;
-see [rebuild lifecycle](jacek-replay-rebuild.md#completed-runs-and-explicit-replay).
+see [rebuild lifecycle](archive/replay/rebuild.md#completed-runs-and-explicit-replay).

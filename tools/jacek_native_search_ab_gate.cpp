@@ -18,7 +18,7 @@
 #include <vector>
 
 #define PAPER_SOCCER_JACEK_NATIVE_BFM_NO_MAIN
-#include "../submissions/codingame/bots/jacek_native_bfm/bot.cpp"
+#include "../bots/jacek_native_bfm/bot.cpp"
 
 namespace papersoccer::jacek_native_search_ab {
 

@@ -23,7 +23,7 @@ class CategoryEvidenceTests(unittest.TestCase):
         self.context = self.root / 'context'
         self.phase = 'full'
         self.output = search.directory(self.context, self.phase)
-        source = (campaign.REPO / 'submissions/codingame/bots/compact_value_bfm/submission.cpp').read_bytes()
+        source = (campaign.REPO / 'bots/compact_value_bfm/submission.cpp').read_bytes()
         _, manifest = instrumentation.instrument_source(source, instrumentation.sha(source))
         self.plan = {'profile': 'standard-v1', 'roots': [{'root_id': 'a'}, {'root_id': 'b'}],
                      'model': {'payload_sha256': manifest['payload_sha256']}, 'variants': {}}

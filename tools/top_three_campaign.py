@@ -18,14 +18,14 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ROOT / 'results/top_three_20260916'
 SCHEMA = 'papersoccer.top-three-campaign.v1'
 CONTROLS = {
-    'rank_4': ('submissions/codingame/bots/rank_4/submission.cpp', None,
+    'rank_4': ('bots/rank_4/submission.cpp', None,
                '5c7ebbb38e3b08940eb26ca8cd7585dc5cbce5ad949dfd595bfb0eaab1de53c9'),
-    'compact_deployed': ('submissions/codingame/bots/compact_value_bfm/discrete_v3_deployment.cpp', None,
+    'compact_deployed': ('bots/compact_value_bfm/discrete_v3_deployment.cpp', None,
                          'add71c369052f232209d69c3b40b6bb459a2d7326ef15c5980377b1526fb8ea9'),
-    'h62': ('submissions/codingame/bots/jacek_native_bfm/submission.cpp',
+    'h62': ('bots/jacek_native_bfm/submission.cpp',
             'a7dd201dbaf32b98f6d661fe4b076c4c769e1815',
             '653eba7d4b5f9b3e8737a6fb50bf16945e416bcdbc53e72520a6ee68acbbef90'),
-    **{name: (f'submissions/codingame/bots/{name}/submission.cpp', None, None)
+    **{name: (f'bots/{name}/submission.cpp', None, None)
        for name in ('rank_4_jacek_hybrid', 'rank_4_fullturn_bfm', 'challenger', 'neural_puct')},
 }
 TEACHER_SHA = 'f7bdb201a377c04531f1ba98fd73457f7f77961aa0f0f9b1ac32c59b6e85ee75'

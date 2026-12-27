@@ -9,7 +9,7 @@ import unittest
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BOT = ROOT / "submissions" / "codingame" / "bots" / "jacek_arena_bfm"
+BOT = ROOT / "bots" / "jacek_arena_bfm"
 sys.path.insert(0, str(BOT))
 SPEC = importlib.util.spec_from_file_location(
     "jacek_arena_build_arena_corpus", BOT / "build_arena_corpus.py"

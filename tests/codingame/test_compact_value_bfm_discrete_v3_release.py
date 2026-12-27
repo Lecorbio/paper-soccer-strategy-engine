@@ -18,7 +18,7 @@ q = release.qualification
 COMMIT = "c" * 40
 AGENT = 701
 SUBMISSION = 801
-RANK4 = ROOT / "submissions/codingame/bots/rank_4/submission.cpp"
+RANK4 = ROOT / "bots/rank_4/submission.cpp"
 
 
 def gh_payload(head=COMMIT, conclusion="success"):

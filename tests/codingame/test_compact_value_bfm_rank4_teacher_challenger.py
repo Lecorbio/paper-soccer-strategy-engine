@@ -16,7 +16,7 @@ from unittest import mock
 
 
 from tools import compact_value_bfm_rank4_teacher_challenger as challenger
-from submissions.codingame.bots.compact_value_bfm import live_window
+from bots.compact_value_bfm import live_window
 
 
 q = challenger.qualification
@@ -1073,7 +1073,7 @@ class Fixture:
 class ChallengerCampaignTests(unittest.TestCase):
     def test_build_source_closure_includes_native_exhaustive_root_regression(self):
         self.assertIn(
-            "tests/bots/jacek_replay_bfm/jacek_replay_bfm_test.cpp",
+            "bots/jacek_replay_bfm/tests/jacek_replay_bfm_test.cpp",
             challenger._campaign_source_paths(),
         )
 
@@ -2093,7 +2093,7 @@ class ChallengerCampaignTests(unittest.TestCase):
             recovery = root / "external-recovery"
             journal = recovery / "events"
             journal.mkdir(parents=True)
-            runner = root / "legacy-checkout" / "submissions/codingame/bots/compact_value_bfm/discrete_v3_recovery_runner.py"
+            runner = root / "legacy-checkout" / "bots/compact_value_bfm/discrete_v3_recovery_runner.py"
             runner.parent.mkdir(parents=True)
             runner.write_text(
                 "import os, sys\n"

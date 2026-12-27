@@ -60,15 +60,18 @@ def main() -> int:
         return 0
     sys.path.insert(0, str(repository / "tools"))
     import jacek_replay_workflow as workflow
+    import jacek_replay_corpus as corpus
 
     snapshot = repository / (
-        "submissions/codingame/bots/neural_puct/live_replay/corpora/"
+        "bots/neural_puct/live_replay/corpora/"
         "687468e84c475107eee840f4d731fbc51182e8cfc20d2bf2cd7039d344f48f97.json"
     )
     snapshot_payload = json.loads(snapshot.read_bytes())
-    exclusions = repository / snapshot_payload["exclusion_registry_path"]
+    # The immutable corpus used the original bot directory.
+    registry = snapshot_payload["exclusion_registry_path"]
+    exclusions = corpus._safe_repository_path(repository, registry)
     public = repository / (
-        "submissions/codingame/bots/neural_puct/public_jacek_unlocked_v1.json"
+        "bots/neural_puct/public_jacek_unlocked_v1.json"
     )
     tool = repository / "tools/jacek_replay_workflow.py"
     with tempfile.TemporaryDirectory(prefix="jacek-replay-workflow-smoke.") as raw:

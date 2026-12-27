@@ -173,7 +173,7 @@ def copy_checked(source,destination,expected=None):
 def extract_live(previous,output):
     """Validate the corrected reference, then export only canonical boundaries."""
     old_repo=previous.parents[3]
-    module_path=old_repo/'submissions/codingame/bots/compact_value_bfm/live_window.py'
+    module_path=old_repo/'bots/compact_value_bfm/live_window.py'
     spec=importlib.util.spec_from_file_location('campaign_v2_prior_live',module_path)
     module=importlib.util.module_from_spec(spec); sys.modules[spec.name]=module; spec.loader.exec_module(module)
     archive=previous/'live/archive'; ref=archive/'live-window.corrected.reference.json'
@@ -241,7 +241,7 @@ def freeze(root,previous,build):
     live=root/'exclusions/live.json'; extract_live(previous,live); exclusions.append(record(live))
     opponents={}
     for name in OPPONENTS:
-        src=REPO/f'submissions/codingame/bots/{name}'
+        src=REPO/f'bots/{name}'
         files={}
         for p in sorted(src.glob('*')):
             if p.is_file() and p.suffix in ('.cpp','.hpp','.txt','.json'):
@@ -253,7 +253,7 @@ def freeze(root,previous,build):
         if p.suffix in ('.py','.cpp','.hpp'): sources[str(p.relative_to(REPO))]=copy_checked(p,root/'sources'/p.relative_to(REPO))
     for name,expected in [('discrete_v3_deployment.cpp','add71c369052f232209d69c3b40b6bb459a2d7326ef15c5980377b1526fb8ea9'),
             ('submission.cpp','92313bb411f15f5ab0a40223e4ba0d64ce41d729976a28e941d597c0bed40f24')]:
-        inputs[name]=copy_checked(REPO/'submissions/codingame/bots/compact_value_bfm'/name,root/'inputs/baselines'/name,expected)
+        inputs[name]=copy_checked(REPO/'bots/compact_value_bfm'/name,root/'inputs/baselines'/name,expected)
     binaries={name:copy_checked(build/f'papersoccer_jacek_replay_{name}',root/'bin'/name)
         for name in ('continuations','search_teacher','rank4_position_teacher')}
     compiler=copy_checked(Path('/opt/homebrew/bin/g++-15').resolve(),root/'inputs/compiler/g++-15')
@@ -801,7 +801,7 @@ def train_models(root,phase,*,smoke=False,ranking_weights=(0.0,.10,.25),qat_prof
                 changes=trainer._quantized_update_evidence(initial_codes,quantized)
                 if not any(r['changed_codes'] for r in changes.values()): raise ValueError('export matches quantized initialization')
                 output=directory/f'seed-{receipt["seed"]}.cpp'
-                cmd=[sys.executable,str(REPO/'submissions/codingame/bots/compact_value_bfm/export_submission.py'),
+                cmd=[sys.executable,str(REPO/'bots/compact_value_bfm/export_submission.py'),
                     '--runtime',str(runtime),'--render-output',str(output)]
                 subprocess.run(cmd,check=True,env={**os.environ,**THREADS},stdout=subprocess.DEVNULL)
                 source=output.read_bytes();source.decode('ascii')

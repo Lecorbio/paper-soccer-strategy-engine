@@ -6,7 +6,7 @@ import unittest
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BOT = ROOT / "submissions" / "codingame" / "bots" / "jacek_arena_bfm"
+BOT = ROOT / "bots" / "jacek_arena_bfm"
 SPEC = importlib.util.spec_from_file_location(
     "jacek_arena_wait_for_window", BOT / "wait_for_arena_window.py"
 )

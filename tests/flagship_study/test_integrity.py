@@ -750,7 +750,7 @@ class FrozenSourceBoundaryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             repository = pathlib.Path(temporary)
             rank5_directory = (
-                repository / "submissions/codingame/bots/rank_5"
+                repository / "bots/rank_5"
             )
             rank5_directory.mkdir(parents=True)
             (repository / "CMakeLists.txt").write_text(

@@ -230,7 +230,7 @@ def _validate_round2_build_contract(
         raise ValueError("round-two archived binary is stale")
     if verify_local_build:
         for entry in sources:
-            path = ROOT / entry["path"]
+            path = round1.build_path(ROOT, entry["path"])
             if not path.is_file() or hashlib.sha256(
                     path.read_bytes()).hexdigest() != entry["sha256"]:
                 raise ValueError(

@@ -45,7 +45,7 @@ preflight_tools = _load(
     HERE / "compact_value_bfm_preflight.py", "compact_upload_preflight"
 )
 live_tools = _load(
-    REPOSITORY / "submissions/codingame/bots/compact_value_bfm/live_window.py",
+    REPOSITORY / "bots/compact_value_bfm/live_window.py",
     "compact_upload_live",
 )
 gate_support = final_tools.gate_support

@@ -7,20 +7,20 @@ The fresh-arena models stay with their experiment records under
 `results/jacek_arena_bfm/`.
 
 Standalone contest bots also embed their own weights or replay data. Their exact
-sources and measured results are listed in the [bot catalog](../submissions/codingame/bots/README.md).
+sources and measured results are listed in the [bot catalog](../bots/README.md).
 
 | Family | Role | Canonical documentation |
 | --- | --- | --- |
-| `jacek_replay_bfm_bootstrap.runtime` | Untrained external-model contract fixture for the offline `6301 -> 192 -> 32 -> 1` replay BFM | [`docs/jacek-replay-bfm.md`](../docs/jacek-replay-bfm.md) |
-| `jacek_replay_bfm_development/` | Trained, game-tested development checkpoint for the same replay BFM; stronger than the bootstrap but not promotion-qualified | [`docs/jacek-replay-bfm.md`](../docs/jacek-replay-bfm.md) |
+| `jacek_replay_bfm_bootstrap.runtime` | Untrained external-model contract fixture for the offline `6301 -> 192 -> 32 -> 1` replay BFM | [`bots/jacek_replay_bfm/strategy.md`](../bots/jacek_replay_bfm/strategy.md) |
+| `jacek_replay_bfm_development/` | Trained, game-tested development checkpoint for the same replay BFM; stronger than the bootstrap but not promotion-qualified | [`bots/jacek_replay_bfm/strategy.md`](../bots/jacek_replay_bfm/strategy.md) |
 | `jacek_article_value_model.json` | Browser/native `JacekInspiredBot` under standard demo rules | The model card below |
-| `jacek_native_*` JSON and runtime files | Independently trained checkpoints, selections, and deployment descriptors for the CodinGame `jacek_native_bfm` research track | [`jacek_native_bfm/README.md`](../submissions/codingame/bots/jacek_native_bfm/README.md) and [`ROUND2_SELECTION.md`](../submissions/codingame/bots/jacek_native_bfm/ROUND2_SELECTION.md) |
-| `results/jacek_arena_bfm/models/` | Separate clean-room fresh-arena models; selected scratch-only 8k seed-101 identity `fresh-32x32-s101-778156217cbd`, offline and unqualified | [`jacek_arena_bfm/README.md`](../submissions/codingame/bots/jacek_arena_bfm/README.md) and [selection record](../results/jacek_arena_bfm/selection/c5e93f516fe6c754210a7a678af8c9f77c87879688afe8c4c836706664c8d6fe.json) |
+| `jacek_native_*` JSON and runtime files | Independently trained checkpoints, selections, and deployment descriptors for the CodinGame `jacek_native_bfm` research track | [`jacek_native_bfm/README.md`](../bots/jacek_native_bfm/README.md) and [`ROUND2_SELECTION.md`](../bots/jacek_native_bfm/ROUND2_SELECTION.md) |
+| `results/jacek_arena_bfm/models/` | Separate clean-room fresh-arena models; selected scratch-only 8k seed-101 identity `fresh-32x32-s101-778156217cbd`, offline and unqualified | [`jacek_arena_bfm/README.md`](../bots/jacek_arena_bfm/README.md) and [selection record](../results/jacek_arena_bfm/selection/c5e93f516fe6c754210a7a678af8c9f77c87879688afe8c4c836706664c8d6fe.json) |
 
 The native-BFM deployment descriptor selects an exact runtime checkpoint and
 generated header; merely placing another model in this directory does not
 activate it. The browser model described below is generated independently into
-`src/bots/jacek_inspired/jacek_neural_model.hpp`. The selected fresh-arena
+`bots/jacek_inspired/jacek_neural_model.hpp`. The selected fresh-arena
 model likewise remains an offline campaign artifact; it failed the mandatory
 H62 and both-color strength requirements and was never uploaded.
 

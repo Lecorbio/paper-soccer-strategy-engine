@@ -54,7 +54,7 @@ def resolve_parallel_workers(arguments: argparse.Namespace) -> int:
 def source_contract() -> list[dict[str, str]]:
     return [{
         "path": path,
-        "sha256": sha256(ROOT / path),
+        "sha256": sha256(contract.round1.build_path(ROOT, path)),
     } for path in contract.BUILD_SOURCE_PATHS]
 
 
@@ -96,7 +96,7 @@ def materialize_build_command(
         elif argument == "$OUTPUT":
             result.append(str(output))
         elif argument.startswith("-I"):
-            result.append(f"-I{ROOT / argument[2:]}")
+            result.append(f"-I{contract.round1.build_path(ROOT, argument[2:])}")
         elif argument in source_arguments:
             result.append(str(ROOT / argument))
         else:

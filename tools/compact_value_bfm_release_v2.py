@@ -345,7 +345,7 @@ def validate_plan(root, context, phase):
     repository = Path(snapshot['repository'])
     if campaign.sha(repository / ci.RELEASE_SOURCE) != ready['selected']['source']['sha256']:
         raise ValueError('local candidate differs from published developed source')
-    if campaign.sha(repository / 'submissions/codingame/bots/rank_4/submission.cpp') != development.gate.RANK4_SHA256:
+    if campaign.sha(repository / 'bots/rank_4/submission.cpp') != development.gate.RANK4_SHA256:
         raise ValueError('release Rank4 reference changed')
     toolchain = plan['toolchain']
     if set(toolchain) != {'python', 'gcc', 'clang', 'cmake', 'ctest', 'node'}:

@@ -2,7 +2,7 @@
 
 These programs build artifacts, inspect games, and reproduce the project's
 experiments. The engine and its bot implementations live in `src/` and
-`submissions/codingame/bots/`; this directory supplies their offline tooling.
+`bots/`; this directory supplies their offline tooling.
 
 ## Useful starting points
 

@@ -112,7 +112,7 @@ print('isolated')
                  'compact_value_bfm_train.py', 'compact_value_bfm_campaign_v2.py', 'compact_value_bfm_ranking_store.py',
                  'compact_value_bfm_teacher_training.py', 'compact_value_bfm_intervention_v2.py')
         for name in names: (tools / name).write_text('# exact fixture ' + name)
-        extra = engine / 'submissions/codingame/bots/compact_value_bfm'; extra.mkdir(parents=True)
+        extra = engine / 'bots/compact_value_bfm'; extra.mkdir(parents=True)
         for name in ('export_model.py', 'export_submission.py', 'rank4_gate_support.py'):
             (extra / name).write_text('# frozen exporter ' + name)
         archive = engine.parent / 'source.tar'
@@ -150,7 +150,7 @@ print('isolated')
                         external = engine.parent / 'redirected-snapshot.json'; external.write_bytes(old_snapshot)
                         snapshot_path.unlink(); snapshot_path.symlink_to(external)
                     elif mutation in ('source-bytes', 'exporter-bytes'):
-                        touched = Path(changed['sources'][0]['path']) if mutation == 'source-bytes' else engine / 'submissions/codingame/bots/compact_value_bfm/export_model.py'
+                        touched = Path(changed['sources'][0]['path']) if mutation == 'source-bytes' else engine / 'bots/compact_value_bfm/export_model.py'
                         old_bytes = touched.read_bytes(); touched.write_bytes(old_bytes + b'\n# substituted')
                         if mutation == 'source-bytes': changed['sources'][0] = probe.record(touched)
                     else:

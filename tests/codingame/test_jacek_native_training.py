@@ -47,7 +47,7 @@ def write_build_provenance(directory):
         {
             "path": relative,
             "sha256": hashlib.sha256(
-                (ROOT / relative).read_bytes()
+                corpus.build_path(ROOT, relative).read_bytes()
             ).hexdigest(),
         }
         for relative in corpus.BUILD_SOURCE_PATHS
@@ -281,11 +281,11 @@ class JacekNativeCorpusTest(unittest.TestCase):
     def test_selfplay_producer_hash_covers_every_compiled_contract(self):
         expected = {
             "tools/jacek_native_selfplay.cpp",
-            "submissions/codingame/bots/jacek_native_bfm/bot.cpp",
-            "submissions/codingame/bots/jacek_native_bfm/jacek_native_model.hpp",
+            "bots/jacek_native_bfm/bot.cpp",
+            "bots/jacek_native_bfm/jacek_native_model.hpp",
             "src/core/rules.cpp",
             "src/core/geometry.cpp",
-            "src/bots/mcts_internal.hpp",
+            "src/engine/mcts_internal.hpp",
             "include/papersoccer/types.hpp",
             "include/papersoccer/geometry.hpp",
             "include/papersoccer/rules.hpp",
@@ -297,16 +297,39 @@ class JacekNativeCorpusTest(unittest.TestCase):
         self.assertEqual(observed, expected)
         payload = json.dumps(
             [
-                (str(path.relative_to(ROOT)), hashlib.sha256(
-                    path.read_bytes()
-                ).hexdigest())
-                for path in self.workflow.PROVENANCE_SOURCES
+                (name, hashlib.sha256(path.read_bytes()).hexdigest())
+                for name, path in zip(
+                    corpus.BUILD_SOURCE_PATHS, self.workflow.PROVENANCE_SOURCES,
+                    strict=True,
+                )
             ],
             separators=(",", ":"),
         ).encode()
         self.assertEqual(
             self.workflow.producer_sha256(), hashlib.sha256(payload).hexdigest()
         )
+
+    def test_relocated_sources_keep_frozen_names_and_read_current_bytes(self):
+        entries = {item["path"]: item["sha256"]
+                   for item in self.workflow.source_contract()}
+        moved = {
+            "submissions/codingame/bots/jacek_native_bfm/bot.cpp":
+                "bots/jacek_native_bfm/bot.cpp",
+            "submissions/codingame/bots/jacek_native_bfm/jacek_native_model.hpp":
+                "bots/jacek_native_bfm/jacek_native_model.hpp",
+            "src/bots/mcts_internal.hpp": "src/engine/mcts_internal.hpp",
+        }
+        for recorded, physical in moved.items():
+            self.assertEqual(
+                entries[recorded], hashlib.sha256((ROOT / physical).read_bytes()).hexdigest()
+            )
+            self.assertNotIn(physical, entries)
+        self.assertIn("-Isrc/bots", self.workflow.CANONICAL_BUILD_ARGV)
+        command = self.workflow.materialize_build_command(
+            pathlib.Path("binary"), pathlib.Path("c++")
+        )
+        self.assertIn(f"-I{ROOT / 'src/engine'}", command)
+        self.assertNotIn(f"-I{ROOT / 'src/bots'}", command)
 
     def test_build_provenance_contract_is_canonical_and_path_independent(self):
         compiler_path = pathlib.Path(
@@ -328,8 +351,7 @@ class JacekNativeCorpusTest(unittest.TestCase):
         )
         self.assertEqual(
             [entry["path"] for entry in report["sources"]],
-            [path.relative_to(ROOT).as_posix()
-             for path in self.workflow.PROVENANCE_SOURCES],
+            list(corpus.BUILD_SOURCE_PATHS),
         )
         self.assertNotIn(str(ROOT), rendered.decode())
         self.assertNotIn(str(pathlib.Path.home()), rendered.decode())

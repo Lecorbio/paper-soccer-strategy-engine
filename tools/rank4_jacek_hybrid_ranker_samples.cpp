@@ -5,7 +5,7 @@
 // opening banks.  Every root is generated from the public rules and the seed
 // supplied on the command line.
 #define PAPER_SOCCER_TURN_ACTION_V2_NO_MAIN
-#include "../submissions/codingame/bots/rank_4/bot.cpp"
+#include "../bots/rank_4/bot.cpp"
 
 #include <algorithm>
 #include <array>

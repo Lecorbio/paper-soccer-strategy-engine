@@ -113,7 +113,7 @@ def make_executable(path: Path, source: str) -> None:
 
 class RosterTests(unittest.TestCase):
     def test_catalog_lists_every_bot_once_with_a_source_link(self) -> None:
-        bot_root = REPOSITORY / "submissions/codingame/bots"
+        bot_root = REPOSITORY / "bots"
         directories = {path.name for path in bot_root.iterdir()
                        if path.is_dir() and (path / "submission.cpp").is_file()}
         catalog = (bot_root / "README.md").read_text()
@@ -133,12 +133,14 @@ class RosterTests(unittest.TestCase):
             overview_path = overview.group(1).split("#", 1)[0]
             self.assertTrue((bot_root / overview_path).is_file(), f"Missing overview for {bot_id}")
         self.assertIn("quantized_alpha_beta", directories)
+        self.assertIn("relay", directories)
         self.assertEqual(Counter(entries), Counter({name: 1 for name in directories}))
 
     def test_checked_in_roster_accounts_for_every_registered_artifact(self) -> None:
         roster = subject.load_roster()
         entrants = subject.validate_roster(roster, REPOSITORY)
         self.assertEqual(len(entrants), 22)
+        self.assertEqual(entrants, subject.load_roster()["entrants"])
         rostered = {
             bot_id
             for entrant in entrants
@@ -153,7 +155,7 @@ class RosterTests(unittest.TestCase):
         self.assertEqual(registered, rostered)
         self.assertEqual(research, {"compact_value_bfm"})
         self.assertTrue(registered.isdisjoint(research))
-        self.assertEqual(standalone, {"quantized_alpha_beta"})
+        self.assertEqual(standalone, {"quantized_alpha_beta", "relay"})
         self.assertTrue(standalone.isdisjoint(registered | research))
         self.assertTrue(all(not entrant["aliases"] for entrant in entrants))
 
@@ -162,6 +164,49 @@ class RosterTests(unittest.TestCase):
         roster["entrants"][0]["submissionSha256"] = "0" * 64
         with self.assertRaisesRegex(subject.ContractError, "hash is stale"):
             subject.validate_roster(roster, REPOSITORY)
+
+    def test_submissions_must_match_their_own_bot_directory(self) -> None:
+        roster = subject.load_roster()
+        first = roster["entrants"][0]
+        for invalid in (
+            roster["entrants"][1]["submissionPath"],
+            f"bots/../bots/{first['id']}/submission.cpp",
+            str(REPOSITORY / "bots" / first["id"] / "submission.cpp"),
+            None,
+        ):
+            with self.subTest(path=invalid):
+                first["submissionPath"] = invalid
+                with self.assertRaisesRegex(subject.ContractError, "unexpected submissionPath"):
+                    subject.validate_roster(roster, REPOSITORY)
+
+    def test_alias_cannot_use_its_entrants_source_path(self) -> None:
+        roster = subject.load_roster()
+        first = roster["entrants"][0]
+        first["aliases"] = [{
+            "id": "copy",
+            "submissionPath": first["submissionPath"],
+            "submissionSha256": first["submissionSha256"],
+        }]
+        with self.assertRaisesRegex(subject.ContractError, "copy: unexpected submissionPath"):
+            subject.validate_roster(roster, REPOSITORY)
+
+    def test_missing_or_escaped_current_source_never_falls_back_to_old_copy(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name).resolve()
+            repository = root / "repository"
+            first = subject.load_roster()["entrants"][0]
+            old_path = repository / first["submissionPath"]
+            old_path.parent.mkdir(parents=True)
+            old_path.write_text("stale copy")
+            current = repository / "bots" / first["id"] / "submission.cpp"
+            current.parent.mkdir(parents=True)
+            with self.assertRaisesRegex(subject.ContractError, "missing bots/"):
+                subject.validate_roster(subject.load_roster(), repository)
+            outside = root / "external.cpp"
+            outside.write_text("external")
+            current.symlink_to(outside)
+            with self.assertRaisesRegex(subject.ContractError, "escapes repository"):
+                subject.validate_roster(subject.load_roster(), repository)
 
     def test_unreviewed_registered_bot_is_rejected(self) -> None:
         roster = subject.load_roster()
@@ -947,7 +992,7 @@ class TinyEndToEndTests(unittest.TestCase):
             )
             submission_hashes = {}
             for bot_id in registered_ids:
-                bot_root = repository / f"submissions/codingame/bots/{bot_id}"
+                bot_root = repository / "bots" / bot_id
                 bot_root.mkdir(parents=True)
                 source = (
                     "// reviewed alpha fixture\n"
@@ -972,7 +1017,7 @@ class TinyEndToEndTests(unittest.TestCase):
                 entrants.append({
                     "id": bot_id,
                     "displayName": bot_id.title(),
-                    "submissionPath": f"submissions/codingame/bots/{bot_id}/submission.cpp",
+                    "submissionPath": f"bots/{bot_id}/submission.cpp",
                     "submissionSha256": submission_hashes[bot_id],
                     "documentationUrl": f"https://example.test/{bot_id}",
                     "executableTarget": subject._expected_executable_name(bot_id),

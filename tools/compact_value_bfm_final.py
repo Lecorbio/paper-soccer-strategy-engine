@@ -47,7 +47,7 @@ preflight_tools = _load(
 )
 gate_support = _load(
     REPOSITORY /
-    "submissions/codingame/bots/compact_value_bfm/rank4_gate_support.py",
+    "bots/compact_value_bfm/rank4_gate_support.py",
     "compact_final_gate_support",
 )
 base = qualification

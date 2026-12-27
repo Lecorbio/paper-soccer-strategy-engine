@@ -8,6 +8,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
+LIVE_BOT = ROOT / "bots/rank_4_jacek_hybrid"
 RECORDER_PATH = (
     ROOT / "tools/record_rank4_jacek_hybrid_position_key_cache_clock.py"
 )
@@ -206,12 +207,14 @@ class PositionKeyCacheClockRecorderTest(unittest.TestCase):
             (recorder.CANDIDATE_SOURCE, "upload-source"),
             (recorder.CANDIDATE_TEST, "source-contract-test"),
         ):
+            live = LIVE_BOT / path.relative_to(recorder.BOT_DIRECTORY)
             self.assertEqual(
-                recorder.file_identity(path)["sha256"],
+                recorder.file_identity(live)["sha256"],
                 selected[role]["sha256"],
             )
-        self.assertFalse(recorder.PRIVATE_HEADER.exists())
-        self.assertFalse(recorder.KEY_TEST.exists())
+        for path in (recorder.PRIVATE_HEADER, recorder.KEY_TEST):
+            self.assertFalse(path.exists())
+            self.assertFalse((LIVE_BOT / path.relative_to(recorder.BOT_DIRECTORY)).exists())
 
     def test_valid_output_reconciles_bank_color_proofs_and_timing(self):
         parsed = recorder.validate_gate_stdout(valid_stdout())

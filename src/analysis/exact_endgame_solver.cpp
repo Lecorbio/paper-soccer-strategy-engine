@@ -12,7 +12,7 @@
 #include <vector>
 
 #include "exact_endgame_internal.hpp"
-#include "../bots/mcts_internal.hpp"
+#include "../engine/mcts_internal.hpp"
 #include "papersoccer/geometry.hpp"
 #include "papersoccer/rules.hpp"
 

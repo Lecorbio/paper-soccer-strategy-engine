@@ -580,7 +580,10 @@ def validate_manifest(manifest: Any, repository: pathlib.Path,
             "source.analysis_contract_path",
         ),
         "rank5_submission": _repository_relative_path(
-            repository, artifacts["rank5_submission_path"],
+            repository, ("bots/rank_5/submission.cpp"
+                         if artifacts["rank5_submission_path"] ==
+                         "submissions/codingame/bots/rank_5/submission.cpp"
+                         else artifacts["rank5_submission_path"]),
             "source.protected_artifacts.rank5_submission_path",
         ),
         "jacek_model": _repository_relative_path(
@@ -1209,7 +1212,7 @@ def verify_flagship_source_checkout(manifest: Mapping[str, Any],
         raise StudyError("current HEAD does not descend from the preregistered source commit")
     frozen_framework_paths = [
         "CMakeLists.txt", "include", "src", "models/jacek_article_value_model.json",
-        "submissions/codingame/bots/rank_5",
+        "submissions/codingame/bots/rank_5", "bots/rank_5",
         "benchmarks/flagship_study/__init__.py",
         "benchmarks/flagship_study/ablations.py",
         "benchmarks/flagship_study/analysis.py",

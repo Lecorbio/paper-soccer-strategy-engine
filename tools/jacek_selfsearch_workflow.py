@@ -76,40 +76,40 @@ RANK4_ACTOR_SOURCE_PATHS = (
     "include/papersoccer/types.hpp",
     "include/papersoccer/geometry.hpp",
     "include/papersoccer/rules.hpp",
-    "src/bots/mcts_internal.hpp",
+    "src/engine/mcts_internal.hpp",
     "src/core/geometry.cpp",
     "src/core/rules.cpp",
-    "submissions/codingame/bots/rank_4/replay_book.hpp",
-    "submissions/codingame/bots/rank_4/replay_value_model.hpp",
-    "submissions/codingame/bots/rank_4/teacher_residual_model.hpp",
-    "submissions/codingame/bots/rank_4/bot.cpp",
+    "bots/rank_4/replay_book.hpp",
+    "bots/rank_4/replay_value_model.hpp",
+    "bots/rank_4/teacher_residual_model.hpp",
+    "bots/rank_4/bot.cpp",
 )
 JACEK_NN_ACTOR_SOURCE_PATHS = (
     "include/papersoccer/types.hpp",
     "include/papersoccer/geometry.hpp",
     "include/papersoccer/rules.hpp",
-    "src/bots/mcts_internal.hpp",
+    "src/engine/mcts_internal.hpp",
     "src/core/geometry.cpp",
     "src/core/rules.cpp",
-    "submissions/codingame/bots/jacek_nn/replay_book.hpp",
-    "submissions/codingame/bots/jacek_nn/replay_value_model.hpp",
-    "submissions/codingame/bots/jacek_nn/teacher_residual_model.hpp",
-    "submissions/codingame/bots/jacek_nn/bot.cpp",
+    "bots/jacek_nn/replay_book.hpp",
+    "bots/jacek_nn/replay_value_model.hpp",
+    "bots/jacek_nn/teacher_residual_model.hpp",
+    "bots/jacek_nn/bot.cpp",
 )
 COMPACT_ACTOR_SOURCE_PATHS = (
-    "submissions/codingame/bots/compact_value_bfm/model.hpp",
-    "submissions/codingame/bots/compact_value_bfm/engine.hpp",
-    "submissions/codingame/bots/compact_value_bfm/engine.cpp",
+    "bots/compact_value_bfm/model.hpp",
+    "bots/compact_value_bfm/engine.hpp",
+    "bots/compact_value_bfm/engine.cpp",
     "tools/compact_value_bfm_runtime_loader.hpp",
     "tools/compact_value_bfm_runtime_loader.cpp",
 )
 BFM_RUNTIME_SOURCE_PATHS = (
     "include/papersoccer/bot.hpp",
-    "src/bots/bot.cpp",
-    "src/bots/jacek_replay_bfm/features.cpp",
-    "src/bots/jacek_replay_bfm/model.cpp",
-    "src/bots/jacek_replay_bfm/jacek_replay_bfm.cpp",
-    "src/bots/jacek_replay_bfm/jacek_replay_bfm_internal.hpp",
+    "src/engine/bot.cpp",
+    "bots/jacek_replay_bfm/features.cpp",
+    "bots/jacek_replay_bfm/model.cpp",
+    "bots/jacek_replay_bfm/jacek_replay_bfm.cpp",
+    "bots/jacek_replay_bfm/jacek_replay_bfm_internal.hpp",
 )
 CONTINUATION_SOURCE_PATHS = (
     *BFM_RUNTIME_SOURCE_PATHS,
@@ -124,12 +124,12 @@ SEARCH_TEACHER_SOURCE_PATHS = (
     "include/papersoccer/types.hpp",
     "include/papersoccer/geometry.hpp",
     "include/papersoccer/rules.hpp",
-    "src/bots/bot.cpp",
-    "src/bots/mcts_internal.hpp",
-    "src/bots/jacek_replay_bfm/features.cpp",
-    "src/bots/jacek_replay_bfm/model.cpp",
-    "src/bots/jacek_replay_bfm/jacek_replay_bfm.cpp",
-    "src/bots/jacek_replay_bfm/jacek_replay_bfm_internal.hpp",
+    "src/engine/bot.cpp",
+    "src/engine/mcts_internal.hpp",
+    "bots/jacek_replay_bfm/features.cpp",
+    "bots/jacek_replay_bfm/model.cpp",
+    "bots/jacek_replay_bfm/jacek_replay_bfm.cpp",
+    "bots/jacek_replay_bfm/jacek_replay_bfm_internal.hpp",
     "src/core/geometry.cpp",
     "src/core/rules.cpp",
     "tools/jacek_replay_bfm_search_teacher.cpp",
@@ -145,7 +145,7 @@ SHARED_CORE_SOURCE_PATHS = (
     "include/papersoccer/rules.hpp",
     "src/core/geometry.cpp",
     "src/core/rules.cpp",
-    "src/bots/mcts_internal.hpp",
+    "src/engine/mcts_internal.hpp",
 )
 COMPARISON_SOURCE_PATHS = (
     "tools/jacek_replay_bfm_comparison.cpp",
@@ -4045,15 +4045,15 @@ def _source_closure(repository: pathlib.Path, paths: Sequence[str]) -> str:
 
 def _source_identities(repository: pathlib.Path) -> dict:
     files = {
-        "rank4_control_sha256": "submissions/codingame/bots/rank_4/submission.cpp",
-        "rank4_engine_sha256": "submissions/codingame/bots/rank_4/bot.cpp",
+        "rank4_control_sha256": "bots/rank_4/submission.cpp",
+        "rank4_engine_sha256": "bots/rank_4/bot.cpp",
         "neural_puct_control_sha256":
-            "submissions/codingame/bots/neural_puct/submission.cpp",
+            "bots/neural_puct/submission.cpp",
         "neural_puct_engine_sha256":
-            "submissions/codingame/bots/neural_puct/bot.cpp",
+            "bots/neural_puct/bot.cpp",
         "jacek_nn_control_sha256":
-            "submissions/codingame/bots/jacek_nn/submission.cpp",
-        "jacek_nn_engine_sha256": "submissions/codingame/bots/jacek_nn/bot.cpp",
+            "bots/jacek_nn/submission.cpp",
+        "jacek_nn_engine_sha256": "bots/jacek_nn/bot.cpp",
         "rank4_adapter_sha256": "tools/jacek_replay_bfm_rank4_control.cpp",
         "neural_puct_adapter_sha256":
             "tools/jacek_replay_bfm_neural_puct_control.cpp",

@@ -9,8 +9,6 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MODULE_PATH = (
     ROOT
-    / "submissions"
-    / "codingame"
     / "bots"
     / "jacek_arena_bfm"
     / "campaign_provenance.py"

@@ -1,6 +1,6 @@
 #define PAPER_SOCCER_TURN_ACTION_V2_NO_MAIN
 #define turn_action_v2 jacek_replay_jacek_nn_control_engine
-#include "../submissions/codingame/bots/jacek_nn/bot.cpp"
+#include "../bots/jacek_nn/bot.cpp"
 #undef turn_action_v2
 
 #include "jacek_replay_bfm_gate_internal.hpp"

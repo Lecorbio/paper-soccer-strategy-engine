@@ -593,7 +593,7 @@ def _validate_build_contract(
         raise ValueError("restart archived binary is stale")
     if verify_local_build:
         for entry in sources:
-            source = ROOT / entry["path"]
+            source = round1.build_path(ROOT, entry["path"])
             if (
                 not source.is_file()
                 or hashlib.sha256(source.read_bytes()).hexdigest()

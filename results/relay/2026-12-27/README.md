@@ -83,9 +83,9 @@ rating of the series, 47.13, while another player still led the leaderboard.
 
 ## About this record
 
-[Bot guide](../../../submissions/codingame/bots/relay/README.md) · [Run notes](../../../submissions/codingame/bots/relay/EXPERIMENTS.md)
+[Bot guide](../../../bots/relay/README.md) · [Run notes](../../../bots/relay/EXPERIMENTS.md)
 
 The [arena record](arena.json) preserves the observation time, submission ID,
 match totals, replay links and SHA-256 hashes of both screenshots and the
-[99,984-byte C++ program](../../../submissions/codingame/bots/relay/submission.cpp). The hash identifies the local copy checked against
+[99,984-byte C++ program](../../../bots/relay/submission.cpp). The hash identifies the local copy checked against
 the editor before submission. The live standings can change as new games finish.

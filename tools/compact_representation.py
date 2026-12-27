@@ -15,7 +15,7 @@ import struct
 import compact_huffman as incumbent
 
 ROOT = incumbent.ROOT
-DIRECTORY = ROOT / "submissions/codingame/bots/compact_representation"
+DIRECTORY = ROOT / "bots/compact_representation"
 SCHEMA = "papersoccer.compact-representation.runtime.v1"
 FEATURE_SCHEMA = "papersoccer.jacek-replay-bfm.features.v1:edge316+vertex105x57:mover-relative-rotate180:true-turn-distance+free-degree"
 PROFILES = {"h12-b3": (12, 3), "h12-b4": (12, 4), "h16-b3": (16, 3)}

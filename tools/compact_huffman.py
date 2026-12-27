@@ -17,8 +17,8 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = ROOT / "submissions/codingame/bots/compact_value_bfm/discrete_v3_deployment.cpp"
-DIRECTORY = ROOT / "submissions/codingame/bots/compact_huffman"
+BASE = ROOT / "bots/compact_value_bfm/discrete_v3_deployment.cpp"
+DIRECTORY = ROOT / "bots/compact_huffman"
 SOURCE_SHA256 = "add71c369052f232209d69c3b40b6bb459a2d7326ef15c5980377b1526fb8ea9"
 PAYLOAD_SHA256 = "76739bbf764741a8722d873cef3b1efbac22b6f759106b6db00b2248fd4e4a00"
 WORDS = {0: "0", 7: "10", 1: "110", 6: "1110", 2: "11110", 3: "111110", 5: "111111"}
@@ -151,7 +151,7 @@ def generate(base: Path = BASE) -> tuple[bytes, dict]:
         "compressed_bytes": len(compressed),
         "original_base64_characters": len(base64.b64encode(packed)),
         "compressed_base64_characters": len(encoded),
-        "source": {"path": "submissions/codingame/bots/compact_huffman/submission.cpp", "sha256": sha(result), "bytes": len(result)},
+        "source": {"path": "bots/compact_huffman/submission.cpp", "sha256": sha(result), "bytes": len(result)},
         "net_source_characters_saved": len(original) - len(result),
         "reserve_under_95000": 95_000 - len(result),
         "weights_roundtrip_exact": True,

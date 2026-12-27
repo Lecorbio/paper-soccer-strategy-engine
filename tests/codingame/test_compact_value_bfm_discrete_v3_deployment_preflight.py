@@ -13,7 +13,7 @@ from tools import compact_value_bfm_discrete_v3_deployment_preflight as prefligh
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BASE_SOURCE = ROOT / "submissions/codingame/bots/compact_value_bfm/submission.cpp"
+BASE_SOURCE = ROOT / "bots/compact_value_bfm/submission.cpp"
 
 
 def load_maintained_test_module():

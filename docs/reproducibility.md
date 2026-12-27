@@ -96,20 +96,20 @@ inflated to mirror a developer machine.
 
 ## Standalone CodinGame bots
 
-The [Relay release](../submissions/codingame/bots/relay/README.md#verify-the-submitted-file)
+The [Relay release](../bots/relay/README.md#verify-the-submitted-file)
 includes checks for source identity, calibration records, screenshots,
 opening turns, tactical search and the game protocol. The
-[training guide](../submissions/codingame/research/relay/README.md)
+[training guide](../bots/relay/training/README.md)
 also shows how to extract the embedded network and run paired games.
 
-[Quantized alpha-beta](../submissions/codingame/bots/quantized_alpha_beta/README.md)
+[Quantized alpha-beta](../bots/quantized_alpha_beta/README.md)
 preserves the **rank 2/212** source observed on 9 October 2026.
 Use these commands to compile it and check the source identity.
 
 ```bash
 node submissions/codingame/tools/generate_submission.mjs quantized_alpha_beta --check
 cmake --build build/native --target papersoccer_codingame_quantized_alpha_beta_submission -j2
-cmake -E sha256sum submissions/codingame/bots/quantized_alpha_beta/submission.cpp
+cmake -E sha256sum bots/quantized_alpha_beta/submission.cpp
 ```
 
 Expected SHA-256:
@@ -119,7 +119,7 @@ Expected SHA-256:
 ```
 
 The historical registered production snapshot remains
-`submissions/codingame/bots/rank_4/submission.cpp`. It combines complete-turn
+`bots/rank_4/submission.cpp`. It combines complete-turn
 search, the retained replay book and replay-value anchor, and the generated
 teacher-residual model. Verify its generators without writing any artifact:
 
@@ -130,7 +130,7 @@ node submissions/codingame/tools/generate_submission.mjs rank_4 --check
 Verify the maintained generated source identity:
 
 ```bash
-cmake -E sha256sum submissions/codingame/bots/rank_4/submission.cpp
+cmake -E sha256sum bots/rank_4/submission.cpp
 ```
 
 Expected SHA-256:
@@ -144,14 +144,14 @@ The local snapshot corresponds to CodinGame history version 56, agent
 CodinGame does not expose a remote source digest, its record documents an
 authenticated history/source fingerprint rather than claiming that the local
 SHA-256 was measured remotely. See the
-[rank-4 record](../submissions/codingame/bots/rank_4/README.md).
+[rank-4 record](../bots/rank_4/README.md).
 
 The immutable historical `rank_5` artifact remains a separate required input
 because `Rank5DerivedBot` adapts its search implementation. Verify it too:
 
 ```bash
 node submissions/codingame/tools/generate_submission.mjs rank_5 --check
-cmake -E sha256sum submissions/codingame/bots/rank_5/submission.cpp
+cmake -E sha256sum bots/rank_5/submission.cpp
 ```
 
 Expected SHA-256:
@@ -163,7 +163,7 @@ f29959c4b6db6225de4e3913ee1eb020c7adf4e5363cabff545bfa275d0dce29
 The hash belongs to `submission.cpp`, not the smaller maintained `bot.cpp`.
 The exact artifact corresponds to CodinGame history version 26, agent
 `6561779`, submission `41015554`, and its completed historical rank 5/206
-result. The [rank-5 record](../submissions/codingame/bots/rank_5/README.md)
+result. The [rank-5 record](../bots/rank_5/README.md)
 documents source size, arena evidence, replay provenance, and timing margins.
 
 Do not hand-edit either generated submission, its generated headers, replay
@@ -533,7 +533,7 @@ results/
 ```
 
 Create subdirectories as needed before redirecting output. Examples throughout
-[Experiments](experiments.md) write raw arena and Wasm JSON under `results/`.
+[Experiments](archive/engine-experiments.md) write raw arena and Wasm JSON under `results/`.
 Research scripts use the same convention, including paths such as:
 
 - `results/codingame/selfplay_nn/neural_model.json`;
@@ -607,7 +607,7 @@ Before publishing documentation or code that changes evidence paths:
    general benchmark reports remain tracked under `benchmarks/`.
 9. Recheck Markdown links from their containing file; paths inside `docs/`
    require `../` to reach repository-root artifacts.
-10. Review claims against [Experiments](experiments.md) and the specialized
+10. Review claims against [Experiments](archive/engine-experiments.md) and the specialized
    source records, preserving limitations and bot provenance.
 11. Treat the completed Game Review gate as a frozen record. Run full
     `validate --require-complete` only with its exact source snapshot and

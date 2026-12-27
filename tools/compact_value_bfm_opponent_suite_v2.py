@@ -371,7 +371,7 @@ def prepare_bank(context, phase, stage, selection_path, prior=None):
 
 
 def compile_command(output, compiler, name):
-    command = [str(compiler), '-std=c++20', '-O3', '-I' + str(output / 'include'), '-I' + str(output / 'src/bots'),
+    command = [str(compiler), '-std=c++20', '-O3', '-I' + str(output / 'include'), '-I' + str(output / 'src/engine'),
         '-DCAMPAIGN_CANDIDATE_SOURCE="' + str(output / 'candidate.cpp') + '"',
         '-DCAMPAIGN_OPPONENT_SOURCE="' + str(output / 'opponent/bot.cpp') + '"']
     if name in campaign.OPPONENTS[:4]: command.append('-DCAMPAIGN_OPPONENT_REPLAY_CORRECTION')
@@ -379,7 +379,7 @@ def compile_command(output, compiler, name):
 
 
 def shared_paths():
-    return sorted((campaign.REPO / 'include').rglob('*.hpp')) + [campaign.REPO / 'src/bots/mcts_internal.hpp',
+    return sorted((campaign.REPO / 'include').rglob('*.hpp')) + [campaign.REPO / 'src/engine/mcts_internal.hpp',
         campaign.REPO / 'src/core/geometry.cpp', campaign.REPO / 'src/core/rules.cpp']
 
 

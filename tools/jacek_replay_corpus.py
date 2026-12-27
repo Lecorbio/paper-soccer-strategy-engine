@@ -84,6 +84,9 @@ def _valid_sha256(value: object) -> bool:
 def _safe_repository_path(repository: pathlib.Path, relative: object) -> pathlib.Path:
     if not isinstance(relative, str) or not relative:
         raise ValueError("snapshot record path must be a nonempty string")
+    # Frozen snapshots contain the old repository-relative replay paths.
+    if relative.startswith("submissions/codingame/bots/neural_puct/live_replay/"):
+        relative = relative.removeprefix("submissions/codingame/")
     candidate = (repository / relative).resolve()
     try:
         candidate.relative_to(repository.resolve())

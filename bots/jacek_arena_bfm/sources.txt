@@ -1,0 +1,4 @@
+bots/jacek_arena_bfm/model.hpp
+bots/jacek_arena_bfm/engine.hpp
+bots/jacek_arena_bfm/engine.cpp
+bots/jacek_arena_bfm/bot.cpp

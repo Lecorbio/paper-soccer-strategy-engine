@@ -112,9 +112,9 @@ def _load(path: pathlib.Path, name: str):
 
 
 COMPACT_DIRECTORY = (
-    REPOSITORY / "submissions/codingame/bots/compact_value_bfm"
+    REPOSITORY / "bots/compact_value_bfm"
 )
-RANK4_SOURCE = REPOSITORY / "submissions/codingame/bots/rank_4/submission.cpp"
+RANK4_SOURCE = REPOSITORY / "bots/rank_4/submission.cpp"
 GATE_SOURCE = COMPACT_DIRECTORY / "rank4_gate.cpp"
 MODEL_EXPORTER_PATH = COMPACT_DIRECTORY / "export_model.py"
 SOURCE_EXPORTER_PATH = COMPACT_DIRECTORY / "export_submission.py"
@@ -459,13 +459,13 @@ def required_build_sources() -> tuple[str, ...]:
     required.update(manifest_members)
     required.update({
         "tools/compact_value_bfm_teacher_training.py",
-        "submissions/codingame/bots/compact_value_bfm/export_submission.py",
-        "submissions/codingame/bots/compact_value_bfm/rank4_gate_support.py",
-        "submissions/codingame/bots/compact_value_bfm/rank4_gate.cpp",
-        "submissions/codingame/bots/compact_value_bfm/inference_probe.cpp",
-        "submissions/codingame/bots/compact_value_bfm/submission.json",
-        "submissions/codingame/bots/compact_value_bfm/sources.txt",
-        "submissions/codingame/bots/rank_4/submission.cpp",
+        "bots/compact_value_bfm/export_submission.py",
+        "bots/compact_value_bfm/rank4_gate_support.py",
+        "bots/compact_value_bfm/rank4_gate.cpp",
+        "bots/compact_value_bfm/inference_probe.cpp",
+        "bots/compact_value_bfm/submission.json",
+        "bots/compact_value_bfm/sources.txt",
+        "bots/rank_4/submission.cpp",
     })
     return tuple(sorted(required))
 

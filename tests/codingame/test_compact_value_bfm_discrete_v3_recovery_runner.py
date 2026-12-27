@@ -12,10 +12,10 @@ import unittest
 from unittest import mock
 
 
-from submissions.codingame.bots.compact_value_bfm import (
+from bots.compact_value_bfm import (
     discrete_v3_recovery_runner as runner,
 )
-from submissions.codingame.bots.compact_value_bfm import (
+from bots.compact_value_bfm import (
     test_development_runner as base_test,
 )
 from tests.codingame import (

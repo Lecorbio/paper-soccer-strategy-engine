@@ -34,10 +34,10 @@ ALGORITHM = "exact-seven-default-declaration-replacements-v1"
 SOURCE_LIMIT_EXCLUSIVE = 95_000
 REPOSITORY = pathlib.Path(__file__).resolve().parents[1]
 CANDIDATE_RELATIVE = pathlib.Path(
-    "submissions/codingame/bots/compact_value_bfm/discrete_v3_deployment.cpp"
+    "bots/compact_value_bfm/discrete_v3_deployment.cpp"
 )
 MANIFEST_RELATIVE = pathlib.Path(
-    "submissions/codingame/bots/compact_value_bfm/discrete_v3_deployment.json"
+    "bots/compact_value_bfm/discrete_v3_deployment.json"
 )
 
 TUPLE_ROSTER = (

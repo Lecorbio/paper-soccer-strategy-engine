@@ -9,6 +9,7 @@ from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
+LIVE_BOT = ROOT / "bots/rank_4_jacek_hybrid"
 RECORDER_PATH = (
     ROOT / "tools/record_rank4_jacek_hybrid_null_fastpath_clock.py"
 )
@@ -294,17 +295,36 @@ class NullFastpathRecorderTest(unittest.TestCase):
             "CANDIDATE_SOURCE": recorder.CANDIDATE_SOURCE,
             "CANDIDATE_TEST": recorder.CANDIDATE_TEST,
         }
-        with tempfile.TemporaryDirectory() as directory:
+        # The frozen recorder uses one name both on disk and in Git. Give
+        # it the old layout inside this checkout so its ancestor and blob
+        # checks still run against the real repository. Only the candidate
+        # comes from Git. Dependencies must match the current checkout.
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=build) as directory:
+            fixture = Path(directory)
             historical = {}
-            for attribute, live_path in snapshot_paths.items():
-                relative = str(live_path.relative_to(ROOT))
-                snapshot = Path(directory) / live_path.name
+            for attribute, path in snapshot_paths.items():
+                relative = str(path.relative_to(ROOT))
+                snapshot = fixture / relative
+                snapshot.parent.mkdir(parents=True, exist_ok=True)
                 snapshot.write_bytes(recorder.git_blob(
                     recorder.CANDIDATE_ORIGIN_COMMIT, relative
                 ))
                 historical[attribute] = snapshot
-            with mock.patch.multiple(recorder, **historical):
+            for dependency in recorder.COMMIT_BOUND_DEPENDENCIES:
+                if dependency == "src/bots/mcts_internal.hpp":
+                    live = ROOT / "src/engine/mcts_internal.hpp"
+                else:
+                    live = LIVE_BOT / (ROOT / dependency).relative_to(recorder.BOT_DIRECTORY)
+                snapshot = fixture / dependency
+                snapshot.parent.mkdir(parents=True, exist_ok=True)
+                snapshot.write_bytes(live.read_bytes())
+            with mock.patch.multiple(recorder, ROOT=fixture, **historical):
                 bindings = recorder.require_origin_and_archive_bindings()
+                (fixture / "src/bots/mcts_internal.hpp").write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "candidate dependency changed"):
+                    recorder.require_origin_and_archive_bindings()
         self.assertEqual(
             bindings["plan_v2"]["candidate"]["exact_proof_mask"], 7
         )
@@ -325,7 +345,7 @@ class NullFastpathRecorderTest(unittest.TestCase):
             recorder.CONTROL_SOURCE_COMMIT,
         )
         self.assertEqual(
-            recorder.common.file_identity(recorder.CANDIDATE_BOT)["sha256"],
+            recorder.common.file_identity(LIVE_BOT / "bot.cpp")["sha256"],
             "34b1dd621e894e996df3249b209540fb85f2715f174298bbb1c69b2ec8a69b7b",
         )
 
@@ -368,9 +388,9 @@ class NullFastpathRecorderTest(unittest.TestCase):
             ], 11)
 
     def test_default_gate_keeps_rank4_mask_rejection(self):
-        generic = (recorder.BOT_DIRECTORY / "comparison_gate.cpp").read_text()
+        generic = (LIVE_BOT / "comparison_gate.cpp").read_text()
         driver = (
-            recorder.BOT_DIRECTORY / "comparison_gate_null_fastpath.cpp"
+            LIVE_BOT / "comparison_gate_null_fastpath.cpp"
         ).read_text()
         self.assertIn(
             "#if !defined(PAPER_SOCCER_GATE_RANK4_SLOT_HAS_EXACT_PROOF)",

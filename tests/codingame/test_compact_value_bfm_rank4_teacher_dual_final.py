@@ -206,7 +206,7 @@ class PrepareFixture:
                 self.release_path if generalized_release else None
             ),
             ci_path=self.ci_path,
-            rank4_source=ROOT / "submissions/codingame/bots/rank_4/submission.cpp",
+            rank4_source=ROOT / "bots/rank_4/submission.cpp",
             exclusion_paths=[self.exclusion],
             created_at_utc="2026-09-04T00:00:00Z",
             authorization_validator=self.authorization_validator,

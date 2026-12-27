@@ -32,7 +32,7 @@ REPOSITORY = pathlib.Path(__file__).resolve().parent.parent
 if str(REPOSITORY) not in sys.path:
     sys.path.insert(0, str(REPOSITORY))
 
-from submissions.codingame.bots.compact_value_bfm import rank4_gate_support
+from bots.compact_value_bfm import rank4_gate_support
 from tools import compact_value_bfm_openings as openings
 from tools import compact_value_bfm_qualification as qualification
 from tools import compact_value_bfm_rank4_teacher_challenger as challenger

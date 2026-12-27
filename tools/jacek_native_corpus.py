@@ -77,6 +77,23 @@ CANONICAL_BUILD_ARGV = (
     "$OUTPUT",
 )
 
+# Recorded source names and compiler flags are part of the v1/v2 producer
+# hashes. Translate only these exact names when touching the local checkout.
+_BUILD_LOCATIONS = {
+    "submissions/codingame/bots/jacek_native_bfm/bot.cpp":
+        "bots/jacek_native_bfm/bot.cpp",
+    "submissions/codingame/bots/jacek_native_bfm/jacek_native_model.hpp":
+        "bots/jacek_native_bfm/jacek_native_model.hpp",
+    "src/bots/mcts_internal.hpp": "src/engine/mcts_internal.hpp",
+    "src/bots": "src/engine",
+}
+
+
+def build_path(root: pathlib.Path, logical_name: str) -> pathlib.Path:
+    """Resolve a validated build input without consulting obsolete copies."""
+    return root / _BUILD_LOCATIONS.get(logical_name, logical_name)
+
+
 Point = tuple[int, int]
 Segment = tuple[Point, Point]
 DIRECTION_DELTAS: tuple[Point, ...] = (
@@ -656,7 +673,7 @@ def _validate_build_contract(
 
     if verify_local_build:
         for entry in sources:
-            path = ROOT / entry["path"]
+            path = build_path(ROOT, entry["path"])
             if not path.is_file() or hashlib.sha256(
                 path.read_bytes()
             ).hexdigest() != entry["sha256"]:

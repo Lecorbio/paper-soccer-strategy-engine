@@ -75,7 +75,7 @@ _validate_module_origins()
 DEPLOYMENT_SCHEMA = "papersoccer.jacek-native-round2-deployment/v2"
 DEFAULT_DEPLOYMENT = ROOT / "models/jacek_native_round2_deployment.json"
 DEFAULT_HEADER = (
-    ROOT / "submissions/codingame/bots/jacek_native_bfm/"
+    ROOT / "bots/jacek_native_bfm/"
     "jacek_native_model.hpp"
 )
 SELECTION_SCHEMAS = {
@@ -126,6 +126,22 @@ COMPATIBLE_ACTIVATION_TOOL_SHA256 = frozenset({
 COMPATIBLE_ROUND2_EXPORTER_SHA256 = frozenset({
     "a4a24311c9d3abd839008971afc2e2d3389b84bb7365878c3e30c721573e7968",
 })
+
+# Only these two archived descriptors recorded the pre-relocation selector.
+# They still have to pass the full model, gate, runtime and ancestry checks.
+# Round three is expected to fail its later gate as the bot has since changed.
+PRE_MOVE_HISTORY62_DESCRIPTOR = (
+    "31772c68cd9da04503e2fa760926ccbd825820d62d45584da3c857d2e6b26aa6"
+)
+PRE_MOVE_ROUND3_DESCRIPTOR = (
+    "a872281d7d3c458df38507578e01c3e5d663ac487a9cad3128685615b15b817a"
+)
+RELOCATED_SELECTOR_SHA256 = (
+    "c72c4c1aa4f4f6ef1000d568e8eb481ba7bf03e20fc07646051a024b3616bf61"
+)
+RELOCATED_ROUND1_EXPORTER_SHA256 = (
+    "05c327c83b36229dc60442595d3217afe8653080ae4009f912451b4f4a9e8ab7"
+)
 
 # History 62 predates the phase-weighted round-two trainer now used by the
 # exporter.  It may be reactivated only through this complete, content-addressed
@@ -1339,8 +1355,14 @@ def load_deployment(
     }:
         raise ActivationError("deployment activation-tool SHA-256 is stale")
     round2_exporter_sha256 = descriptor.get("round2_exporter_sha256")
-    if descriptor.get("selection_tool_sha256") != _sha256(
-        pathlib.Path(selection_tool.__file__).read_bytes()
+    selector_sha = _sha256(pathlib.Path(selection_tool.__file__).read_bytes())
+    descriptor_sha = _sha256(descriptor_raw)
+    expected_selector_sha = descriptor.get("selection_tool_sha256")
+    if descriptor_sha in {PRE_MOVE_HISTORY62_DESCRIPTOR, PRE_MOVE_ROUND3_DESCRIPTOR}:
+        # The complete descriptor digest pins the recorded selector identity.
+        expected_selector_sha = RELOCATED_SELECTOR_SHA256
+    if (
+        selector_sha != expected_selector_sha
     ) or round2_exporter_sha256 not in {
         _sha256(pathlib.Path(round2_exporter.__file__).read_bytes()),
         *COMPATIBLE_ROUND2_EXPORTER_SHA256,
@@ -1545,12 +1567,16 @@ def load_deployment(
         baseline_deployment,
         declarations,
     )
+    # Only the frozen history-62 descriptor used the pre-move bootstrap
+    # exporter. Its full byte identity also fixes the expected baseline.
+    expected_exporter_sha = baseline_exporter["sha256"]
+    if descriptor_sha == PRE_MOVE_HISTORY62_DESCRIPTOR:
+        expected_exporter_sha = RELOCATED_ROUND1_EXPORTER_SHA256
     if (
         baseline["checkpoint_sha256"]
         != baseline_identity["checkpoint_sha256"]
         or baseline_exporter["kind"] != baseline_identity["exporter"]
-        or baseline_exporter["sha256"]
-        != baseline_identity["exporter_sha256"]
+        or expected_exporter_sha != baseline_identity["exporter_sha256"]
     ):
         raise ActivationError(
             "deployment baseline checkpoint/exporter binding is stale"

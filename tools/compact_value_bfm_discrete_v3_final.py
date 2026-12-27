@@ -79,7 +79,7 @@ recovery = _load(
     "compact_v3_final_development_recovery",
 )
 RECOVERY_RUNNER_PATH = (
-    REPOSITORY / "submissions/codingame/bots/compact_value_bfm"
+    REPOSITORY / "bots/compact_value_bfm"
     / "discrete_v3_recovery_runner.py"
 )
 RECOVERY_RUNNER_TEST_PATH = (
@@ -815,7 +815,7 @@ def _tool_closure() -> dict[str, Any]:
         "development": _record(pathlib.Path(development.__file__).resolve()),
         "development_tests": _record(development.TEST_PATH),
         "development_runner": _record(
-            REPOSITORY / "submissions/codingame/bots/compact_value_bfm"
+            REPOSITORY / "bots/compact_value_bfm"
             / "discrete_v3_development_runner.py"
         ),
         "development_recovery": _record(

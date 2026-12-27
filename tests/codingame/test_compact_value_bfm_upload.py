@@ -18,7 +18,7 @@ q = upload.qualification
 final = upload.final_tools
 campaign = final.campaign
 preflight = upload.preflight_tools
-RANK4 = ROOT / "submissions/codingame/bots/rank_4/submission.cpp"
+RANK4 = ROOT / "bots/rank_4/submission.cpp"
 COMMIT = "e" * 40
 
 

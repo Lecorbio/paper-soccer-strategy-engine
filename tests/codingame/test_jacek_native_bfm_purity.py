@@ -13,8 +13,6 @@ from unittest import mock
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CHECKER_PATH = (
     ROOT
-    / "submissions"
-    / "codingame"
     / "bots"
     / "jacek_native_bfm"
     / "check_purity.py"
@@ -30,12 +28,12 @@ SPEC.loader.exec_module(purity)
 class JacekNativeBfmPurityTest(unittest.TestCase):
     def fixture(self, temporary, source="int native_search();\n", **config_updates):
         root = pathlib.Path(temporary)
-        bot = root / "submissions/codingame/bots/jacek_native_bfm"
+        bot = root / "bots/jacek_native_bfm"
         bot.mkdir(parents=True)
         production = bot / "bot.cpp"
         production.write_text(source, encoding="utf-8")
         (bot / "sources.txt").write_text(
-            "submissions/codingame/bots/jacek_native_bfm/bot.cpp\n",
+            "bots/jacek_native_bfm/bot.cpp\n",
             encoding="utf-8",
         )
         dependencies = list(purity.EXPECTED_PURITY_DEPENDENCIES)

@@ -30,15 +30,15 @@ _BUNDLE=None
 _TEACHER=None
 RANK4_PATHS=(
     'include/papersoccer/types.hpp','include/papersoccer/geometry.hpp','include/papersoccer/rules.hpp',
-    'src/bots/mcts_internal.hpp','src/core/geometry.cpp','src/core/rules.cpp',
-    'submissions/codingame/bots/rank_4/replay_book.hpp','submissions/codingame/bots/rank_4/replay_value_model.hpp',
-    'submissions/codingame/bots/rank_4/teacher_residual_model.hpp','submissions/codingame/bots/rank_4/bot.cpp',
+    'src/engine/mcts_internal.hpp','src/core/geometry.cpp','src/core/rules.cpp',
+    'bots/rank_4/replay_book.hpp','bots/rank_4/replay_value_model.hpp',
+    'bots/rank_4/teacher_residual_model.hpp','bots/rank_4/bot.cpp',
     'tools/jacek_replay_rank4_position_teacher.cpp')
 ACTION_PATHS=(
     'include/papersoccer/bot.hpp','include/papersoccer/types.hpp','include/papersoccer/geometry.hpp',
-    'include/papersoccer/rules.hpp','src/bots/bot.cpp','src/bots/mcts_internal.hpp',
-    'src/bots/jacek_replay_bfm/features.cpp','src/bots/jacek_replay_bfm/model.cpp',
-    'src/bots/jacek_replay_bfm/jacek_replay_bfm.cpp','src/bots/jacek_replay_bfm/jacek_replay_bfm_internal.hpp',
+    'include/papersoccer/rules.hpp','src/engine/bot.cpp','src/engine/mcts_internal.hpp',
+    'bots/jacek_replay_bfm/features.cpp','bots/jacek_replay_bfm/model.cpp',
+    'bots/jacek_replay_bfm/jacek_replay_bfm.cpp','bots/jacek_replay_bfm/jacek_replay_bfm_internal.hpp',
     'src/core/geometry.cpp','src/core/rules.cpp','tools/jacek_replay_bfm_search_teacher.cpp',
     'tools/jacek_replay_bfm_search_teacher_internal.hpp')
 
@@ -47,7 +47,7 @@ def native_source_closures(root,contract):
     sources=campaign.read(root/'native-source-closure.json')['sources']
     def record(relative):
         if relative.startswith('tools/'): return contract['sources'][relative]
-        if relative.startswith('submissions/codingame/bots/rank_4/'):
+        if relative.startswith('bots/rank_4/'):
             return contract['opponents']['rank_4'][Path(relative).name]
         return sources[relative]
     result={}

@@ -167,7 +167,7 @@ jobs:
 
       - name: Stabilize duplicate pragma-once headers
         run: |
-          find submissions/codingame/bots -type f \
+          find bots -type f \
             \( -name replay_book.hpp \
             -o -name replay_value_model.hpp \
             -o -name teacher_residual_model.hpp \) \

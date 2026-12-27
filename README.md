@@ -7,7 +7,7 @@ Play paper soccer in the browser, follow a C++20 engine through a chain of
 rebounds, or pit standalone CodinGame bots against each other.
 
 **[Play the demo](https://lecorbio.github.io/paper-soccer-strategy-engine/)**
-· **[Explore the bots](submissions/codingame/bots/README.md)**
+· **[Explore the bots](bots/README.md)**
 · **[Compare dated results](results/README.md)**
 · **[Read the documentation](docs/README.md)**
 
@@ -99,8 +99,8 @@ See [development](docs/development.md) for focused checks and
 
 | Comparison | Recorded result |
 | --- | --- |
-| [Relay on CodinGame](results/relay/2026-12-27/README.md) | Rank 1 of 263 on 27 December 2026. [Standalone bot](submissions/codingame/bots/relay/README.md) |
-| [Quantized alpha-beta on CodinGame](submissions/codingame/bots/quantized_alpha_beta/README.md) | Rank 2 of 212 on 9 October 2026. |
+| [Relay on CodinGame](results/relay/2026-12-27/README.md) | Rank 1 of 263 on 27 December 2026. [Standalone bot](bots/relay/README.md) |
+| [Quantized alpha-beta on CodinGame](bots/quantized_alpha_beta/README.md) | Rank 2 of 212 on 9 October 2026. |
 | [Four-bot study](benchmarks/flagship_study/REPORT.md) | 4,800 games from 2,400 color-swapped opening pairs under demo rules. |
 | [Local contest leaderboard](benchmarks/codingame_leaderboard/README.md) | 990 protocol-faithful games across a frozen 22-bot roster. |
 | [Game Review evaluation](benchmarks/game_review_gate/REPORT.md) | Selected the deep 400k-node analysis profile with native and WebAssembly checks. |
@@ -115,7 +115,7 @@ training experiments, including negative results, are indexed in the
 | Directory | Contents |
 | --- | --- |
 | `include/`, `src/` | C++ rules, search, bots, match runners, and browser bridges. |
-| `submissions/codingame/bots/` | Standalone contest bots and their tests. |
+| `bots/` | Standalone contest bots and their tests. |
 | `tests/`, `cmake/` | Test suites and build configuration. |
 | `tools/`, `scripts/` | Training, data validation, and build tools. |
 | `models/`, `benchmarks/` | Model records, benchmark data, and reports. |

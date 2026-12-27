@@ -5,7 +5,7 @@ import unittest
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BOT = ROOT / "submissions" / "codingame" / "bots" / "jacek_arena_bfm"
+BOT = ROOT / "bots" / "jacek_arena_bfm"
 SPEC = importlib.util.spec_from_file_location(
     "jacek_arena_blackbox_match", BOT / "blackbox_match_gate.py"
 )

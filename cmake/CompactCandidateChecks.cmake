@@ -1,6 +1,6 @@
 # Optional exact-source candidate checks. Historical harness bytes stay intact.
 set(PAPERSOCCER_COMPACT_VALUE_BFM_RELEASE_SOURCE
-  "${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/compact_value_bfm/trained_v2_candidate.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/bots/compact_value_bfm/trained_v2_candidate.cpp"
   CACHE FILEPATH "Exact standalone release candidate to compile and test")
 
 function(papersoccer_add_compact_candidate_checks)
@@ -8,7 +8,7 @@ function(papersoccer_add_compact_candidate_checks)
     return()
   endif()
   get_filename_component(candidate "${PAPERSOCCER_COMPACT_VALUE_BFM_RELEASE_SOURCE}" ABSOLUTE)
-  set(bot "${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/compact_value_bfm")
+  set(bot "${CMAKE_CURRENT_SOURCE_DIR}/bots/compact_value_bfm")
   set(output "${CMAKE_CURRENT_BINARY_DIR}/compact-release-checks")
   file(MAKE_DIRECTORY "${output}")
   add_executable(papersoccer_codingame_compact_value_bfm_release_submission "${candidate}")

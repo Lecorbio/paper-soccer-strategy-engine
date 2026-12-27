@@ -12,8 +12,6 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MODULE_PATH = (
     ROOT
-    / "submissions"
-    / "codingame"
     / "bots"
     / "rank_4_fullturn_bfm"
     / "analyze_decision_audit.py"

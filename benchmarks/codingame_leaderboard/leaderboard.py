@@ -312,6 +312,22 @@ def _validate_build_bot_registry(
     )
 
 
+def _submission_path(repository: Path, bot_id: str, recorded_path: Any) -> Path:
+    """Resolve the current source without rewriting the frozen roster."""
+    current = f"bots/{bot_id}/submission.cpp"
+    _require(
+        recorded_path in (current, f"submissions/codingame/{current}"),
+        f"{bot_id}: unexpected submissionPath {recorded_path!r}",
+    )
+    path = repository / current
+    _require(
+        path.resolve().is_relative_to(repository),
+        f"{bot_id}: submission path escapes repository",
+    )
+    _require(path.is_file(), f"{bot_id}: missing {current}")
+    return path
+
+
 def validate_roster(
     roster: Mapping[str, Any], repository: Path = DEFAULT_REPOSITORY
 ) -> list[dict[str, Any]]:
@@ -372,12 +388,7 @@ def validate_roster(
             and entrant["documentationUrl"].startswith("https://"),
             f"{bot_id}: documentationUrl must be HTTPS",
         )
-        submission_path = repository / entrant["submissionPath"]
-        try:
-            submission_path.resolve().relative_to(repository)
-        except ValueError as error:
-            raise ContractError(f"{bot_id}: submission path escapes repository") from error
-        _require(submission_path.is_file(), f"{bot_id}: missing {entrant['submissionPath']}")
+        submission_path = _submission_path(repository, bot_id, entrant["submissionPath"])
         actual_hash = sha256_file(submission_path)
         _require(
             actual_hash == entrant["submissionSha256"],
@@ -395,8 +406,7 @@ def validate_roster(
             )
             _require(alias_id not in covered_directories, f"duplicate bot directory: {alias_id}")
             covered_directories.add(alias_id)
-            alias_path = repository / str(alias.get("submissionPath", ""))
-            _require(alias_path.is_file(), f"{bot_id}: missing alias artifact {alias_path}")
+            alias_path = _submission_path(repository, alias_id, alias.get("submissionPath"))
             alias_hash = sha256_file(alias_path)
             _require(alias_hash == alias.get("submissionSha256"), f"{alias_id}: stale alias hash")
             _require(
@@ -430,7 +440,7 @@ def validate_roster(
         set(registered) == covered_directories,
         "leaderboard roster does not exactly cover the CMake bot registry",
     )
-    bot_root = repository / "submissions/codingame/bots"
+    bot_root = repository / "bots"
     artifact_directories = {
         path.name for path in bot_root.iterdir() if path.is_dir() and (path / "submission.cpp").is_file()
     }

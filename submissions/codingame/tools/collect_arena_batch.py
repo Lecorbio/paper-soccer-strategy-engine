@@ -31,8 +31,6 @@ REPOSITORY = HERE.parents[2]
 DEFAULT_DATA_ROOT = REPOSITORY / "results" / "codingame_arena_diagnostics"
 LIVE_COLLECTOR_PATH = (
     REPOSITORY
-    / "submissions"
-    / "codingame"
     / "bots"
     / "neural_puct"
     / "collect_live_replays.py"

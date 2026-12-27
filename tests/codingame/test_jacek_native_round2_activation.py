@@ -749,6 +749,44 @@ class JacekNativeHistoricalActiveCompatibilityTest(unittest.TestCase):
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / relative, destination)
 
+    def test_relocated_bootstrap_binds_model_and_validator(self):
+        exporter = activation.selection_tool.round1_exporter
+        model = json.loads(exporter.DEFAULT_MODEL.read_bytes())
+        for seed in (20260811, 20260812, 20260813):
+            runtime = exporter.render_runtime(
+                model, activation.CANONICAL_BASELINE_MODEL_SHA256, seed
+            )
+            self.assertEqual(
+                runtime.encode(),
+                (ROOT / f"models/jacek_native_bootstrap_seed_{seed}.runtime").read_bytes(),
+            )
+        with tempfile.TemporaryDirectory() as temporary:
+            altered = pathlib.Path(temporary) / "changed-validator.py"
+            altered.write_bytes(exporter.CORPUS_VALIDATOR.read_bytes() + b"\n")
+            with mock.patch.object(exporter, "CORPUS_VALIDATOR", altered):
+                with self.assertRaisesRegex(ValueError, "current corpus contract"):
+                    exporter.validate_model(model)
+        model["training"]["unrecorded_change"] = True
+        with self.assertRaisesRegex(ValueError, "current corpus contract"):
+            exporter.validate_model(model)
+
+    def test_relocation_compatibility_is_bound_to_exact_deployment_and_tools(self):
+        path = ROOT / "models/jacek_native_history62_reactivated_v2_deployment.json"
+        loaded = activation.load_deployment(path, ROOT)
+        self.assertEqual(loaded["selected"]["seed"], 20260822)
+        with tempfile.TemporaryDirectory(dir=ROOT / "build") as temporary:
+            changed = pathlib.Path(temporary) / "changed.json"
+            descriptor = json.loads(path.read_bytes())
+            descriptor["selection_tool_sha256"] = "0" * 64
+            changed.write_bytes(activation._canonical_json_bytes(descriptor))
+            with self.assertRaisesRegex(activation.ActivationError, "selector/exporter"):
+                activation.load_deployment(changed, ROOT)
+            for module in (activation.selection_tool, activation.selection_tool.round1_exporter):
+                changed.write_bytes(pathlib.Path(module.__file__).read_bytes() + b"\n")
+                with mock.patch.object(module, "__file__", str(changed)):
+                    with self.assertRaises(activation.ActivationError):
+                        activation.load_deployment(path, ROOT)
+
     def test_exact_history62_archive_renders_the_frozen_header_and_runtime(self):
         validated = self.validate()
         validated["deployment_sha256"] = "0" * 64

@@ -2,7 +2,7 @@
 
 This document describes the game contract and the decision systems behind the
 native and browser opponents. Performance measurements and promotion decisions
-are kept in [Experiments](experiments.md); build and artifact checks are in
+are kept in [Experiments](archive/engine-experiments.md); build and artifact checks are in
 [Reproducibility](reproducibility.md).
 
 ## Rules contract
@@ -33,7 +33,7 @@ the goal rows are 0 and 12.
 The historical `rank_5` CodinGame source behind `Rank5DerivedBot` used a
 different explicit contract: `OwnGoalsAllowed` and `MoverLoses`. That
 distinction is one reason its browser adaptation cannot inherit the contest
-result. The [quantized alpha-beta bot](../submissions/codingame/bots/quantized_alpha_beta/README.md) is separate. See
+result. The [quantized alpha-beta bot](../bots/quantized_alpha_beta/README.md) is separate. See
 [Rank5DerivedBot](#rank5derivedbot).
 
 ## RandomBot
@@ -186,7 +186,7 @@ to move proves a win; a loss is proven only if every legal child is proven for
 the opponent. Quiet positions, cutoffs, and unresolved alternatives remain
 Unknown, preventing an incomplete search from inventing a proof. The compact
 position is made and unmade around every probe. The evaluation in
-[Experiments](experiments.md#experimental-tactical-quiescence) did not justify
+[Experiments](archive/engine-experiments.md#experimental-tactical-quiescence) did not justify
 promotion, so `RolloutOnly` remains the engine and site default.
 
 ### Configuration and reuse
@@ -354,7 +354,7 @@ the authentic rank-5 entrant nor the current rank-2 contest release.
 | Evidence | Historical CodinGame rank 5/206 | Demo-rule gates and Wasm timing only |
 
 One private translation unit includes
-[`bot.cpp`](../submissions/codingame/bots/rank_5/bot.cpp) with only its protocol
+[`bot.cpp`](../bots/rank_5/bot.cpp) with only its protocol
 main disabled. An opaque internal adapter constructs the unmodified
 `CompleteTurnSearch`, validates the returned complete possession, and is reused
 by separately named analysis types. `Rank5DerivedBot` itself has no configurable
@@ -369,6 +369,6 @@ edges. The UI also records the original submission ID and SHA-256 as provenance;
 that metadata is not a claim that the adapted decision has a contest rank.
 
 The authentic artifact, arena result, and generation contract live in the
-[rank-5 submission record](../submissions/codingame/bots/rank_5/README.md).
+[rank-5 submission record](../bots/rank_5/README.md).
 Demo-only evaluator and latency evidence is in
-[Experiments](experiments.md#rank5derived-demo-gates).
+[Experiments](archive/engine-experiments.md#rank5derived-demo-gates).

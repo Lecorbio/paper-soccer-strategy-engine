@@ -94,16 +94,16 @@ if(NOT EMSCRIPTEN)
             --max-plies 1024)
 
   add_executable(papersoccer_fullturn_replay_decision_auditor
-    submissions/codingame/bots/rank_4_fullturn_bfm/replay_decision_auditor.cpp)
+    bots/rank_4_fullturn_bfm/replay_decision_auditor.cpp)
   target_include_directories(papersoccer_fullturn_replay_decision_auditor
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(papersoccer_fullturn_replay_decision_auditor
     PRIVATE papersoccer_core)
 
   add_executable(papersoccer_fullturn_replay_decision_auditor_test
-    submissions/codingame/bots/rank_4_fullturn_bfm/replay_decision_auditor_test.cpp)
+    bots/rank_4_fullturn_bfm/replay_decision_auditor_test.cpp)
   target_include_directories(papersoccer_fullturn_replay_decision_auditor_test
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(papersoccer_fullturn_replay_decision_auditor_test
     PRIVATE papersoccer_core)
   add_test(NAME papersoccer_fullturn_replay_decision_auditor_test
@@ -120,14 +120,14 @@ if(NOT EMSCRIPTEN)
 
   add_executable(
     papersoccer_codingame_rank_4_jacek_hybrid_null_fastpath_comparison_gate
-    submissions/codingame/bots/rank_4_jacek_hybrid/comparison_gate_null_fastpath.cpp
-    submissions/codingame/bots/rank_4_jacek_hybrid/comparison_gate_hybrid.cpp
-    submissions/codingame/bots/rank_4_jacek_hybrid/comparison_gate_prefastpath.cpp)
+    bots/rank_4_jacek_hybrid/comparison_gate_null_fastpath.cpp
+    bots/rank_4_jacek_hybrid/comparison_gate_hybrid.cpp
+    bots/rank_4_jacek_hybrid/comparison_gate_prefastpath.cpp)
   target_include_directories(
     papersoccer_codingame_rank_4_jacek_hybrid_null_fastpath_comparison_gate
     PRIVATE
-      "${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/rank_4_jacek_hybrid"
-      "${CMAKE_CURRENT_SOURCE_DIR}/src/bots"
+      "${CMAKE_CURRENT_SOURCE_DIR}/bots/rank_4_jacek_hybrid"
+      "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots"
       "${CMAKE_CURRENT_SOURCE_DIR}/src/opening_bank")
   target_link_libraries(
     papersoccer_codingame_rank_4_jacek_hybrid_null_fastpath_comparison_gate
@@ -135,13 +135,13 @@ if(NOT EMSCRIPTEN)
 
   add_executable(
     papersoccer_codingame_rank_4_jacek_hybrid_heldout_comparison_gate
-    submissions/codingame/bots/rank_4_jacek_hybrid/comparison_gate_heldout.cpp
-    submissions/codingame/bots/rank_4_jacek_hybrid/comparison_gate_hybrid.cpp
-    submissions/codingame/bots/rank_4_jacek_hybrid/comparison_gate_rank4.cpp)
+    bots/rank_4_jacek_hybrid/comparison_gate_heldout.cpp
+    bots/rank_4_jacek_hybrid/comparison_gate_hybrid.cpp
+    bots/rank_4_jacek_hybrid/comparison_gate_rank4.cpp)
   target_include_directories(
     papersoccer_codingame_rank_4_jacek_hybrid_heldout_comparison_gate
     PRIVATE
-      "${CMAKE_CURRENT_SOURCE_DIR}/src/bots"
+      "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots"
       "${CMAKE_CURRENT_SOURCE_DIR}/src/opening_bank")
   target_link_libraries(
     papersoccer_codingame_rank_4_jacek_hybrid_heldout_comparison_gate
@@ -166,12 +166,12 @@ if(NOT EMSCRIPTEN)
 
   add_executable(
     papersoccer_codingame_rank_4_jacek_hybrid_replay_tactical_audit
-    submissions/codingame/bots/rank_4_jacek_hybrid/replay_tactical_audit.cpp)
+    bots/rank_4_jacek_hybrid/replay_tactical_audit.cpp)
   target_include_directories(
     papersoccer_codingame_rank_4_jacek_hybrid_replay_tactical_audit
     PRIVATE
-      "${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/rank_4_jacek_hybrid"
-      "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+      "${CMAKE_CURRENT_SOURCE_DIR}/bots/rank_4_jacek_hybrid"
+      "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(
     papersoccer_codingame_rank_4_jacek_hybrid_replay_tactical_audit
     PRIVATE papersoccer_core)
@@ -191,10 +191,10 @@ if(NOT EMSCRIPTEN)
     PROPERTIES LABELS "qualification;long" RUN_SERIAL TRUE TIMEOUT 120)
 
   add_executable(papersoccer_codingame_rank_4_jacek_hybrid_parity_test
-    submissions/codingame/bots/rank_4_jacek_hybrid/parity_test.cpp)
+    bots/rank_4_jacek_hybrid/parity_test.cpp)
   target_include_directories(
     papersoccer_codingame_rank_4_jacek_hybrid_parity_test
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(
     papersoccer_codingame_rank_4_jacek_hybrid_parity_test
     PRIVATE papersoccer_core)
@@ -202,16 +202,16 @@ if(NOT EMSCRIPTEN)
     COMMAND papersoccer_codingame_rank_4_jacek_hybrid_parity_test)
 
   add_executable(papersoccer_codingame_jacek_arena_bfm_generator_benchmark
-    submissions/codingame/bots/jacek_arena_bfm/generator_benchmark.cpp)
+    bots/jacek_arena_bfm/generator_benchmark.cpp)
   add_executable(papersoccer_codingame_jacek_arena_bfm_selfplay_generator
-    submissions/codingame/bots/jacek_arena_bfm/selfplay_generator.cpp)
+    bots/jacek_arena_bfm/selfplay_generator.cpp)
   add_executable(papersoccer_codingame_compact_value_bfm_feature_probe
-    submissions/codingame/bots/compact_value_bfm/feature_probe.cpp)
+    bots/compact_value_bfm/feature_probe.cpp)
   add_executable(papersoccer_codingame_compact_value_bfm_inference_probe
-    submissions/codingame/bots/compact_value_bfm/inference_probe.cpp)
+    bots/compact_value_bfm/inference_probe.cpp)
   papersoccer_register_compact_candidate_checks()
   set(PAPERSOCCER_COMPACT_VALUE_BFM_SEARCH_TRACE_SOURCE
-    submissions/codingame/bots/compact_value_bfm/search_trace_probe.cpp)
+    bots/compact_value_bfm/search_trace_probe.cpp)
   set(PAPERSOCCER_COMPACT_VALUE_BFM_SEARCH_TRACE_BASES
     baseline
     no_feature_sort_only
@@ -263,23 +263,23 @@ if(NOT EMSCRIPTEN)
   add_executable(
     papersoccer_codingame_compact_value_bfm_search_trace_modular
     ${PAPERSOCCER_COMPACT_VALUE_BFM_SEARCH_TRACE_SOURCE}
-    submissions/codingame/bots/compact_value_bfm/engine.cpp)
+    bots/compact_value_bfm/engine.cpp)
   target_compile_definitions(
     papersoccer_codingame_compact_value_bfm_search_trace_modular
     PRIVATE COMPACT_VALUE_BFM_TRACE_MODULAR=1)
   add_executable(papersoccer_compact_value_bfm_channel_runtime_test
     tests/codingame/compact_value_bfm_channel_runtime_test.cpp
-    submissions/codingame/bots/compact_value_bfm/engine.cpp)
+    bots/compact_value_bfm/engine.cpp)
   target_include_directories(papersoccer_compact_value_bfm_channel_runtime_test
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME papersoccer_compact_value_bfm_channel_runtime_test
     COMMAND papersoccer_compact_value_bfm_channel_runtime_test)
   add_executable(papersoccer_codingame_compact_value_bfm_rank4_gate
-    submissions/codingame/bots/compact_value_bfm/rank4_gate.cpp)
+    bots/compact_value_bfm/rank4_gate.cpp)
   add_test(NAME papersoccer_codingame_compact_value_bfm_rank4_gate_self_test
     COMMAND papersoccer_codingame_compact_value_bfm_rank4_gate --self-test)
   add_executable(papersoccer_codingame_compact_value_bfm_rank4_trajectory_gate
-    submissions/codingame/bots/compact_value_bfm/rank4_gate_trajectories.cpp)
+    bots/compact_value_bfm/rank4_gate_trajectories.cpp)
   add_test(NAME papersoccer_codingame_compact_value_bfm_rank4_trajectory_gate_self_test
     COMMAND papersoccer_codingame_compact_value_bfm_rank4_trajectory_gate --self-test)
 
@@ -287,14 +287,14 @@ if(NOT EMSCRIPTEN)
     add_test(NAME papersoccer_codingame_compact_value_bfm_exporter_tests
       COMMAND ${CMAKE_COMMAND} -E env PYTHONDONTWRITEBYTECODE=1
         ${Python3_EXECUTABLE} -m unittest
-        submissions.codingame.bots.compact_value_bfm.test_exporters)
+        bots.compact_value_bfm.test_exporters)
     set_tests_properties(
       papersoccer_codingame_compact_value_bfm_exporter_tests PROPERTIES
       WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
     add_test(NAME papersoccer_codingame_compact_value_bfm_feature_parity
       COMMAND ${CMAKE_COMMAND} -E env PYTHONDONTWRITEBYTECODE=1
         ${Python3_EXECUTABLE}
-        ${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/compact_value_bfm/feature_parity.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/bots/compact_value_bfm/feature_parity.py
         --probe $<TARGET_FILE:papersoccer_codingame_compact_value_bfm_feature_probe>
         --states 4096)
     set_tests_properties(
@@ -303,7 +303,7 @@ if(NOT EMSCRIPTEN)
     add_test(NAME papersoccer_codingame_compact_value_bfm_search_variant_parity
       COMMAND ${CMAKE_COMMAND} -E env PYTHONDONTWRITEBYTECODE=1
         ${Python3_EXECUTABLE}
-        ${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/compact_value_bfm/search_variant_parity.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/bots/compact_value_bfm/search_variant_parity.py
         --baseline
         $<TARGET_FILE:papersoccer_codingame_compact_value_bfm_search_trace_baseline>
         --no-feature-sort-only
@@ -322,7 +322,7 @@ if(NOT EMSCRIPTEN)
         NAME papersoccer_codingame_compact_value_bfm_state_evaluation_cache_parity_${base}
         COMMAND ${CMAKE_COMMAND} -E env PYTHONDONTWRITEBYTECODE=1
           ${Python3_EXECUTABLE}
-          ${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/compact_value_bfm/state_evaluation_cache_parity.py
+          ${CMAKE_CURRENT_SOURCE_DIR}/bots/compact_value_bfm/state_evaluation_cache_parity.py
           --baseline $<TARGET_FILE:${control}>
           --cached
           $<TARGET_FILE:${control}_state_evaluation_cache_v1>)
@@ -330,7 +330,7 @@ if(NOT EMSCRIPTEN)
         NAME papersoccer_codingame_compact_value_bfm_progressive_widening_invariance_${base}
         COMMAND ${CMAKE_COMMAND} -E env PYTHONDONTWRITEBYTECODE=1
           ${Python3_EXECUTABLE}
-          ${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/compact_value_bfm/progressive_widening_invariance.py
+          ${CMAKE_CURRENT_SOURCE_DIR}/bots/compact_value_bfm/progressive_widening_invariance.py
           --baseline $<TARGET_FILE:${control}>
           --widened
           $<TARGET_FILE:${control}_progressive_widening_v1>)
@@ -338,7 +338,7 @@ if(NOT EMSCRIPTEN)
         NAME papersoccer_codingame_compact_value_bfm_subtree_reuse_invariance_${base}
         COMMAND ${CMAKE_COMMAND} -E env PYTHONDONTWRITEBYTECODE=1
           ${Python3_EXECUTABLE}
-          ${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/compact_value_bfm/subtree_reuse_invariance.py
+          ${CMAKE_CURRENT_SOURCE_DIR}/bots/compact_value_bfm/subtree_reuse_invariance.py
           --baseline $<TARGET_FILE:${control}>
           --reused $<TARGET_FILE:${control}_subtree_reuse_v1>)
       set_tests_properties(
@@ -351,10 +351,10 @@ if(NOT EMSCRIPTEN)
       NAME papersoccer_codingame_compact_value_bfm_profile_exclusion
       COMMAND ${CMAKE_COMMAND} -E env PYTHONDONTWRITEBYTECODE=1
         ${Python3_EXECUTABLE}
-        ${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/compact_value_bfm/search_profile_exclusion.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/bots/compact_value_bfm/search_profile_exclusion.py
         --compiler ${CMAKE_CXX_COMPILER}
         --include-dir
-        ${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/compact_value_bfm)
+        ${CMAKE_CURRENT_SOURCE_DIR}/bots/compact_value_bfm)
     set_tests_properties(
       papersoccer_codingame_compact_value_bfm_profile_exclusion PROPERTIES
       WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} TIMEOUT 30)
@@ -362,7 +362,7 @@ if(NOT EMSCRIPTEN)
       NAME papersoccer_codingame_compact_value_bfm_source_compaction_parity
       COMMAND ${CMAKE_COMMAND} -E env PYTHONDONTWRITEBYTECODE=1
         ${Python3_EXECUTABLE}
-        ${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/compact_value_bfm/source_compaction_parity.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/bots/compact_value_bfm/source_compaction_parity.py
         --modular
         $<TARGET_FILE:papersoccer_codingame_compact_value_bfm_search_trace_modular>
         --generated
@@ -379,69 +379,69 @@ if(NOT EMSCRIPTEN)
     add_test(NAME papersoccer_codingame_compact_value_bfm_rank4_gate_support_tests
       COMMAND ${CMAKE_COMMAND} -E env PYTHONDONTWRITEBYTECODE=1
         ${Python3_EXECUTABLE} -m unittest
-        submissions.codingame.bots.compact_value_bfm.test_rank4_gate_support)
+        bots.compact_value_bfm.test_rank4_gate_support)
     set_tests_properties(
       papersoccer_codingame_compact_value_bfm_rank4_gate_support_tests PROPERTIES
       WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
     add_test(NAME papersoccer_codingame_compact_value_bfm_development_runner_tests
       COMMAND ${CMAKE_COMMAND} -E env PYTHONDONTWRITEBYTECODE=1
         ${Python3_EXECUTABLE} -m unittest
-        submissions.codingame.bots.compact_value_bfm.test_development_runner)
+        bots.compact_value_bfm.test_development_runner)
     set_tests_properties(
       papersoccer_codingame_compact_value_bfm_development_runner_tests PROPERTIES
       WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} TIMEOUT 120)
     add_test(NAME papersoccer_codingame_jacek_arena_bfm_purity
       COMMAND ${CMAKE_COMMAND} -E env PYTHONDONTWRITEBYTECODE=1
         ${Python3_EXECUTABLE}
-        ${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/jacek_arena_bfm/check_purity.py)
+        ${CMAKE_CURRENT_SOURCE_DIR}/bots/jacek_arena_bfm/check_purity.py)
     set_tests_properties(papersoccer_codingame_jacek_arena_bfm_purity
       PROPERTIES WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   endif()
 
   add_executable(papersoccer_codingame_neural_puct_feature_probe
-    submissions/codingame/bots/neural_puct/feature_probe.cpp)
+    bots/neural_puct/feature_probe.cpp)
 
   add_executable(papersoccer_codingame_neural_puct_selfplay_generator
-    submissions/codingame/bots/neural_puct/selfplay_generator.cpp)
+    bots/neural_puct/selfplay_generator.cpp)
   target_include_directories(
     papersoccer_codingame_neural_puct_selfplay_generator
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(
     papersoccer_codingame_neural_puct_selfplay_generator
     PRIVATE papersoccer_core)
 
   add_executable(papersoccer_codingame_neural_puct_live_replay_relabeler
-    submissions/codingame/bots/neural_puct/live_replay_relabeler.cpp)
+    bots/neural_puct/live_replay_relabeler.cpp)
   target_include_directories(
     papersoccer_codingame_neural_puct_live_replay_relabeler
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(
     papersoccer_codingame_neural_puct_live_replay_relabeler
     PRIVATE papersoccer_core)
 
   add_executable(papersoccer_codingame_selfplay_nn_selfplay_generator
-    submissions/codingame/bots/selfplay_nn/selfplay_generator.cpp)
+    bots/selfplay_nn/selfplay_generator.cpp)
   target_include_directories(
     papersoccer_codingame_selfplay_nn_selfplay_generator
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(
     papersoccer_codingame_selfplay_nn_selfplay_generator
     PRIVATE papersoccer_core)
 
   add_executable(papersoccer_codingame_rank_4_teacher_sample_generator
-    submissions/codingame/bots/rank_4/teacher_sample_generator.cpp)
+    bots/rank_4/teacher_sample_generator.cpp)
   target_include_directories(
     papersoccer_codingame_rank_4_teacher_sample_generator
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(
     papersoccer_codingame_rank_4_teacher_sample_generator
     PRIVATE papersoccer_core)
 
   add_executable(papersoccer_codingame_jacek_nn_teacher_sample_generator
-    submissions/codingame/bots/jacek_nn/teacher_sample_generator.cpp)
+    bots/jacek_nn/teacher_sample_generator.cpp)
   target_include_directories(
     papersoccer_codingame_jacek_nn_teacher_sample_generator
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(
     papersoccer_codingame_jacek_nn_teacher_sample_generator
     PRIVATE papersoccer_core)
@@ -449,7 +449,7 @@ if(NOT EMSCRIPTEN)
   add_executable(papersoccer_jacek_replay_teacher
     tools/jacek_replay_bfm_teacher.cpp)
   target_include_directories(papersoccer_jacek_replay_teacher
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(papersoccer_jacek_replay_teacher
     PRIVATE papersoccer_core)
 
@@ -473,13 +473,13 @@ if(NOT EMSCRIPTEN)
     include/papersoccer/types.hpp
     include/papersoccer/geometry.hpp
     include/papersoccer/rules.hpp
-    src/bots/mcts_internal.hpp
+    src/engine/mcts_internal.hpp
     src/core/geometry.cpp
     src/core/rules.cpp
-    submissions/codingame/bots/rank_4/replay_book.hpp
-    submissions/codingame/bots/rank_4/replay_value_model.hpp
-    submissions/codingame/bots/rank_4/teacher_residual_model.hpp
-    submissions/codingame/bots/rank_4/bot.cpp)
+    bots/rank_4/replay_book.hpp
+    bots/rank_4/replay_value_model.hpp
+    bots/rank_4/teacher_residual_model.hpp
+    bots/rank_4/bot.cpp)
   papersoccer_hash_source_closure(
     PAPERSOCCER_SELFSEARCH_RANK4_ACTOR_SOURCE_SHA256
     ${PAPERSOCCER_SELFSEARCH_RANK4_ACTOR_SOURCE_PATHS})
@@ -488,21 +488,21 @@ if(NOT EMSCRIPTEN)
     include/papersoccer/types.hpp
     include/papersoccer/geometry.hpp
     include/papersoccer/rules.hpp
-    src/bots/mcts_internal.hpp
+    src/engine/mcts_internal.hpp
     src/core/geometry.cpp
     src/core/rules.cpp
-    submissions/codingame/bots/jacek_nn/replay_book.hpp
-    submissions/codingame/bots/jacek_nn/replay_value_model.hpp
-    submissions/codingame/bots/jacek_nn/teacher_residual_model.hpp
-    submissions/codingame/bots/jacek_nn/bot.cpp)
+    bots/jacek_nn/replay_book.hpp
+    bots/jacek_nn/replay_value_model.hpp
+    bots/jacek_nn/teacher_residual_model.hpp
+    bots/jacek_nn/bot.cpp)
   papersoccer_hash_source_closure(
     PAPERSOCCER_SELFSEARCH_JACEK_NN_ACTOR_SOURCE_SHA256
     ${PAPERSOCCER_SELFSEARCH_JACEK_NN_ACTOR_SOURCE_PATHS})
 
   set(PAPERSOCCER_SELFSEARCH_COMPACT_ACTOR_SOURCE_PATHS
-    submissions/codingame/bots/compact_value_bfm/model.hpp
-    submissions/codingame/bots/compact_value_bfm/engine.hpp
-    submissions/codingame/bots/compact_value_bfm/engine.cpp
+    bots/compact_value_bfm/model.hpp
+    bots/compact_value_bfm/engine.hpp
+    bots/compact_value_bfm/engine.cpp
     tools/compact_value_bfm_runtime_loader.hpp
     tools/compact_value_bfm_runtime_loader.cpp)
   papersoccer_hash_source_closure(
@@ -511,11 +511,11 @@ if(NOT EMSCRIPTEN)
 
   set(PAPERSOCCER_SELFSEARCH_CONTINUATION_SOURCE_PATHS
     include/papersoccer/bot.hpp
-    src/bots/bot.cpp
-    src/bots/jacek_replay_bfm/features.cpp
-    src/bots/jacek_replay_bfm/model.cpp
-    src/bots/jacek_replay_bfm/jacek_replay_bfm.cpp
-    src/bots/jacek_replay_bfm/jacek_replay_bfm_internal.hpp
+    src/engine/bot.cpp
+    bots/jacek_replay_bfm/features.cpp
+    bots/jacek_replay_bfm/model.cpp
+    bots/jacek_replay_bfm/jacek_replay_bfm.cpp
+    bots/jacek_replay_bfm/jacek_replay_bfm_internal.hpp
     tools/jacek_replay_continuations.cpp
     tools/jacek_replay_continuations_internal.hpp
     ${PAPERSOCCER_SELFSEARCH_RANK4_ACTOR_SOURCE_PATHS}
@@ -535,7 +535,7 @@ if(NOT EMSCRIPTEN)
   add_executable(papersoccer_jacek_replay_rank4_position_teacher
     tools/jacek_replay_rank4_position_teacher.cpp)
   target_include_directories(papersoccer_jacek_replay_rank4_position_teacher
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(papersoccer_jacek_replay_rank4_position_teacher
     PRIVATE papersoccer_core)
   target_compile_definitions(
@@ -547,12 +547,12 @@ if(NOT EMSCRIPTEN)
     include/papersoccer/types.hpp
     include/papersoccer/geometry.hpp
     include/papersoccer/rules.hpp
-    src/bots/bot.cpp
-    src/bots/mcts_internal.hpp
-    src/bots/jacek_replay_bfm/features.cpp
-    src/bots/jacek_replay_bfm/model.cpp
-    src/bots/jacek_replay_bfm/jacek_replay_bfm.cpp
-    src/bots/jacek_replay_bfm/jacek_replay_bfm_internal.hpp
+    src/engine/bot.cpp
+    src/engine/mcts_internal.hpp
+    bots/jacek_replay_bfm/features.cpp
+    bots/jacek_replay_bfm/model.cpp
+    bots/jacek_replay_bfm/jacek_replay_bfm.cpp
+    bots/jacek_replay_bfm/jacek_replay_bfm_internal.hpp
     src/core/geometry.cpp
     src/core/rules.cpp
     tools/jacek_replay_bfm_search_teacher.cpp
@@ -574,7 +574,7 @@ if(NOT EMSCRIPTEN)
   add_executable(papersoccer_jacek_replay_search_teacher
     tools/jacek_replay_bfm_search_teacher.cpp)
   target_include_directories(papersoccer_jacek_replay_search_teacher
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots"
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools")
   target_compile_definitions(papersoccer_jacek_replay_search_teacher PRIVATE
     PAPERSOCCER_JACEK_REPLAY_SEARCH_TEACHER_SOURCE_SHA256="${PAPERSOCCER_JACEK_REPLAY_SEARCH_TEACHER_SOURCE_SHA256}")
@@ -586,7 +586,7 @@ if(NOT EMSCRIPTEN)
     tools/jacek_replay_bfm_search_teacher.cpp)
   target_include_directories(
     papersoccer_jacek_replay_search_teacher_contract_test
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots"
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools")
   target_compile_definitions(
     papersoccer_jacek_replay_search_teacher_contract_test PRIVATE
@@ -602,12 +602,12 @@ if(NOT EMSCRIPTEN)
   add_executable(papersoccer_jacek_replay_continuations
     tools/jacek_replay_continuations.cpp
     tools/compact_value_bfm_runtime_loader.cpp
-    submissions/codingame/bots/compact_value_bfm/engine.cpp)
+    bots/compact_value_bfm/engine.cpp)
   target_include_directories(papersoccer_jacek_replay_continuations
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/src/bots"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools"
-            "${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/compact_value_bfm")
+            "${CMAKE_CURRENT_SOURCE_DIR}/bots/compact_value_bfm")
   target_link_libraries(papersoccer_jacek_replay_continuations
     PRIVATE papersoccer_core)
   target_compile_definitions(papersoccer_jacek_replay_continuations PRIVATE
@@ -628,24 +628,24 @@ if(NOT EMSCRIPTEN)
     tools/jacek_replay_bfm_neural_puct_control.cpp
     tools/jacek_replay_bfm_jacek_nn_control.cpp)
   target_include_directories(papersoccer_jacek_replay_comparison
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   file(SHA256
-    "${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/rank_4/submission.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/bots/rank_4/submission.cpp"
     PAPERSOCCER_JACEK_REPLAY_RANK4_CONTROL_SHA256)
   file(SHA256
-    "${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/rank_4/bot.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/bots/rank_4/bot.cpp"
     PAPERSOCCER_JACEK_REPLAY_RANK4_ENGINE_SHA256)
   file(SHA256
-    "${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/neural_puct/submission.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/bots/neural_puct/submission.cpp"
     PAPERSOCCER_JACEK_REPLAY_NEURAL_PUCT_CONTROL_SHA256)
   file(SHA256
-    "${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/neural_puct/bot.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/bots/neural_puct/bot.cpp"
     PAPERSOCCER_JACEK_REPLAY_NEURAL_PUCT_ENGINE_SHA256)
   file(SHA256
-    "${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/jacek_nn/submission.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/bots/jacek_nn/submission.cpp"
     PAPERSOCCER_JACEK_REPLAY_JACEK_NN_CONTROL_SHA256)
   file(SHA256
-    "${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/jacek_nn/bot.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/bots/jacek_nn/bot.cpp"
     PAPERSOCCER_JACEK_REPLAY_JACEK_NN_ENGINE_SHA256)
   file(SHA256
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/jacek_replay_bfm_rank4_control.cpp"
@@ -660,13 +660,13 @@ if(NOT EMSCRIPTEN)
     include/papersoccer/types.hpp
     include/papersoccer/geometry.hpp
     include/papersoccer/rules.hpp
-    src/bots/mcts_internal.hpp
+    src/engine/mcts_internal.hpp
     src/core/geometry.cpp
     src/core/rules.cpp
-    submissions/codingame/bots/jacek_nn/replay_book.hpp
-    submissions/codingame/bots/jacek_nn/replay_value_model.hpp
-    submissions/codingame/bots/jacek_nn/teacher_residual_model.hpp
-    submissions/codingame/bots/jacek_nn/bot.cpp
+    bots/jacek_nn/replay_book.hpp
+    bots/jacek_nn/replay_value_model.hpp
+    bots/jacek_nn/teacher_residual_model.hpp
+    bots/jacek_nn/bot.cpp
     tools/jacek_replay_bfm_jacek_nn_control.cpp)
   set(PAPERSOCCER_JACEK_REPLAY_JACEK_NN_SOURCE_MATERIAL "")
   foreach(PAPERSOCCER_JACEK_REPLAY_JACEK_NN_SOURCE_PATH IN LISTS
@@ -685,7 +685,7 @@ if(NOT EMSCRIPTEN)
     include/papersoccer/rules.hpp
     src/core/geometry.cpp
     src/core/rules.cpp
-    src/bots/mcts_internal.hpp)
+    src/engine/mcts_internal.hpp)
   set(PAPERSOCCER_JACEK_REPLAY_SHARED_CORE_MATERIAL "")
   foreach(PAPERSOCCER_JACEK_REPLAY_SHARED_CORE_PATH IN LISTS
       PAPERSOCCER_JACEK_REPLAY_SHARED_CORE_PATHS)
@@ -699,11 +699,11 @@ if(NOT EMSCRIPTEN)
     "${PAPERSOCCER_JACEK_REPLAY_SHARED_CORE_MATERIAL}")
   set(PAPERSOCCER_JACEK_REPLAY_CANDIDATE_SOURCE_PATHS
     include/papersoccer/bot.hpp
-    src/bots/bot.cpp
-    src/bots/jacek_replay_bfm/features.cpp
-    src/bots/jacek_replay_bfm/model.cpp
-    src/bots/jacek_replay_bfm/jacek_replay_bfm.cpp
-    src/bots/jacek_replay_bfm/jacek_replay_bfm_internal.hpp)
+    src/engine/bot.cpp
+    bots/jacek_replay_bfm/features.cpp
+    bots/jacek_replay_bfm/model.cpp
+    bots/jacek_replay_bfm/jacek_replay_bfm.cpp
+    bots/jacek_replay_bfm/jacek_replay_bfm_internal.hpp)
   set(PAPERSOCCER_JACEK_REPLAY_CANDIDATE_SOURCE_MATERIAL "")
   foreach(PAPERSOCCER_JACEK_REPLAY_CANDIDATE_SOURCE_PATH IN LISTS
       PAPERSOCCER_JACEK_REPLAY_CANDIDATE_SOURCE_PATHS)
@@ -730,12 +730,12 @@ if(NOT EMSCRIPTEN)
   string(SHA256 PAPERSOCCER_JACEK_REPLAY_COMPARISON_SOURCE_SHA256
     "${PAPERSOCCER_JACEK_REPLAY_COMPARISON_SOURCE_MATERIAL}")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-    submissions/codingame/bots/rank_4/submission.cpp
-    submissions/codingame/bots/rank_4/bot.cpp
-    submissions/codingame/bots/neural_puct/submission.cpp
-    submissions/codingame/bots/neural_puct/bot.cpp
-    submissions/codingame/bots/jacek_nn/submission.cpp
-    submissions/codingame/bots/jacek_nn/bot.cpp
+    bots/rank_4/submission.cpp
+    bots/rank_4/bot.cpp
+    bots/neural_puct/submission.cpp
+    bots/neural_puct/bot.cpp
+    bots/jacek_nn/submission.cpp
+    bots/jacek_nn/bot.cpp
     tools/jacek_replay_bfm_rank4_control.cpp
     tools/jacek_replay_bfm_neural_puct_control.cpp
     tools/jacek_replay_bfm_jacek_nn_control.cpp
@@ -783,7 +783,7 @@ if(NOT EMSCRIPTEN)
     tests/codingame/jacek_replay_jacek_nn_control_test.cpp
     tools/jacek_replay_bfm_jacek_nn_control.cpp)
   target_include_directories(papersoccer_jacek_replay_jacek_nn_control_test
-    PRIVATE tools "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE tools "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(papersoccer_jacek_replay_jacek_nn_control_test
     PRIVATE papersoccer_core)
   add_test(NAME papersoccer_jacek_replay_jacek_nn_control_test
@@ -856,14 +856,14 @@ if(NOT EMSCRIPTEN)
   add_executable(papersoccer_jacek_training_data
     tools/jacek_training_data.cpp)
   target_include_directories(papersoccer_jacek_training_data
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(papersoccer_jacek_training_data
     PRIVATE papersoccer_core)
 
   add_executable(papersoccer_jacek_native_selfplay
     tools/jacek_native_selfplay.cpp)
   target_include_directories(papersoccer_jacek_native_selfplay
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(papersoccer_jacek_native_selfplay
     PRIVATE papersoccer_core)
   add_test(NAME papersoccer_jacek_native_selfplay_smoke_prepare
@@ -888,7 +888,7 @@ if(NOT EMSCRIPTEN)
   add_executable(papersoccer_jacek_native_selfplay_round2_test
     tests/codingame/jacek_native_selfplay_round2_test.cpp)
   target_include_directories(papersoccer_jacek_native_selfplay_round2_test
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(papersoccer_jacek_native_selfplay_round2_test
     PRIVATE papersoccer_core)
   add_test(NAME papersoccer_jacek_native_selfplay_round2_test
@@ -897,21 +897,21 @@ if(NOT EMSCRIPTEN)
   add_executable(papersoccer_jacek_native_selfplay_round2
     tools/jacek_native_selfplay_round2.cpp)
   target_include_directories(papersoccer_jacek_native_selfplay_round2
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(papersoccer_jacek_native_selfplay_round2
     PRIVATE papersoccer_core)
 
   add_executable(papersoccer_jacek_native_restart_round2
     tools/jacek_native_restart_round2.cpp)
   target_include_directories(papersoccer_jacek_native_restart_round2
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(papersoccer_jacek_native_restart_round2
     PRIVATE papersoccer_core)
 
   add_executable(papersoccer_jacek_native_restart_round2_test
     tests/codingame/jacek_native_restart_round2_test.cpp)
   target_include_directories(papersoccer_jacek_native_restart_round2_test
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(papersoccer_jacek_native_restart_round2_test
     PRIVATE papersoccer_core)
   add_test(NAME papersoccer_jacek_native_restart_round2_test
@@ -920,7 +920,7 @@ if(NOT EMSCRIPTEN)
   add_executable(papersoccer_jacek_native_late_pacing_game_gate
     tools/jacek_native_late_pacing_game_gate.cpp)
   target_include_directories(papersoccer_jacek_native_late_pacing_game_gate
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(papersoccer_jacek_native_late_pacing_game_gate
     PRIVATE papersoccer_core)
 
@@ -928,26 +928,26 @@ if(NOT EMSCRIPTEN)
     tests/codingame/jacek_native_late_pacing_game_gate_test.cpp)
   target_include_directories(
     papersoccer_jacek_native_late_pacing_game_gate_test
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(papersoccer_jacek_native_late_pacing_game_gate_test
     PRIVATE papersoccer_core)
   add_test(NAME papersoccer_jacek_native_late_pacing_game_gate_test
     COMMAND papersoccer_jacek_native_late_pacing_game_gate_test)
 
   add_executable(papersoccer_jacek_native_replay_decision_auditor
-    submissions/codingame/bots/jacek_native_bfm/replay_decision_auditor.cpp)
+    bots/jacek_native_bfm/replay_decision_auditor.cpp)
   target_include_directories(
     papersoccer_jacek_native_replay_decision_auditor
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(
     papersoccer_jacek_native_replay_decision_auditor
     PRIVATE papersoccer_core)
 
   add_executable(papersoccer_jacek_native_replay_decision_auditor_test
-    submissions/codingame/bots/jacek_native_bfm/replay_decision_auditor_test.cpp)
+    bots/jacek_native_bfm/replay_decision_auditor_test.cpp)
   target_include_directories(
     papersoccer_jacek_native_replay_decision_auditor_test
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(
     papersoccer_jacek_native_replay_decision_auditor_test
     PRIVATE papersoccer_core)
@@ -957,21 +957,21 @@ if(NOT EMSCRIPTEN)
   add_executable(papersoccer_jacek_native_model_gate
     tools/jacek_native_model_gate.cpp)
   target_include_directories(papersoccer_jacek_native_model_gate
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(papersoccer_jacek_native_model_gate
     PRIVATE papersoccer_core)
 
   add_executable(papersoccer_jacek_native_search_ab_gate
     tools/jacek_native_search_ab_gate.cpp)
   target_include_directories(papersoccer_jacek_native_search_ab_gate
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(papersoccer_jacek_native_search_ab_gate
     PRIVATE papersoccer_core)
 
   add_executable(papersoccer_jacek_native_search_ab_gate_test
     tools/jacek_native_search_ab_gate_test.cpp)
   target_include_directories(papersoccer_jacek_native_search_ab_gate_test
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/bots")
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/engine" "${CMAKE_CURRENT_SOURCE_DIR}/bots")
   target_link_libraries(papersoccer_jacek_native_search_ab_gate_test
     PRIVATE papersoccer_core)
   add_test(NAME papersoccer_jacek_native_search_ab_gate_test
@@ -1005,10 +1005,10 @@ if(NOT EMSCRIPTEN)
         tools/jacek_native_restart_corpus_round2.py
         tools/jacek_native_corpus.py
         tools/jacek_native_model_gate.cpp
-        submissions/codingame/bots/jacek_native_bfm/bot.cpp
+        bots/jacek_native_bfm/bot.cpp
         src/core/rules.cpp
         src/core/geometry.cpp
-        src/bots/mcts_internal.hpp
+        src/engine/mcts_internal.hpp
         include/papersoccer/types.hpp
         include/papersoccer/geometry.hpp
         include/papersoccer/rules.hpp

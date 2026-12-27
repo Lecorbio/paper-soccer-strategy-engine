@@ -208,7 +208,7 @@ class RecoveryGovernanceTests(unittest.TestCase):
     def test_prepare_preregisters_before_any_bank_materialization(self):
         runner = (
             pathlib.Path(__file__).resolve().parents[2]
-            / "submissions/codingame/bots/compact_value_bfm/discrete_v3_recovery_runner.py"
+            / "bots/compact_value_bfm/discrete_v3_recovery_runner.py"
         )
         with tempfile.TemporaryDirectory() as temporary:
             output_root = pathlib.Path(temporary).resolve()
@@ -279,7 +279,7 @@ class RecoveryGovernanceTests(unittest.TestCase):
     def test_prepare_rejects_symlinked_empty_recovery_root_without_write_through(self):
         runner_path = (
             pathlib.Path(__file__).resolve().parents[2]
-            / "submissions/codingame/bots/compact_value_bfm/discrete_v3_recovery_runner.py"
+            / "bots/compact_value_bfm/discrete_v3_recovery_runner.py"
         )
         with tempfile.TemporaryDirectory() as temporary:
             temporary_root = pathlib.Path(temporary).resolve()

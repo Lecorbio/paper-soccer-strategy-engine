@@ -26,7 +26,9 @@ import jacek_native_corpus_round2 as contract  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SELFPLAY_SOURCE = ROOT / "tools" / "jacek_native_selfplay_round2.cpp"
-PROVENANCE_SOURCES = tuple(ROOT / path for path in contract.BUILD_SOURCE_PATHS)
+PROVENANCE_SOURCES = tuple(
+    contract.round1.build_path(ROOT, name) for name in contract.BUILD_SOURCE_PATHS
+)
 BUILD_PROVENANCE_SCHEMA = contract.BUILD_PROVENANCE_SCHEMA
 BUILD_PROVENANCE_NAME = contract.BUILD_PROVENANCE_NAME
 ARCHIVED_BINARY_NAME = contract.ARCHIVED_BINARY_NAME
@@ -47,10 +49,10 @@ def canonical_json_bytes(value: object) -> bytes:
 
 
 def source_contract() -> list[dict[str, str]]:
-    return [{
-        "path": path.relative_to(ROOT).as_posix(),
-        "sha256": sha256(path),
-    } for path in PROVENANCE_SOURCES]
+    return [
+        {"path": name, "sha256": sha256(path)}
+        for name, path in zip(contract.BUILD_SOURCE_PATHS, PROVENANCE_SOURCES, strict=True)
+    ]
 
 
 def producer_sha256(sources: list[dict[str, str]] | None = None) -> str:
@@ -121,7 +123,7 @@ def materialize_build_command(
         elif argument == "$OUTPUT":
             command.append(str(binary))
         elif argument.startswith("-I"):
-            command.append(f"-I{ROOT / argument[2:]}")
+            command.append(f"-I{contract.round1.build_path(ROOT, argument[2:])}")
         elif argument in source_paths:
             command.append(str(ROOT / argument))
         else:

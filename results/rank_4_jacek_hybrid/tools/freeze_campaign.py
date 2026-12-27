@@ -35,7 +35,7 @@ DEADLINE_UTC = "2026-08-15T07:15:07Z"
 DEADLINE_WARSAW = "2026-08-15T09:15:07+02:00"
 SOURCE_COMMIT = "a70756a278017edf00ab26811ef3d1e23b402d09"
 
-CONTROL_SOURCE = ROOT / "submissions/codingame/bots/rank_4/submission.cpp"
+CONTROL_SOURCE = ROOT / "bots/rank_4/submission.cpp"
 CONTROL_SHA256 = "5c7ebbb38e3b08940eb26ca8cd7585dc5cbce5ad949dfd595bfb0eaab1de53c9"
 CONTROL_BYTES = 98_624
 CONTROL_AGENT_ID = 6_604_719
@@ -209,6 +209,53 @@ CONSOLIDATED_RANK4_TREE = {
 }
 CONSOLIDATED_PREDECESSOR_PATH = "submissions/codingame/bots/selfplay_nn_v2"
 
+# Exact successors to the two audited bot trees from commit 05a2b5a.
+# Changes cover the guides, source lists and Rank-4's collector paths.
+# The historical manifest, control source, and tournament records stay fixed.
+RELOCATED_RANK4_TREE = {
+    "path": "bots/rank_4",
+    "file_count": 32,
+    "total_bytes": 7_103_013,
+    "tree_sha256": "da5027b11ed3478866c6c9a23a35d56b643481d52b72826d7a8ceb13d2ad3b3c",
+    "tree_hash_algorithm": "sha256(path-nul-size-nul-file_digest-nul)/v1",
+}
+RELOCATED_JACEK_TREE = {
+    "path": "bots/jacek_nn",
+    "file_count": 36,
+    "total_bytes": 1_322_411,
+    "tree_sha256": "0dbcb8c37a87e6cfc82a1d8e53593ee7029f2b4ea3180ba7c55a2ae6fcca4b51",
+    "tree_hash_algorithm": "sha256(path-nul-size-nul-file_digest-nul)/v1",
+}
+
+
+# The two validation readers were relocated to the new bot paths. Their
+# manifests, game data and model checkpoints are unchanged. Retain the old
+# accepted identities above and accept only these exact additional trees.
+RELOCATED_BENCHMARK_TREES = (
+    (PROTECTED_TREE_EQUIVALENTS[3][0], {
+        "path": "benchmarks/flagship_study",
+        "file_count": 46,
+        "total_bytes": 146_248_688,
+        "tree_sha256": "c1d8f9cbbdce697a78bdb6a3b571bb14fb315f6dd246857a4f8322210644591f",
+        "tree_hash_algorithm": "sha256(path-nul-size-nul-file_digest-nul)/v1",
+    }),
+    (PROTECTED_TREE_EQUIVALENTS[5][0], {
+        "path": "benchmarks/game_review_gate",
+        "file_count": 27,
+        "total_bytes": 5_703_900,
+        "tree_sha256": "74be07675e2b90eaac32768dc4f026a269af79d91db91a9c310a86274916e05c",
+        "tree_hash_algorithm": "sha256(path-nul-size-nul-file_digest-nul)/v1",
+    }),
+)
+
+
+def recorded_path(path: str) -> pathlib.Path:
+    """Resolve the original campaign layout without rewriting its receipts."""
+    if path.startswith("submissions/codingame/bots/"):
+        return ROOT / path.removeprefix("submissions/codingame/")
+    return ROOT / path
+
+
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 
 
@@ -287,9 +334,11 @@ def protected_tree_identity_matches(
 ) -> bool:
     if current == frozen:
         return True
+    if frozen == PROTECTED_TREE_EQUIVALENTS[1][0] and current == RELOCATED_JACEK_TREE:
+        return True
     return any(
         frozen == original and current == clean_checkout
-        for original, clean_checkout in PROTECTED_TREE_EQUIVALENTS
+        for original, clean_checkout in PROTECTED_TREE_EQUIVALENTS + RELOCATED_BENCHMARK_TREES
     )
 
 
@@ -635,7 +684,7 @@ def explicit_protected_banks() -> list[dict[str, Any]]:
 
 
 def rank4_inventory() -> list[dict[str, Any]]:
-    root = ROOT / "submissions/codingame/bots/rank_4"
+    root = ROOT / "bots/rank_4"
     return [file_identity(path) for path in sorted(root.rglob("*")) if path.is_file()]
 
 
@@ -646,7 +695,7 @@ def design_antecedents() -> list[dict[str, Any]]:
         "submissions/codingame/bots/jacek_native_bfm/README.md",
         "submissions/codingame/bots/jacek_arena_bfm/README.md",
     )
-    return [file_identity(ROOT / path) for path in paths]
+    return [file_identity(recorded_path(path)) for path in paths]
 
 
 def create_manifest(opening_tool: pathlib.Path, preregistered_at: str) -> tuple[pathlib.Path, str]:
@@ -657,9 +706,9 @@ def create_manifest(opening_tool: pathlib.Path, preregistered_at: str) -> tuple[
 
     assignments, opening_identity = materialize_banks(opening_tool)
     exclusion, exclusion_path, exclusion_hash = build_arena_exclusion_registry()
-    protected_roots = [tree_identity(ROOT / path) for path in PROTECTED_ROOTS]
+    protected_roots = [tree_identity(recorded_path(path)) for path in PROTECTED_ROOTS]
     control_files = rank4_inventory()
-    control_tree = tree_identity(ROOT / "submissions/codingame/bots/rank_4")
+    control_tree = tree_identity(ROOT / "bots/rank_4")
 
     role_totals = {}
     for role, _, _ in BANK_PLAN:
@@ -823,19 +872,20 @@ def verify_manifest() -> tuple[pathlib.Path, str]:
         raise FreezeError("campaign deadline changed")
 
     control = payload["control"]["source"]
-    if file_identity(ROOT / control["path"]) != control:
+    if (recorded_path(control["path"]) != CONTROL_SOURCE
+            or file_identity(CONTROL_SOURCE) != dict(control, path=relative(CONTROL_SOURCE))):
         raise FreezeError("Rank-4 control source changed")
-    current_control_tree = tree_identity(ROOT / "submissions/codingame/bots/rank_4")
-    if current_control_tree not in (payload["control"]["tree"], CONSOLIDATED_RANK4_TREE):
+    current_control_tree = tree_identity(ROOT / "bots/rank_4")
+    if current_control_tree != RELOCATED_RANK4_TREE:
         raise FreezeError("Rank-4 control tree changed")
     for expected in payload["protected_boundary"]["roots"]:
         if (
             expected["path"] == CONSOLIDATED_PREDECESSOR_PATH
-            and current_control_tree == CONSOLIDATED_RANK4_TREE
             and not (ROOT / CONSOLIDATED_PREDECESSOR_PATH).exists()
+            and not recorded_path(CONSOLIDATED_PREDECESSOR_PATH).exists()
         ):
             continue
-        current = tree_identity(ROOT / expected["path"])
+        current = tree_identity(recorded_path(expected["path"]))
         if not protected_tree_identity_matches(current, expected):
             raise FreezeError(f"protected tree changed: {expected['path']}")
     if (ROOT / "matches.json").exists():

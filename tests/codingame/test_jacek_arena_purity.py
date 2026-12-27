@@ -7,7 +7,7 @@ import unittest
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BOT = ROOT / "submissions" / "codingame" / "bots" / "jacek_arena_bfm"
+BOT = ROOT / "bots" / "jacek_arena_bfm"
 SPEC = importlib.util.spec_from_file_location(
     "jacek_arena_check_purity", BOT / "check_purity.py"
 )
@@ -36,7 +36,7 @@ class PurityGateTests(unittest.TestCase):
             engine = bot / "engine.cpp"
             engine.write_text(
                 engine.read_text(encoding="ascii") +
-                "\n// submissions/codingame/bots/rank_4/model.hpp\n",
+                "\n// bots/rank_4/model.hpp\n",
                 encoding="ascii",
             )
             with self.assertRaisesRegex(purity.PurityError, "forbidden runtime reference"):
@@ -59,7 +59,7 @@ class PurityGateTests(unittest.TestCase):
             bot = self.copied_runtime(pathlib.Path(directory))
             (bot / "sources.txt").write_text(
                 (bot / "sources.txt").read_text(encoding="ascii") +
-                "submissions/codingame/bots/foreign/model.hpp\n",
+                "bots/foreign/model.hpp\n",
                 encoding="ascii",
             )
             with self.assertRaises(purity.PurityError):

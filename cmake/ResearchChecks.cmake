@@ -71,7 +71,7 @@ if(Python3_Interpreter_FOUND AND NOT EMSCRIPTEN)
     COMMAND ${CMAKE_COMMAND} -E env
             PYTHONDONTWRITEBYTECODE=1
             ${Python3_EXECUTABLE}
-            ${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/bots/jacek_native_bfm/check_purity.py)
+            ${CMAKE_CURRENT_SOURCE_DIR}/bots/jacek_native_bfm/check_purity.py)
   set_tests_properties(
     papersoccer_codingame_jacek_native_bfm_purity PROPERTIES
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
@@ -303,8 +303,7 @@ if(Python3_Interpreter_FOUND AND NOT EMSCRIPTEN)
     COMMAND ${CMAKE_COMMAND} -E env
             PYTHONDONTWRITEBYTECODE=1
             ${Python3_EXECUTABLE}
-            ${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/promotion/build_goal_shell_banks.py
-            --check)
+            ${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/tools/check_promotion.py)
   set_tests_properties(papersoccer_codingame_promotion_banks_current PROPERTIES
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
@@ -313,8 +312,8 @@ if(Python3_Interpreter_FOUND AND NOT EMSCRIPTEN)
     COMMAND ${CMAKE_COMMAND} -E env
             PYTHONDONTWRITEBYTECODE=1
             ${Python3_EXECUTABLE}
-            ${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/tools/promotion_gate.py
-            validate --bot all_depth_proof)
+            ${CMAKE_CURRENT_SOURCE_DIR}/submissions/codingame/tools/check_promotion.py
+            --bot all_depth_proof)
   set_tests_properties(papersoccer_codingame_promotion_manifest_valid PROPERTIES
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endif()

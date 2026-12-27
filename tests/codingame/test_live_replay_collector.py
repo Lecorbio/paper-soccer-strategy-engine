@@ -12,8 +12,6 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 COLLECTOR_PATH = (
     ROOT
-    / "submissions"
-    / "codingame"
     / "bots"
     / "neural_puct"
     / "collect_live_replays.py"

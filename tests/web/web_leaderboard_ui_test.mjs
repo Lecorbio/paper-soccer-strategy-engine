@@ -441,6 +441,19 @@ test("renderer accepts the published contract and rejects inconsistent snapshots
   );
 });
 
+test("bot links preserve unrelated hosts, mismatched IDs and pinned revisions", () => {
+  const {document, elements} = createDirectFileDocument();
+  const repository = "https://github.com/Lecorbio/paper-soccer-strategy-engine";
+  const links = [
+    "https://example.test/tree/main/submissions/codingame/bots/alpha",
+    `${repository}/blob/main/submissions/codingame/bots/another/README.md`,
+    `${repository}/tree/0123456/submissions/codingame/bots/gamma`,
+  ];
+  const standings = fixture.standings.map((row, i) => ({...row, documentationUrl: links[i]}));
+  assert.equal(renderer.render({...fixture, standings}, document), true);
+  assert.deepEqual(descendants(elements.standingsTable, "A").map((link) => link.href), links);
+});
+
 test("head-to-head lookup derives the reverse row view without mutating the snapshot", () => {
   const direct = renderer.pairwiseLookup(fixture.headToHead, "alpha", "beta");
   const reverse = renderer.pairwiseLookup(fixture.headToHead, "beta", "alpha");
@@ -540,12 +553,14 @@ test("checked-in classic scripts render the full direct-file leaderboard without
   vm.runInContext(leaderboardResults, context, {
     filename: urls.leaderboardResults.href,
   });
+  const results = context.PAPERSOCCER_CODINGAME_LEADERBOARD_RESULTS;
+  const frozen = JSON.stringify(results);
   vm.runInContext(leaderboardSource, context, {
     filename: urls.leaderboardSource.href,
   });
   document.dispatchDOMContentLoaded();
 
-  const results = context.PAPERSOCCER_CODINGAME_LEADERBOARD_RESULTS;
+  assert.equal(JSON.stringify(results), frozen);
   assert.equal(results.schema, "papersoccer.codingame-leaderboard-summary.v1");
   assert.equal(results.standings.length, 22);
   assert.equal(context.PaperSoccerCodingameLeaderboard.EXPECTED_SCHEMA, results.schema);
@@ -571,6 +586,12 @@ test("checked-in classic scripts render the full direct-file leaderboard without
   assert.equal(elements.headToHeadTable.tHead.children[0].children.length, 23);
 
   assert.equal(elements.aliasContent.children[0].children.length, 22);
+  const links = Array.from(results.standings, (entry) =>
+    entry.documentationUrl.replace("/main/submissions/codingame/bots/", "/main/bots/")).sort();
+  assert.ok(links.every((link) => link.includes("/main/bots/")));
+  for (const section of [elements.standingsTable, elements.headToHeadTable, elements.aliasContent]) {
+    assert.deepEqual(descendants(section, "A").map((link) => link.href).sort(), links);
+  }
   assert.doesNotMatch(elements.aliasContent.textContent, /Alias:/);
   assert.match(elements.aliasContent.textContent, /Submission [0-9a-f]{12}…/);
   assert.match(elements.provenanceContent.textContent, /Runtime|Tournament/);

@@ -22,11 +22,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 REPORT_SCHEMA = "papersoccer.jacek-native-search-ab-report/v7"
 SOURCE_PATHS = (
     "tools/jacek_native_search_ab_gate.cpp",
-    "submissions/codingame/bots/jacek_native_bfm/bot.cpp",
-    "submissions/codingame/bots/jacek_native_bfm/jacek_native_model.hpp",
+    "bots/jacek_native_bfm/bot.cpp",
+    "bots/jacek_native_bfm/jacek_native_model.hpp",
     "src/core/rules.cpp",
     "src/core/geometry.cpp",
-    "src/bots/mcts_internal.hpp",
+    "src/engine/mcts_internal.hpp",
     "include/papersoccer/types.hpp",
     "include/papersoccer/geometry.hpp",
     "include/papersoccer/rules.hpp",

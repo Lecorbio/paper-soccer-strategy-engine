@@ -14,7 +14,7 @@ except ModuleNotFoundError:
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 TRAINER_PATH = (
-    ROOT / "submissions/codingame/bots/neural_puct/train_neural_puct.py"
+    ROOT / "bots/neural_puct/train_neural_puct.py"
 )
 
 

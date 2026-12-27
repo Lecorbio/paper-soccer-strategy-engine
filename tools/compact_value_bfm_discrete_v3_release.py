@@ -72,7 +72,7 @@ upload_primitives = _load(
     HERE / "compact_value_bfm_upload.py", "compact_v3_release_upload_primitives"
 )
 live = _load(
-    REPOSITORY / "submissions/codingame/bots/compact_value_bfm/live_window.py",
+    REPOSITORY / "bots/compact_value_bfm/live_window.py",
     "compact_v3_release_live_window",
 )
 

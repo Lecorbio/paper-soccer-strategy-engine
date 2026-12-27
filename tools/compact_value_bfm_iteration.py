@@ -45,7 +45,7 @@ REPLAY_CORPUS_PATH = HERE / "jacek_replay_corpus.py"
 REPLAY_FEATURES_PATH = HERE / "jacek_replay_features.py"
 REPLAY_TRAIN_PATH = HERE / "jacek_replay_train.py"
 COMPACT_BOT_DIRECTORY = (
-    REPOSITORY / "submissions/codingame/bots/compact_value_bfm"
+    REPOSITORY / "bots/compact_value_bfm"
 )
 MODEL_EXPORTER_PATH = COMPACT_BOT_DIRECTORY / "export_model.py"
 SUBMISSION_EXPORTER_PATH = COMPACT_BOT_DIRECTORY / "export_submission.py"

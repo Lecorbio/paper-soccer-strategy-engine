@@ -134,7 +134,7 @@ def engine_route(plan, engine_commit=ENGINE_COMMIT):
         expected_sources = [record(path) for path in sorted((engine_root / 'tools').glob('*.py'))]
         if plan['sources'] != expected_sources:
             raise ValueError('workspace829 requires the entire exact capacity source closure')
-        extra = [engine_root / 'submissions/codingame/bots/compact_value_bfm' / name
+        extra = [engine_root / 'bots/compact_value_bfm' / name
                  for name in ('export_model.py', 'export_submission.py', 'rank4_gate_support.py')]
         # The fixed archive digest authenticates the declared commit. Compare every
         # provider byte before importing, including dynamic exporter dependencies.
@@ -178,7 +178,7 @@ def bootstrap(capacity_plan, *, engine_commit=ENGINE_COMMIT):
     provider_sources = {}
     for name, filename in (('model_exporter', 'export_model.py'), ('source_exporter', 'export_submission.py'), ('gate_support', 'rank4_gate_support.py')):
         module = getattr(adapter, name)
-        expected = engine_root / 'submissions/codingame/bots/compact_value_bfm' / filename
+        expected = engine_root / 'bots/compact_value_bfm' / filename
         if Path(module.__file__).resolve() != expected:
             raise ValueError('loaded adapter dependency is outside the frozen engine')
         provider_sources[name] = record(expected)

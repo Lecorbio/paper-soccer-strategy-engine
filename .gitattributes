@@ -3,7 +3,7 @@ web/papersoccer-analysis-wasm.js linguist-generated=true
 web/game-review-gate.js linguist-generated=true
 web/benchmarks/benchmark-results.js linguist-generated=true
 web/leaderboard/leaderboard-results.js linguist-generated=true
-src/bots/jacek_inspired/jacek_neural_model.hpp linguist-generated=true
+bots/jacek_inspired/jacek_neural_model.hpp linguist-generated=true
 models/jacek_article_value_model.json linguist-generated=true
 models/jacek_replay_bfm_bootstrap.runtime binary linguist-generated=true
 models/jacek_replay_bfm_bootstrap.runtime.json linguist-generated=true
@@ -14,18 +14,18 @@ models/jacek_replay_bfm_promoted/*.runtime.json linguist-generated=true
 benchmarks/game_review_gate/game_review_calibration_lock.hpp linguist-generated=true
 
 # Paste-ready contest bundles and their generated model and replay headers.
-submissions/codingame/bots/*/submission.cpp linguist-generated=true
-submissions/codingame/bots/relay/submission.cpp text eol=lf
-submissions/codingame/bots/*/replay_book.hpp linguist-generated=true
-submissions/codingame/bots/*/*_model.hpp linguist-generated=true
-submissions/codingame/bots/*/*_regressions.hpp linguist-generated=true
-submissions/codingame/bots/jacek_arena_bfm/model.hpp linguist-generated=true
+bots/*/submission.cpp linguist-generated=true
+bots/relay/submission.cpp text eol=lf
+bots/*/replay_book.hpp linguist-generated=true
+bots/*/*_model.hpp linguist-generated=true
+bots/*/*_regressions.hpp linguist-generated=true
+bots/jacek_arena_bfm/model.hpp linguist-generated=true
 results/jacek_arena_bfm/models/*/model.hpp linguist-generated=true
 results/rank_4_jacek_hybrid/ranker/successor_ranker_v2.hpp linguist-generated=true
 
 # Generated experiment corpora and reports remain tracked for provenance.
-submissions/codingame/bots/*/arena_batch_*.json linguist-generated=true
-submissions/codingame/bots/selfplay_nn/selfplay_bootstrap.jsonl linguist-generated=true
-submissions/codingame/bots/rank_4/teacher_samples.jsonl linguist-generated=true
-submissions/codingame/bots/alpha_beta/experiments/v2_replay_correction_gate/reports/*.json linguist-generated=true
+bots/*/arena_batch_*.json linguist-generated=true
+bots/selfplay_nn/selfplay_bootstrap.jsonl linguist-generated=true
+bots/rank_4/teacher_samples.jsonl linguist-generated=true
+bots/alpha_beta/experiments/v2_replay_correction_gate/reports/*.json linguist-generated=true
 benchmarks/rank5_derived/*_result.json linguist-generated=true

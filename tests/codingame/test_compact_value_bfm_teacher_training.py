@@ -1944,13 +1944,13 @@ class BuildSourceClosureTests(unittest.TestCase):
         self.assertTrue(members <= required)
         self.assertTrue({
             "tools/compact_value_bfm_teacher_training.py",
-            "submissions/codingame/bots/compact_value_bfm/export_submission.py",
-            "submissions/codingame/bots/compact_value_bfm/rank4_gate_support.py",
-            "submissions/codingame/bots/compact_value_bfm/rank4_gate.cpp",
-            "submissions/codingame/bots/compact_value_bfm/inference_probe.cpp",
-            "submissions/codingame/bots/compact_value_bfm/submission.json",
-            "submissions/codingame/bots/compact_value_bfm/sources.txt",
-            "submissions/codingame/bots/rank_4/submission.cpp",
+            "bots/compact_value_bfm/export_submission.py",
+            "bots/compact_value_bfm/rank4_gate_support.py",
+            "bots/compact_value_bfm/rank4_gate.cpp",
+            "bots/compact_value_bfm/inference_probe.cpp",
+            "bots/compact_value_bfm/submission.json",
+            "bots/compact_value_bfm/sources.txt",
+            "bots/rank_4/submission.cpp",
         } <= required)
 
     def test_training_closure_is_a_verified_superset_of_pipeline_build(self):

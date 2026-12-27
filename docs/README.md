@@ -10,9 +10,9 @@ Start with the [project overview](../README.md), then choose a path below.
 
 ## Bots
 
-- The [bot catalog](../submissions/codingame/bots/README.md) lists all 25 contest bots.
-- [Relay](../submissions/codingame/bots/relay/README.md) covers the December entry, its arena results and training tools.
-- [Quantized alpha-beta](../submissions/codingame/bots/quantized_alpha_beta/README.md) covers the October result and source history.
+- The [bot catalog](../bots/README.md) lists all 25 contest bots.
+- [Relay](../bots/relay/README.md) covers the December entry, its arena results and training tools.
+- [Quantized alpha-beta](../bots/quantized_alpha_beta/README.md) covers the October result and source history.
 - [CodinGame guide](../submissions/codingame/README.md): source generation, protocol, and contest records.
 - [Model guide](../models/README.md): feature representations, training, and checked-in checkpoints.
 
@@ -23,7 +23,7 @@ Start with the [project overview](../README.md), then choose a path below.
 - [Four-bot benchmark study](../benchmarks/flagship_study/REPORT.md): 4,800 color-swapped games under demo rules.
 - [Local contest leaderboard](../benchmarks/codingame_leaderboard/README.md): a frozen 22-bot, 990-game comparison.
 - [Game Review evaluation](../benchmarks/game_review_gate/REPORT.md): analysis quality and native/WebAssembly measurements.
-- [Experiment methodology](experiments.md): paired comparisons, search budgets, and interpretation.
+- [Experiment methodology](archive/engine-experiments.md): paired comparisons, search budgets, and interpretation.
 - [Research archive](archive/README.md): completed experiments, outcomes, and historical protocols.
 
 ## Development

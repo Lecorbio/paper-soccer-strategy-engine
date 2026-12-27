@@ -25,7 +25,7 @@ from typing import Any
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPOSITORY = HERE.parent
-BOT_ROOT = REPOSITORY / "submissions/codingame/bots/compact_value_bfm"
+BOT_ROOT = REPOSITORY / "bots/compact_value_bfm"
 RUNNER_PATH = BOT_ROOT / "discrete_v3_development_runner.py"
 MAINTAINED_RUNNER_PATH = BOT_ROOT / "development_runner.py"
 TEST_PATH = (

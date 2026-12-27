@@ -32,6 +32,20 @@ def write_json(path, value):
 
 
 class JacekReplayCorpusTests(unittest.TestCase):
+    def test_snapshot_paths_keep_the_old_names_but_read_the_relocated_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory).resolve()
+            current = "bots/neural_puct/live_replay/games/123/record.json"
+            original = "submissions/codingame/" + current
+            for key in (original, current):
+                self.assertEqual(corpus._safe_repository_path(root, key), root / current)
+            unrelated = "submissions/codingame/promotion/manifest.json"
+            self.assertEqual(corpus._safe_repository_path(root, unrelated), root / unrelated)
+            with self.assertRaisesRegex(ValueError, "escapes"):
+                corpus._safe_repository_path(
+                    root, "submissions/codingame/bots/neural_puct/live_replay/../../../../outside"
+                )
+
     @staticmethod
     def rank4_teacher_row(**overrides):
         row = {

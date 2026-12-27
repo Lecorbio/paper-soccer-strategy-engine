@@ -18,11 +18,11 @@ RECORDER_PATH = os.path.join(
     ROOT, "tools", "record_rank4_jacek_hybrid_tt_exact_collision.py"
 )
 GATE_PATH = os.path.join(
-    ROOT, "submissions", "codingame", "bots", "rank_4_jacek_hybrid",
+    ROOT, "bots", "rank_4_jacek_hybrid",
     "comparison_gate.cpp",
 )
 ENGINE_PATH = os.path.join(
-    ROOT, "submissions", "codingame", "bots", "rank_4_jacek_hybrid",
+    ROOT, "bots", "rank_4_jacek_hybrid",
     "comparison_gate_engine.hpp",
 )
 

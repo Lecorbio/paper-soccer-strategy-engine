@@ -1,5 +1,5 @@
 #define PAPER_SOCCER_NEURAL_PUCT_NO_MAIN
-#include "../submissions/codingame/bots/neural_puct/bot.cpp"
+#include "../bots/neural_puct/bot.cpp"
 
 #include "jacek_replay_bfm_gate_internal.hpp"
 

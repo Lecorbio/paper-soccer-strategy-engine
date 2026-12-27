@@ -1,0 +1,4 @@
+bots/compact_value_bfm/model.hpp
+bots/compact_value_bfm/engine.hpp
+bots/compact_value_bfm/engine.cpp
+bots/compact_value_bfm/bot.cpp

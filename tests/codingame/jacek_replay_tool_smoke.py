@@ -15,7 +15,7 @@ import tempfile
 
 def source_rows(repository: pathlib.Path, count: int) -> str:
     path = repository / (
-        "submissions/codingame/bots/neural_puct/live_replay/corpora/"
+        "bots/neural_puct/live_replay/corpora/"
         "a6ba0d2e76b44d22432070e85bf215e6ab395e361d978b43e1915e05965ac3da.relabel.tsv"
     )
     rows = ["group_id\tsource\twinner\ttranscript"]

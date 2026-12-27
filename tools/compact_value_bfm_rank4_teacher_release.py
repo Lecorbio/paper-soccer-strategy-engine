@@ -81,7 +81,7 @@ challenger = _load(
 )
 source_exporter = _load(
     REPOSITORY
-    / "submissions/codingame/bots/compact_value_bfm/export_submission.py",
+    / "bots/compact_value_bfm/export_submission.py",
     "rank4_teacher_release_source_exporter",
 )
 
@@ -98,9 +98,10 @@ RANK4_RELATIVE = maintained.RANK4_RELATIVE
 SOURCE_LIMIT_EXCLUSIVE = 95_000
 SOURCE_RESERVE_TARGET = 2_000
 SOURCE_MAXIMUM_FOR_TARGET = SOURCE_LIMIT_EXCLUSIVE - SOURCE_RESERVE_TARGET
+# The same implementation with repository paths updated for bots/.
 RELEASE_GATE_SOURCE = {
-    "bytes": 43_550,
-    "sha256": "12dd0d59d71cce1adfba3849c2b0ddc85254b069226f1dfd7fd930a6ae3d5550",
+    "bytes": 43_506,
+    "sha256": "765ba45e0fbcbe471076a690c2a021ab16235e598269a685bfd14ab3bda8266a",
 }
 RELEASE_SUBMISSION_TEST = {
     "bytes": 17_579,
@@ -152,19 +153,19 @@ ATTEMPT_ZERO_LEGACY_COMMIT = (
     "c380ae74b999eb6fd16d7bbfd49e16cc24f95ded"
 )
 ATTEMPT_ZERO_LEGACY_CLOSURE = {
-    "submissions/codingame/bots/compact_value_bfm/export_submission.py":
+    "bots/compact_value_bfm/export_submission.py":
         "6af655d91d86ad972835611c22fea8cd90998cb6f3d96a122d5e0002d8251d26",
-    "submissions/codingame/bots/compact_value_bfm/export_model.py":
+    "bots/compact_value_bfm/export_model.py":
         "a9a30ec9df1636dcbc9aaf83c86eafcd506ab09e7c1f28506d78466fe72042a5",
-    "submissions/codingame/bots/compact_value_bfm/submission.json":
+    "bots/compact_value_bfm/submission.json":
         "3eba94d384c54a3812aa5f346f38298fc8d3fac60ff24b745d904c9cbba84de7",
-    "submissions/codingame/bots/compact_value_bfm/sources.txt":
+    "bots/compact_value_bfm/sources.txt":
         "fa3f32f814c49b2fe03c1f09a41ded58d97ce9334398053737e593d06e38561a",
-    "submissions/codingame/bots/compact_value_bfm/engine.hpp":
+    "bots/compact_value_bfm/engine.hpp":
         "d0f48446b11cc1b4fad3dc8a169f3185d0bcdc891882a451fdebf65291eb774b",
-    "submissions/codingame/bots/compact_value_bfm/engine.cpp":
+    "bots/compact_value_bfm/engine.cpp":
         "d3621d5e62dc0b2359aeb9d155217a358c9b6e486cca85ef3f2e1acbf86ba05f",
-    "submissions/codingame/bots/compact_value_bfm/bot.cpp":
+    "bots/compact_value_bfm/bot.cpp":
         "8460ba488afa3d42bbab17e93678bb4fbf7dcfcc970f961119fe6c81a5f63d17",
 }
 UPLOAD_INPUTS_SCHEMA = (
@@ -731,7 +732,7 @@ def _legacy_attempt_zero_export(
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(raw)
         exporter = root / (
-            "submissions/codingame/bots/compact_value_bfm/export_submission.py"
+            "bots/compact_value_bfm/export_submission.py"
         )
         output = pathlib.Path(temporary) / "submission.cpp"
         completed = subprocess.run(

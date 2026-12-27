@@ -338,9 +338,9 @@ def prepare(corpus_path, output):
         target = frozen / "tools" / name
         once(target, (tools / name).read_bytes()); target.chmod(0o444)
         sources.append(record(target))
-    for relative in ("submissions/codingame/bots/compact_value_bfm/discrete_v3_deployment.cpp",
-                     "submissions/codingame/bots/compact_representation/runtime_codec.hpp",
-                     "submissions/codingame/bots/compact_representation/inference_probe.cpp"):
+    for relative in ("bots/compact_value_bfm/discrete_v3_deployment.cpp",
+                     "bots/compact_representation/runtime_codec.hpp",
+                     "bots/compact_representation/inference_probe.cpp"):
         target = frozen / relative
         once(target, (representation.ROOT / relative).read_bytes()); target.chmod(0o444)
         sources.append(record(target))

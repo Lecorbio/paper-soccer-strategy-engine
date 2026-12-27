@@ -244,9 +244,9 @@ path after a takeback.
 The historical `rank_5` CodinGame artifact and the browser opponent are
 deliberately separate concepts:
 
-- `submissions/codingame/bots/rank_5/` contains the verified contest source,
+- `bots/rank_5/` contains the verified contest source,
   generated submission, replay book, value model, and historical arena record.
-- `src/bots/rank5_derived/rank5_derived.cpp` is the only engine translation
+- `bots/rank5_derived/rank5_derived.cpp` is the only engine translation
   unit that includes the immutable historical contest source. Its private
   opaque adapter invokes the immutable `CompleteTurnSearch` without copying or
   changing the ranked source.
@@ -269,7 +269,7 @@ fixed demo profile only. `DeepTurnSearchBot` uses one of the separately named
 supplied state matches its predicted continuation. The original rank 5/206
 result belongs exclusively to the generated CodinGame submission. See
 [Algorithms](algorithms.md#rank5derivedbot) for the configuration differences
-and [Experiments](experiments.md#rank5derived-demo-gates) for demo-only gates.
+and [Experiments](archive/engine-experiments.md#rank5derived-demo-gates) for demo-only gates.
 
 ## Repository layout
 
@@ -324,7 +324,7 @@ Further reading:
 
 - [Algorithms](algorithms.md)
 - [Demo and replays](demo-and-replays.md)
-- [Experiments](experiments.md)
+- [Experiments](archive/engine-experiments.md)
 - [Reproducibility](reproducibility.md)
 - [CodinGame submission archive](../submissions/codingame/README.md)
 - [Model artifacts and provenance](../models/README.md)

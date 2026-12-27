@@ -142,7 +142,7 @@ class PrepareTest(unittest.TestCase):
         files["pack.py"] = iteration.REPLAY_PACK_PATH
         for name in ("continuations", "search-teacher", "rank4-teacher"):
             files[name] = executable(root / name)
-        jacek = ROOT / "submissions/codingame/bots/jacek_nn/submission.cpp"
+        jacek = ROOT / "bots/jacek_nn/submission.cpp"
         files["jacek"] = jacek
         architecture = types.SimpleNamespace(name="compact-8x8")
         bundle = types.SimpleNamespace(

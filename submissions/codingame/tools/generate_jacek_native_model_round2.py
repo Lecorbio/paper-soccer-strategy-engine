@@ -46,7 +46,7 @@ RESTART_CORPUS_VALIDATOR = (
 )
 DEFAULT_MODEL = ROOT / "models" / "jacek_native_round2_candidate.json"
 DEFAULT_HEADER = (
-    ROOT / "submissions" / "codingame" / "bots" / "jacek_native_bfm" /
+    ROOT / "bots" / "jacek_native_bfm" /
     "jacek_native_model.hpp"
 )
 

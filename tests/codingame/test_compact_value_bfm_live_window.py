@@ -13,7 +13,7 @@ from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MODULE = (
-    ROOT / "submissions/codingame/bots/compact_value_bfm/live_window.py"
+    ROOT / "bots/compact_value_bfm/live_window.py"
 )
 SPEC = importlib.util.spec_from_file_location(
     "compact_value_bfm_live_window", MODULE

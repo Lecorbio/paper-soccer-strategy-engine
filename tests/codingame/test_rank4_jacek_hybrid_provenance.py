@@ -76,26 +76,28 @@ class HybridCampaignProvenanceTest(unittest.TestCase):
         )
         self.assertEqual(
             self.freezer.tree_identity(
-                ROOT / "submissions/codingame/bots/rank_4"
+                ROOT / "bots/rank_4"
             ),
-            self.freezer.CONSOLIDATED_RANK4_TREE,
+            self.freezer.RELOCATED_RANK4_TREE,
         )
 
     def test_jacek_documentation_successor_is_exact(self) -> None:
-        _, successor = self.freezer.PROTECTED_TREE_EQUIVALENTS[1]
+        original, _ = self.freezer.PROTECTED_TREE_EQUIVALENTS[1]
+        successor = self.freezer.RELOCATED_JACEK_TREE
+        self.assertTrue(self.freezer.protected_tree_identity_matches(successor, original))
+        self.assertFalse(self.freezer.protected_tree_identity_matches(
+            dict(successor, tree_sha256="0" * 64), original
+        ))
         self.assertEqual(
             self.freezer.tree_identity(
-                ROOT / "submissions/codingame/bots/jacek_nn"
+                ROOT / "bots/jacek_nn"
             ),
             successor,
         )
 
     def test_merged_clean_successor_trees_are_exact(self) -> None:
-        for index, relative_path in (
-            (3, "benchmarks/flagship_study"),
-            (5, "benchmarks/game_review_gate"),
-        ):
-            original, successor = self.freezer.PROTECTED_TREE_EQUIVALENTS[index]
+        for original, successor in self.freezer.RELOCATED_BENCHMARK_TREES:
+            relative_path = original["path"]
             self.assertEqual(
                 self.freezer.tree_identity(ROOT / relative_path), successor
             )

@@ -18,7 +18,7 @@ assert SPEC.loader is not None
 SPEC.loader.exec_module(bridge)
 q = bridge.qualification
 opening_tools = bridge.opening_tools
-RANK4 = ROOT / "submissions/codingame/bots/rank_4/submission.cpp"
+RANK4 = ROOT / "bots/rank_4/submission.cpp"
 COMMIT = "1" * 40
 
 

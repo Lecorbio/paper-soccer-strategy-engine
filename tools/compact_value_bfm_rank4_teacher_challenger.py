@@ -41,20 +41,20 @@ TEST_PATH = (
     REPOSITORY
     / "tests/codingame/test_compact_value_bfm_rank4_teacher_challenger.py"
 )
-DOC_PATH = REPOSITORY / "docs/compact-value-bfm-rank4-teacher-challenger.md"
-RANK4_PATH = REPOSITORY / "submissions/codingame/bots/rank_4/submission.cpp"
+DOC_PATH = REPOSITORY / "docs/archive/compact-value/rank4-teacher-challenger.md"
+RANK4_PATH = REPOSITORY / "bots/rank_4/submission.cpp"
 EXPORT_MODEL_PATH = (
-    REPOSITORY / "submissions/codingame/bots/compact_value_bfm/export_model.py"
+    REPOSITORY / "bots/compact_value_bfm/export_model.py"
 )
 PILOT_PIPELINE_PATH = HERE / "compact_value_bfm_pilot_pipeline.py"
 TRAINER_PATH = HERE / "compact_value_bfm_train.py"
 LIVE_WINDOW_PATH = (
     REPOSITORY
-    / "submissions/codingame/bots/compact_value_bfm/live_window.py"
+    / "bots/compact_value_bfm/live_window.py"
 )
 RECOVERY_RUNNER_PATH = (
     REPOSITORY
-    / "submissions/codingame/bots/compact_value_bfm/discrete_v3_recovery_runner.py"
+    / "bots/compact_value_bfm/discrete_v3_recovery_runner.py"
 )
 
 
@@ -411,10 +411,10 @@ POST_PROMOTION_LIVE_TOOL_ROLES = (
     "openings",
 )
 POST_PROMOTION_ALLOWED_SOURCE_DRIFT_ROUTES = (
-    "submissions/codingame/bots/compact_value_bfm/model.hpp",
-    "submissions/codingame/bots/compact_value_bfm/submission.cpp",
-    "submissions/codingame/bots/compact_value_bfm/discrete_v3_deployment.cpp",
-    "submissions/codingame/bots/compact_value_bfm/discrete_v3_deployment.json",
+    "bots/compact_value_bfm/model.hpp",
+    "bots/compact_value_bfm/submission.cpp",
+    "bots/compact_value_bfm/discrete_v3_deployment.cpp",
+    "bots/compact_value_bfm/discrete_v3_deployment.json",
 )
 
 BUILD_BINARY_ROLES = {
@@ -779,53 +779,53 @@ def _audit_tool_paths() -> dict[str, pathlib.Path]:
         "action_teacher_interface": HERE / "jacek_replay_bfm_search_teacher_internal.hpp",
         "rank4_position_teacher": HERE / "jacek_replay_rank4_position_teacher.cpp",
         "compact_engine": (
-            REPOSITORY / "submissions/codingame/bots/compact_value_bfm/engine.cpp"
+            REPOSITORY / "bots/compact_value_bfm/engine.cpp"
         ),
         "submission_exporter": (
             REPOSITORY
-            / "submissions/codingame/bots/compact_value_bfm/export_submission.py"
+            / "bots/compact_value_bfm/export_submission.py"
         ),
         "search_variant_parity": (
             REPOSITORY
-            / "submissions/codingame/bots/compact_value_bfm/search_variant_parity.py"
+            / "bots/compact_value_bfm/search_variant_parity.py"
         ),
         "search_profile_exclusion": (
             REPOSITORY
-            / "submissions/codingame/bots/compact_value_bfm/search_profile_exclusion.py"
+            / "bots/compact_value_bfm/search_profile_exclusion.py"
         ),
         "source_compaction_parity": (
             REPOSITORY
-            / "submissions/codingame/bots/compact_value_bfm/source_compaction_parity.py"
+            / "bots/compact_value_bfm/source_compaction_parity.py"
         ),
         "search_trace_probe": (
             REPOSITORY
-            / "submissions/codingame/bots/compact_value_bfm/search_trace_probe.cpp"
+            / "bots/compact_value_bfm/search_trace_probe.cpp"
         ),
         "state_evaluation_cache_parity": (
             REPOSITORY
-            / "submissions/codingame/bots/compact_value_bfm/"
+            / "bots/compact_value_bfm/"
             "state_evaluation_cache_parity.py"
         ),
         "progressive_widening_invariance": (
             REPOSITORY
-            / "submissions/codingame/bots/compact_value_bfm/"
+            / "bots/compact_value_bfm/"
             "progressive_widening_invariance.py"
         ),
         "subtree_reuse_invariance": (
             REPOSITORY
-            / "submissions/codingame/bots/compact_value_bfm/"
+            / "bots/compact_value_bfm/"
             "subtree_reuse_invariance.py"
         ),
         "rank4_gate": (
-            REPOSITORY / "submissions/codingame/bots/compact_value_bfm/rank4_gate.cpp"
+            REPOSITORY / "bots/compact_value_bfm/rank4_gate.cpp"
         ),
         "rank4_gate_support": (
             REPOSITORY
-            / "submissions/codingame/bots/compact_value_bfm/rank4_gate_support.py"
+            / "bots/compact_value_bfm/rank4_gate_support.py"
         ),
         "bot_interface": REPOSITORY / "include/papersoccer/bot.hpp",
         "jacek_bfm_engine": (
-            REPOSITORY / "src/bots/jacek_replay_bfm/jacek_replay_bfm.cpp"
+            REPOSITORY / "bots/jacek_replay_bfm/jacek_replay_bfm.cpp"
         ),
         "cmake": REPOSITORY / "CMakeLists.txt",
         "live_window_verifier": LIVE_WINDOW_PATH,
@@ -834,7 +834,7 @@ def _audit_tool_paths() -> dict[str, pathlib.Path]:
         ),
         "live_replay_collector": (
             REPOSITORY
-            / "submissions/codingame/bots/neural_puct/collect_live_replays.py"
+            / "bots/neural_puct/collect_live_replays.py"
         ),
         "recovery_runner_verifier": RECOVERY_RUNNER_PATH,
         "campaign_documentation": DOC_PATH,
@@ -861,22 +861,26 @@ def _campaign_source_paths() -> dict[str, pathlib.Path]:
     candidates.update(
         REPOSITORY / relative
         for relative in (
-            "submissions/codingame/bots/rank_4/replay_book.hpp",
-            "submissions/codingame/bots/rank_4/replay_value_model.hpp",
-            "submissions/codingame/bots/rank_4/teacher_residual_model.hpp",
-            "submissions/codingame/bots/rank_4/bot.cpp",
-            "submissions/codingame/bots/jacek_nn/replay_book.hpp",
-            "submissions/codingame/bots/jacek_nn/replay_value_model.hpp",
-            "submissions/codingame/bots/jacek_nn/teacher_residual_model.hpp",
-            "submissions/codingame/bots/jacek_nn/bot.cpp",
+            "bots/rank_4/replay_book.hpp",
+            "bots/rank_4/replay_value_model.hpp",
+            "bots/rank_4/teacher_residual_model.hpp",
+            "bots/rank_4/bot.cpp",
+            "bots/jacek_nn/replay_book.hpp",
+            "bots/jacek_nn/replay_value_model.hpp",
+            "bots/jacek_nn/teacher_residual_model.hpp",
+            "bots/jacek_nn/bot.cpp",
         )
     )
     for root, patterns in (
         (REPOSITORY / "include", ("*.hpp", "*.h")),
         (REPOSITORY / "src", ("*.cpp", "*.hpp", "*.h")),
+        # Engine sources and tests used to be discovered under src/ and tests/.
+        *((REPOSITORY / "bots" / player, ("*.cpp", "*.hpp", "*.h"))
+          for player in ("engine_alpha_beta", "deep_turn_search", "jacek_inspired",
+                         "jacek_replay_bfm", "mcts", "random", "rank5_derived")),
         (REPOSITORY / "tools", ("*.py", "*.cpp", "*.hpp", "*.h")),
         (
-            REPOSITORY / "submissions/codingame/bots/compact_value_bfm",
+            REPOSITORY / "bots/compact_value_bfm",
             ("*.py", "*.cpp", "*.hpp", "*.h", "*.json", "*.txt"),
         ),
         (REPOSITORY / "tests", ("*.py", "*.cpp", "*.hpp", "*.h")),

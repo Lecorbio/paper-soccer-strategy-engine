@@ -57,15 +57,15 @@ GATE = preflight.FINAL_GATE
 BUILD_ROOT = preflight.CLANG_BUILD
 TARGET_DIRECTORY = BUILD_ROOT / f"CMakeFiles/{GATE_TARGET}.dir"
 CANDIDATE_DEPFILE = TARGET_DIRECTORY / (
-    "submissions/codingame/bots/rank_4_jacek_hybrid/"
+    "bots/rank_4_jacek_hybrid/"
     "comparison_gate_hybrid.cpp.o.d"
 )
 REFERENCE_DEPFILE = TARGET_DIRECTORY / (
-    "submissions/codingame/bots/rank_4_jacek_hybrid/"
+    "bots/rank_4_jacek_hybrid/"
     "comparison_gate_rank4.cpp.o.d"
 )
 DRIVER_DEPFILE = TARGET_DIRECTORY / (
-    "submissions/codingame/bots/rank_4_jacek_hybrid/"
+    "bots/rank_4_jacek_hybrid/"
     "comparison_gate_heldout.cpp.o.d"
 )
 DEPFILES = (CANDIDATE_DEPFILE, REFERENCE_DEPFILE, DRIVER_DEPFILE)
@@ -98,8 +98,8 @@ REQUIRED_PREFLIGHT_CHECKS = preflight.REQUIRED_CHECKS
 SUMMARY_FIELDS = preflight.SUMMARY_FIELDS
 CONFIGURATION_FIELDS = preflight.CONFIGURATION_FIELDS
 
-BOT = ROOT / "submissions/codingame/bots/rank_4_jacek_hybrid"
-RANK4 = ROOT / "submissions/codingame/bots/rank_4"
+BOT = ROOT / "bots/rank_4_jacek_hybrid"
+RANK4 = ROOT / "bots/rank_4"
 SOURCE_PATH = BOT / "submission.cpp"
 ENGINE_PATH = BOT / "bot.cpp"
 TEST_PATH = BOT / "submission_test.cpp"
@@ -154,7 +154,7 @@ TRACKED_DEPENDENCIES = (
     RANK4 / "replay_book.hpp",
     RANK4 / "replay_value_model.hpp",
     RANK4 / "teacher_residual_model.hpp",
-    ROOT / "src/bots/mcts_internal.hpp",
+    ROOT / "src/engine/mcts_internal.hpp",
     ROOT / "src/opening_bank/opening_bank.cpp",
     ROOT / "src/opening_bank/opening_bank_internal.hpp",
     ROOT / "src/core/rules.cpp",
@@ -361,7 +361,7 @@ def collect_binding_paths() -> tuple[list[Path], dict[str, Any]]:
     library_dependencies: set[Path] = set()
     for depfile in library_files:
         library_dependencies |= parse_make_depfile(depfile)
-    shared_header = guard_read_path(ROOT / "src/bots/mcts_internal.hpp")
+    shared_header = guard_read_path(ROOT / "src/engine/mcts_internal.hpp")
     private_path = BOT / "mcts_internal.hpp"
     private_header = guard_read_path(private_path) if \
         preflight.optional_regular_file_exists(private_path) else None

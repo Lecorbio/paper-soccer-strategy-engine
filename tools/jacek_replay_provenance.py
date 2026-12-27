@@ -11,11 +11,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 CANDIDATE_SOURCE_PATHS = (
     "include/papersoccer/bot.hpp",
-    "src/bots/bot.cpp",
-    "src/bots/jacek_replay_bfm/features.cpp",
-    "src/bots/jacek_replay_bfm/model.cpp",
-    "src/bots/jacek_replay_bfm/jacek_replay_bfm.cpp",
-    "src/bots/jacek_replay_bfm/jacek_replay_bfm_internal.hpp",
+    "src/engine/bot.cpp",
+    "bots/jacek_replay_bfm/features.cpp",
+    "bots/jacek_replay_bfm/model.cpp",
+    "bots/jacek_replay_bfm/jacek_replay_bfm.cpp",
+    "bots/jacek_replay_bfm/jacek_replay_bfm_internal.hpp",
 )
 
 COMPARISON_SOURCE_PATHS = (
@@ -25,14 +25,14 @@ COMPARISON_SOURCE_PATHS = (
 
 CONTROL_SOURCE_PATHS = {
     "rank4_control_sha256": (
-        "submissions/codingame/bots/rank_4/submission.cpp"
+        "bots/rank_4/submission.cpp"
     ),
-    "rank4_engine_sha256": "submissions/codingame/bots/rank_4/bot.cpp",
+    "rank4_engine_sha256": "bots/rank_4/bot.cpp",
     "neural_puct_control_sha256": (
-        "submissions/codingame/bots/neural_puct/submission.cpp"
+        "bots/neural_puct/submission.cpp"
     ),
     "neural_puct_engine_sha256": (
-        "submissions/codingame/bots/neural_puct/bot.cpp"
+        "bots/neural_puct/bot.cpp"
     ),
     "rank4_adapter_sha256": "tools/jacek_replay_bfm_rank4_control.cpp",
     "neural_puct_adapter_sha256": (
@@ -46,7 +46,7 @@ SHARED_CORE_PATHS = (
     "include/papersoccer/rules.hpp",
     "src/core/geometry.cpp",
     "src/core/rules.cpp",
-    "src/bots/mcts_internal.hpp",
+    "src/engine/mcts_internal.hpp",
 )
 
 

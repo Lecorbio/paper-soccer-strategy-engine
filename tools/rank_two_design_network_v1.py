@@ -29,7 +29,8 @@ FEATURES = dict(historical.FEATURES)
 PROFILES = {'dd8': ('distance-degree', 8, 8),
             'dd12wide': ('distance-degree', 12, 16),
             'd32': ('distance-only', 32, 32)}
-SUPPORT_SHA256 = 'b29c72fe7dd6a362654ebe585ac3c78b53c274d0dd3f13f4552ecf497780c47c'
+# The same implementation with repository paths updated for bots/.
+SUPPORT_SHA256 = '9d52d6d0db300699e008e47229f497eb2ae96d1b1cd6b0e67349a68629bd4cd2'
 BASE_SHA256 = '78e731a81ce7cc702a200d0832a6c75e967a11b12452051724ab1387c226e4b8'
 TEMPLATE_PATH = ROOT / 'results/rank_two_20260927/live-loss-v3/campaign-next-v1/calibration/180/candidate.cpp'
 TEMPLATE_SHA256 = 'adda8a04d568f9cd6c4cd3e70d9f669137fec39fbb7d68a85eed4d4bf9065552'
@@ -53,7 +54,7 @@ def _source_refs():
                      'sha256': _sha(Path(__file__).read_bytes())},
         'architecture_support': {'path': 'tools/rank_two_network32_v2.py',
                                  'sha256': SUPPORT_SHA256},
-        'incumbent': {'path': 'submissions/codingame/bots/quantized_alpha_beta/submission.cpp',
+        'incumbent': {'path': 'bots/quantized_alpha_beta/submission.cpp',
                       'sha256': BASE_SHA256},
     }
 
