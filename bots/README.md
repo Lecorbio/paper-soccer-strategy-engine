@@ -11,7 +11,7 @@ Start with [**Relay**](relay/README.md), which ranked **1st of 263 on
 These 25 players take full turns. Each C++ link opens a standalone submission.
 The seven [engine players](#engine-bots) below share the native game engine.
 
-## Alpha-beta and learned evaluation
+### Alpha-beta and learned evaluation
 
 | Bot | Approach | Standalone source | Results and history |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ The seven [engine players](#engine-bots) below share the native game engine.
 | [Self-play value search](selfplay_nn/README.md) | Alpha-beta with a small self-play value residual and the verified replay book | [C++](selfplay_nn/submission.cpp) | [Local wins; no live improvement](selfplay_nn/README.md#results); [history](selfplay_nn/EXPERIMENTS.md) |
 | [Search-residual alpha-beta](jacek_nn/overview.md) | Replay-guided alpha-beta with a bounded residual fitted to deeper search targets | [C++](jacek_nn/submission.cpp) | [Local and live comparisons](jacek_nn/overview.md#results); [history](jacek_nn/EXPERIMENTS.md) |
 
-## Neural and best-first search
+### Neural and best-first search
 
 | Bot | Approach | Standalone source | Results and history |
 | --- | --- | --- | --- |
@@ -34,7 +34,7 @@ The seven [engine players](#engine-bots) below share the native game engine.
 | [Fresh-corpus neural minimax](jacek_arena_bfm/overview.md) | Independent minimax trained from a new scratch corpus | [C++](jacek_arena_bfm/submission.cpp) | [Offline comparisons and live safety](jacek_arena_bfm/overview.md#results); [history](jacek_arena_bfm/EXPERIMENTS.md) |
 | [Compact value minimax](compact_value_bfm/README.md) | Sparse value-only best-first minimax with 6,301 inputs and quantized weights | [C++](compact_value_bfm/submission.cpp) | [Build fixture; no qualified model](compact_value_bfm/README.md#results); [history](compact_value_bfm/EXPERIMENTS.md) |
 
-## Proofs and move ordering
+### Proofs and move ordering
 
 These bots isolate tactical ideas while retaining a reference engine. Their
 local comparisons help explain the search; a buildable source alone does not
@@ -86,7 +86,7 @@ additional bots, with build and test coverage outside that tournament.
 Historical directory IDs such as `rank_4` remain stable so generators,
 benchmarks, and recorded evidence continue to agree.
 
-Most bot directories share these files:
+Most contest bot directories contain the following files.
 
 | File | Purpose |
 | --- | --- |
@@ -110,6 +110,10 @@ identity and output directory.
 
 ## Adding a bot
 
+Create one folder at `bots/<id>/`. Include an overview, implementation and
+tests. For a native player, register a distinct engine ID and update its
+factory and supported interfaces. For contest players, follow the steps below.
+
 1. Start with the nearest strategy, keeping copied historical evidence out of
    the new directory.
 2. Update its maintained source, generation settings, tests, and design notes.
@@ -119,6 +123,8 @@ identity and output directory.
    protocol before making any performance claim.
 5. Add a catalog entry with its readable name, source, approach, and measured
    status.
+
+Keep dated observations in [one results folder](../results/README.md#adding-an-observation) and link to them from the bot guide.
 
 See [shared tools](../submissions/codingame/tools/README.md) and
 [development](../docs/development.md) for the complete workflow.

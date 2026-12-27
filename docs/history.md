@@ -26,8 +26,9 @@ files and raw captures stay outside the repository.
 ## Where evidence lives
 
 - `benchmarks/` contains curated reports, compact data, and reproducibility tools.
-- `submissions/codingame/` contains contest source artifacts and bot-specific
-  ledgers. Historical public ranks belong to those exact artifacts.
+- [Bots](../bots/README.md) holds the contest programs, engine implementations
+  and design notes. [Shared tools](../submissions/codingame/tools/README.md)
+  handle generation and validation. Each rank belongs to the exact submitted file.
 - [Results](../results/README.md) indexes dated arena records and preserved
   research collections. Most local output is ignored.
 - Detached historical worktrees preserve local models, source snapshots,

@@ -17,6 +17,11 @@ ROOT = Path(__file__).resolve().parents[1]
 INLINE_LINK = re.compile(r"!?\[[^\]\n]*\]\((<[^>]+>|[^)\n]+)\)")
 REFERENCE = re.compile(r"^\s{0,3}\[([^\]]+)\]:\s*(<[^>]+>|\S+)", re.M)
 
+HTML_LINK = re.compile(
+    r"""<(?:a|img)\b[^>]*?\s(?:href|src)\s*=\s*(["'])(.*?)\1""",
+    re.IGNORECASE | re.DOTALL,
+)
+
 
 def prose(text: str) -> str:
     """Remove fenced code, preserving headings and ordinary link markup."""
@@ -39,6 +44,7 @@ def prose(text: str) -> str:
 def links(text: str) -> list[str]:
     text = prose(text)
     targets = [match[1] for match in INLINE_LINK.finditer(text)]
+    targets.extend(html.unescape(match[2]) for match in HTML_LINK.finditer(text))
     targets.extend(match[2] for match in REFERENCE.finditer(text))
     return [value[1:value.index(">")] if value.startswith("<")
             else value.strip().split()[0] for value in targets]

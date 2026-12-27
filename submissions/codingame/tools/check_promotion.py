@@ -9,11 +9,11 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 CONTEST = Path("submissions/codingame")
@@ -29,12 +29,17 @@ def check(bot: str | None) -> int:
         shutil.copytree(ROOT / CONTEST / "tools", contest / "tools")
         manifest = json.loads((contest / "promotion/manifest.json").read_text())
         bot_root = CONTEST / "bots"
-        inputs = {Path(key).relative_to(bot_root) for key in manifest["sources"]
-                  if Path(key).is_relative_to(bot_root)}
+        inputs = {
+            Path(key).relative_to(bot_root)
+            for key in manifest["sources"]
+            if Path(key).is_relative_to(bot_root)
+        }
         # The builder also discovers every arena batch, including unexpected
         # additions. Never narrow that scan to the published manifest.
         current = ROOT / "bots"
-        inputs.update(p.relative_to(current) for p in current.glob("*/arena_batch_*.json"))
+        inputs.update(
+            p.relative_to(current) for p in current.glob("*/arena_batch_*.json")
+        )
         for relative in inputs:
             if ".." in relative.parts:
                 raise ValueError(f"unsafe source: {relative}")
@@ -45,7 +50,7 @@ def check(bot: str | None) -> int:
             args = [contest / "promotion/build_goal_shell_banks.py", "--check"]
         else:
             args = [contest / "tools/promotion_gate.py", "validate", "--bot", bot]
-        return subprocess.run([sys.executable, *args], cwd=root).returncode
+        return subprocess.run([sys.executable, *args], cwd=root, check=False).returncode
 
 
 if __name__ == "__main__":

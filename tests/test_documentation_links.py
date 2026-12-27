@@ -25,6 +25,16 @@ class DocumentationLinkTests(unittest.TestCase):
             source.write_text("[external](https://example.com/docs#intro)\n")
             self.assertEqual(docs.check(root, [source], []), ([], 0))
 
+    def test_linked_leaderboard_image_and_caption(self):
+        html = (
+            '<a href="results/relay/2026-12-27/README.md#match-record">\n'
+            '  <img width="700" src="standings.jpg" alt="Dated standings">\n'
+            '</a>'
+        )
+        self.assertEqual(
+            docs.links(html), ["results/relay/2026-12-27/README.md#match-record", "standings.jpg"]
+        )
+
     def test_historical_exception_requires_exact_source_bytes_and_target(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()

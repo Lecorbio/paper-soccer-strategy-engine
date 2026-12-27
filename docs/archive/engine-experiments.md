@@ -15,7 +15,7 @@ that support general benchmark claims remain tracked under `benchmarks/`, while
 the rank-4/Jacek hybrid campaign and selected fresh-arena evidence use explicit
 tracked allowlists under `results/rank_4_jacek_hybrid/` and
 `results/jacek_arena_bfm/`. Verified CodinGame source artifacts and their
-bot-specific historical ledgers stay under `submissions/codingame/`.
+the [results index](../../results/README.md) links to the original records.
 
 The accepted local large-teacher campaign follows that split: its multi-gigabyte
 models, labels, banks, shards, and logs remain ignored locally, while a compact

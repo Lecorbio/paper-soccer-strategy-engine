@@ -4,6 +4,12 @@ Completed experiments retain their methods, outcomes, and supporting records.
 Start with an outcome report; the linked protocols explain how each comparison
 was run. These records describe past work rather than an active campaign.
 
+## Where to start
+
+- [Relay’s development log](../../bots/relay/EXPERIMENTS.md) compares 12 arena runs and explains the final search changes.
+- [Engine experiments](engine-experiments.md) covers the earlier alpha-beta, MCTS and Game Review comparisons.
+- [Dated competition results](../../results/README.md) preserves standings and links each observation to its program.
+
 ## Network and search experiments
 
 | Experiment | Outcome and methods |

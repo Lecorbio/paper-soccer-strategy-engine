@@ -1,18 +1,23 @@
 # Development workflow
 
-Use `main` as the starting point for new work. The repository contains a working
-engine and historical scientific evidence; their maintenance requirements differ.
+Start with [the engine and CLI](../README.md#build-and-play) if you only
+want to play. The full suite uses CMake, C++20, Node.js 18+, Python 3.12–3.14
+and Chrome or Chromium. See [toolchain details](reproducibility.md).
 
 ## Build and test
 
-Follow [Build and play](../README.md#build-and-play) to install the pinned research
-dependency. The [reproducibility guide](reproducibility.md) lists all prerequisites.
+Run these commands from the repository root.
 
 ```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-research.txt
 PAPERSOCCER_BUILD_JOBS=2 ./scripts/build-and-test.sh
-ctest --test-dir build/native --output-on-failure
-python tools/check_documentation_links.py
 ```
+
+The script builds the native targets and runs CTest. To check a guide on
+its own, run `python tools/check_documentation_links.py`. Use the
+[path guide](migration.md) if you are following a link from an older checkout.
 
 For a small edit, select the relevant existing CTest target or Python/Node test
 module first. Run the complete suite for changes to shared build configuration,

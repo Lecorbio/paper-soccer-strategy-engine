@@ -25,13 +25,13 @@ positions change as more games finish.
 
 ## Layout
 
-```text
-submissions/codingame/
-├── bots/       standalone bots, tests, design notes, and source history
-├── promotion/  frozen comparison protocol and historical evidence
-├── research/   experimental search and training workflows
-└── tools/      source generation, protocol checks, and replay utilities
-```
+| Location | Purpose |
+| --- | --- |
+| [bots/](../../bots/README.md) | Find a standalone program, its tests and strategy notes. |
+| [results/](../../results/README.md) | Look up a competition result by bot and date. |
+| [tools/](tools/README.md) | Check a submission or validate the contest protocol. |
+| [promotion/](promotion/README.md) | Inspect preserved comparison inputs. Use the [current checker](tools/README.md#frozen-promotion-contract-validation) for this checkout. |
+| [research/focused-network/](research/focused-network/template.cpp) | Study the original shared network experiment template. |
 
 Most bots pair maintained implementation files with a generated
 `submission.cpp`. Quantized alpha-beta and Relay preserve exact standalone
@@ -46,8 +46,8 @@ Run these commands from the repository root after the
 ```sh
 cmake -S . -B build/native -DCMAKE_BUILD_TYPE=Release
 cmake --build build/native --parallel 2 --target \
-  papersoccer_codingame_quantized_alpha_beta_submission
-ctest --test-dir build/native -R quantized_alpha_beta --output-on-failure
+  papersoccer_codingame_relay_submission papersoccer_codingame_relay_submission_test
+ctest --test-dir build/native -R codingame_relay_ --output-on-failure
 ```
 
 Each bot page gives its own focused checks. For the complete project suite,

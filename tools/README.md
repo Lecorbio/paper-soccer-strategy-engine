@@ -1,38 +1,37 @@
-# Tools
+# Development and research tools
 
-These programs build artifacts, inspect games, and reproduce the project's
-experiments. The engine and its bot implementations live in `src/` and
-`bots/`; this directory supplies their offline tooling.
+[Project home](../README.md) · [Testing](../tests/README.md) · [Research archive](../docs/archive/README.md)
 
-## Useful starting points
+## Everyday tasks
 
-| Task | Program or guide |
+| Task | Start here |
 | --- | --- |
-| Check documentation | [`check_documentation_links.py`](check_documentation_links.py) |
-| Verify standalone submissions | [CodinGame tools](../submissions/codingame/tools/README.md) |
-| Generate the demo model header | [`generate_jacek_neural_model.py`](generate_jacek_neural_model.py) |
-| Prepare opening banks | [`opening_bank.cpp`](opening_bank.cpp) |
-| Compare bots or inspect a replay | [Native commands](../docs/demo-and-replays.md) |
-| Check curated benchmark outputs | [Reproducibility](../docs/reproducibility.md) |
+| Build and test the project | [Development setup](../docs/development.md#build-and-test) |
+| Run a contest bot | [Submission tools](../submissions/codingame/tools/README.md) |
+| Reproduce Relay’s decisions | [Load its embedded model](../bots/relay/how-to.md#extract-the-embedded-model) |
+| Train and export a new Relay model | [Self-play, fitting and compression](../bots/relay/training/README.md) |
+| Generate the demo model header | [Model generator](generate_jacek_neural_model.py) |
+| Prepare opening banks | [Opening bank utility](opening_bank.cpp) |
+| Validate documentation | [Link and image checker](check_documentation_links.py) |
+| Verify published comparisons | [Reproducibility checks](../docs/reproducibility.md) |
 
-## Research families
+## Find an experiment
 
-| Prefix | Purpose |
-| --- | --- |
-| `jacek_replay_` | Replay features, datasets, value models, and runtime checks |
-| `jacek_selfsearch_` | Teacher searches and student-model comparisons |
-| `compact_value_bfm_` | Compact value models and teacher distillation |
-| `rank_two_focused_` | Small-network training and native deployment checks |
-| `rank_two_live_eight_` | Quantization, source-size limits, timing, and live comparisons |
-| `rank_two_live_` | Archived platform observations and matched comparisons |
-| `top_three_` | Earlier search experiments and job queues |
+Several archived runs identify the exact filename, source and version of each
+tool. Use the table to find the program that started a run and the record that
+explains its outcome. An old runner may need a specific local dataset or build.
 
-See the [tooling guide](../docs/tooling.md) for responsibilities and the
-[research archive](../docs/archive/README.md) for outcomes and historical
-protocols. Versioned files retain the procedures used by their recorded runs.
-They are kept for reproducibility rather than presented as a single current API.
+| Project | Entry points | Read alongside |
+| --- | --- | --- |
+| Replay minimax | [Training](jacek_replay_train.py) · [Workflow](jacek_replay_workflow.py) | [Player](../bots/jacek_replay_bfm/README.md) |
+| Native neural search | [Initial workflow](jacek_native_workflow.py) · [Second round](jacek_native_workflow_round2.py) | [Player](../bots/jacek_native_bfm/overview.md) |
+| Compact value minimax | [Pilot](compact_value_bfm_pilot_pipeline.py) · [Training campaign](compact_value_bfm_campaign_v2.py) | [Outcome](../benchmarks/compact_value_bfm/TRAINED_V2_OUTCOME.md) |
+| Rank-4 hybrid | [Ranking examples](rank4_jacek_hybrid_ranker_samples.cpp) | [Campaign](../results/rank_4_jacek_hybrid/README.md) |
+| Small-network search | [Focused experiments](rank_two_focused_campaign_v2.py) · [Network](rank_two_network32_v2.py) | [Design](../docs/archive/search/focused-network.md) |
+| Eight-unit follow-up | [Campaign](rank_two_live_eight_v1.py) · [Comparisons](rank_two_live_v2.py) | [Outcome](../docs/archive/arena/live-eight-outcome.md) |
+| Earlier search queue | [Campaign runner](top_three_campaign.py) | [Experiment index](../docs/campaigns.md) |
 
-Some historical recorders require machine-local files or a particular archived
-workspace. Their original results remain useful, but those recorders are not
-portable setup commands. Routine builds and tests do not start production training,
-download game archives, or submit bots.
+The [tooling guide](../docs/tooling.md) groups the supporting modules by purpose.
+The original `compact_huffman` and `compact_representation` trials used local
+codec headers absent from this checkout. See the [Relay export guide](../bots/relay/training/README.md)
+for a runnable model workflow.

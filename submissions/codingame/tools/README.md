@@ -1,8 +1,8 @@
 # Shared CodinGame tools
 
-This directory contains strategy-independent utilities. Bot implementations,
-models, replay books, timing probes, and experiment evidence belong under
-`../bots/<name>/`.
+Use these tools across contest entries. Each [bot folder](../../../bots/README.md)
+contains its own code and design notes. The [results index](../../../results/README.md)
+links to dated competition records.
 
 ## Submission generation
 
@@ -15,10 +15,10 @@ Every bot has a `submission.json` descriptor. For generated bots, the tool reads
 headers, and checks the source-size limit. `--check` rejects stale output instead
 of rewriting it.
 
-The [quantized alpha-beta bot](../../../bots/quantized_alpha_beta/README.md) is a
-standalone snapshot. Both normal invocation and `--check` verify its hash,
-ASCII encoding, and size without changing the source. It has no concatenation
-or model-generation step.
+[Relay](../../../bots/relay/README.md) and [Quantized alpha-beta](../../../bots/quantized_alpha_beta/README.md)
+are exact snapshots. For both, the command verifies the hash, ASCII encoding
+and size without rewriting the program. Compact value minimax has its own
+[Python exporter](../../../bots/compact_value_bfm/export_submission.py).
 
 ## Protocol smoke test
 
@@ -32,11 +32,12 @@ currently binds `all_depth_proof`. Name that artifact explicitly when validating
 from a clean checkout:
 
 ```sh
-python3 submissions/codingame/tools/promotion_gate.py validate \
+python3 submissions/codingame/tools/check_promotion.py \
   --bot all_depth_proof
 ```
 
-The command checks the generated candidate and immutable rank-5 reference,
+The checker recreates the original input paths in a temporary directory.
+It verifies the generated candidate and immutable rank-5 reference,
 manifest-bound sources, and the four committed opening banks. The default bot
 argument is not the source of truth for an older frozen manifest; use the
 manifest's named candidate as shown above. Full stage replay additionally needs

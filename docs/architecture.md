@@ -92,7 +92,7 @@ session implementation. Native executables link it directly:
   reviewed standalone CodinGame submissions.
 - `papersoccer_tests` exercises the same core API used by those frontends.
 
-All bots implement `Bot::choose_move(const GameState&)`. Stateful bots can
+All engine bots implement `Bot::choose_move(const GameState&)`. Stateful bots can
 retain search work, but a caller always supplies the state against which the
 next edge must be legal. Search statistics are exposed as typed structures;
 the arena and browser serialize them without changing the decision logic.
@@ -282,45 +282,35 @@ The [tooling guide](tooling.md) describes the research Python module boundaries.
 
 ```text
 .
-├── include/papersoccer/        Stable public C++ API
+├── bots/                       Standalone and engine players, one folder per bot
+├── results/                    Dated competition records and historical evidence
+├── include/papersoccer/        Public C++ API
 ├── src/
-│   ├── core/                   Rules, geometry, matches, and debug rendering
-│   ├── bots/
-│   │   ├── random/             Seeded RandomBot
-│   │   ├── mcts/               MCTS and tactical proof search
-│   │   ├── alpha_beta/         Possession-aware alpha-beta
-│   │   ├── jacek_inspired/     Features, neural inference, and search adapter
-│   │   └── rank5_derived/      Fixed-work adapter over immutable rank-5 search
-│   ├── analysis/               Complete-turn review and exact endgame solver
-│   ├── arena/                  Runner, stable JSON report, and CLI
-│   ├── codingame/              Native process referee and protocol validation
-│   ├── cli/                    Interactive terminal frontend
-│   ├── opening_bank/           Replay-checked benchmark opening support
-│   ├── replay/                 Seeded replay exporter
-│   └── web/                    C++ browser sessions and two Wasm bridges
-├── web/                        Static UIs, worker, clients, and checked-in Wasm
-├── tests/
-│   ├── analysis/               Solver, possession, grading, and review tests
-│   ├── core/                   Rule and match behavior
-│   ├── bots/                   Bot correctness and determinism
-│   ├── arena/                  API and CLI report tests
-│   ├── codingame/              Submission, promotion, and referee tests
-│   ├── codingame_leaderboard/  Roster, schedule, rating, and publishing tests
-│   ├── flagship_study/         Frozen-study analysis and packaging tests
-│   ├── opening_bank/           Opening generation and replay validation
-│   ├── web/                    Session, JavaScript, UI, and Wasm tests
-│   ├── game_review_gate/       Frozen gate integrity and statistics tests
-│   └── fixtures/               Frozen regression paths
-├── models/                     Trained model JSON and detailed provenance
-├── cmake/                      Grouped build targets and test registrations
-├── tools/                      Corpus, training, and gate helpers
-├── submissions/codingame/      Contest bots, generators, and evidence
-├── benchmarks/                 Curated compact benchmark reports and probes
-├── results/                    Ignored raw output plus curated campaign evidence
-└── CMakeLists.txt              Targets and test registration
+│   ├── engine/                 Bot factory and shared search helpers
+│   ├── core/                   Rules, geometry, matches and debug rendering
+│   ├── analysis/               Game Review and exact endgame solver
+│   ├── arena/                  Paired matches and reports
+│   ├── codingame/              Process referee and contest protocol
+│   ├── cli/                    Terminal game
+│   ├── opening_bank/           Verified benchmark openings
+│   ├── replay/                 Replay export
+│   └── web/                    Browser sessions and WebAssembly bridges
+├── web/                        Playable game and static results pages
+├── tests/                      Shared behavior and integration tests
+├── models/                     Shared checkpoints and provenance
+├── benchmarks/                 Local studies and reproducible reports
+├── submissions/codingame/      Shared contest tooling and promotion evidence
+├── tools/                      Research programs and project checks
+├── scripts/                    Native build and test entry point
+├── docs/                       Current guides and research archive
+├── cmake/                      Build and test configuration
+└── CMakeLists.txt              Shared targets and bot registries
 ```
 
-Further reading:
+[Find a moved file](migration.md) or go straight to the
+[bot catalog](../bots/README.md) and [competition index](../results/README.md).
+
+Related guides
 
 - [Algorithms](algorithms.md)
 - [Demo and replays](demo-and-replays.md)
