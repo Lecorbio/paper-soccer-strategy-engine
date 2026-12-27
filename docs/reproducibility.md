@@ -96,10 +96,15 @@ inflated to mirror a developer machine.
 
 ## Standalone CodinGame bots
 
-The [featured standalone bot](../submissions/codingame/bots/quantized_alpha_beta/README.md)
-is the exact source behind the best recorded **rank 2/212**, observed on
-9 October 2026. It is a standalone snapshot: the submission tool verifies its
-identity without rewriting it. Compile it and verify its identity:
+The [Relay release](../submissions/codingame/bots/relay/README.md#verify-the-submitted-file)
+includes checks for source identity, calibration records, screenshots,
+opening turns, tactical search and the game protocol. The
+[training guide](../submissions/codingame/research/relay/README.md)
+also shows how to extract the embedded network and run paired games.
+
+[Quantized alpha-beta](../submissions/codingame/bots/quantized_alpha_beta/README.md)
+preserves the **rank 2/212** source observed on 9 October 2026.
+Use these commands to compile it and check the source identity.
 
 ```bash
 node submissions/codingame/tools/generate_submission.mjs quantized_alpha_beta --check

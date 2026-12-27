@@ -4,19 +4,22 @@ Standalone C++20 bots for [Paper Soccer on CodinGame](https://www.codingame.com/
 from complete-turn alpha-beta search to neural tree search and exact rebound
 proofs. Each bot has its own source, tests, and design notes.
 
-**[Relay](../../docs/results/relay/README.md)** reached **rank 1 of 263** on
-**27 December 2026**. The result page includes the leaderboard, three replays
-and the ratings from 12 rounds of calibration.
+Start with **[Relay](bots/relay/README.md)**, which finished calibration at
+**rank 1 of 263** on **27 December 2026**. It uses progressive widening and a
+compact network trained on self-play positions. Its
+[research tools](research/relay/README.md) include a native match runner,
+training and model compression.
 
-**[Quantized alpha-beta](bots/quantized_alpha_beta/README.md)** reached
+[Quantized alpha-beta](bots/quantized_alpha_beta/README.md) reached
 **rank 2 of 212 players** on **9 October 2026**.
 Its [standalone source](bots/quantized_alpha_beta/submission.cpp)
 is 99,032 ASCII characters and uses a four-bit value network with complete-turn
 alpha-beta search. The earlier
 [27 September record](bots/quantized_alpha_beta/history/2026-09-27/README.md)
-contains the same source. Ratings and positions change as more games finish.
+contains the same source. These results are dated observations. Ratings and
+positions change as more games finish.
 
-**[Browse all 24 bots](bots/README.md)** ·
+**[Browse all 25 bots](bots/README.md)** ·
 **[Local comparison results](../../benchmarks/codingame_leaderboard/README.md)** ·
 **[Generation and protocol tools](tools/README.md)**
 
@@ -26,12 +29,13 @@ contains the same source. Ratings and positions change as more games finish.
 submissions/codingame/
 ├── bots/       standalone bots, tests, design notes, and source history
 ├── promotion/  frozen comparison protocol and historical evidence
+├── research/   experimental search and training workflows
 └── tools/      source generation, protocol checks, and replay utilities
 ```
 
 Most bots pair maintained implementation files with a generated
-`submission.cpp`. Quantized alpha-beta is an exact source snapshot with an
-identity check instead of a generator. See the
+`submission.cpp`. Quantized alpha-beta and Relay preserve exact standalone
+snapshots with source identity checks. See the
 [bot directory guide](bots/README.md#working-with-a-bot) for the distinction.
 
 ## Build and test
@@ -53,8 +57,8 @@ run `PAPERSOCCER_BUILD_JOBS=2 ./scripts/build-and-test.sh`.
 
 The [bot catalog](bots/README.md) distinguishes historical platform ranks,
 local match results, and experiments that did not pass their comparison gates.
-The frozen local leaderboard compares 22 bots under the same contest rules;
-Quantized alpha-beta and Compact value minimax are additional buildable bots,
+The frozen local leaderboard compares 22 bots under the same contest rules.
+Relay, Quantized alpha-beta and Compact value minimax build separately
 outside that roster. Adding a bot to the project does not add a result to the
 frozen tournament.
 

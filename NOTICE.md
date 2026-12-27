@@ -31,6 +31,15 @@ licensed by this repository:
 
 ## QtPaperSoccer-derived architecture
 
+The Relay project uses its own contest code and fitted network. Its offline
+training used evaluation scores from the public
+[QtPaperSoccer desktop model](https://github.com/jdermont/QtPaperSoccer/tree/256ce57c76aefa2410884452342343fe8c951e58/src)
+by Jacek Dermont (Apache-2.0) on locally generated positions. Relay's
+[teacher adapter](submissions/codingame/research/relay/teacher.hpp) reads that
+model for offline experiments. The upstream checkpoint stays outside this
+repository and the contest program. See the [training notes](submissions/codingame/research/relay/README.md)
+and the [Apache 2.0 license](https://github.com/jdermont/QtPaperSoccer/blob/256ce57c76aefa2410884452342343fe8c951e58/LICENSE).
+
 The `jacek_native_bfm` and `compact_value_bfm` CodinGame research tracks and
 the offline `JacekReplayBfmBot` architecture are independent adaptations
 of public architectural behavior in Jacek Dermont's

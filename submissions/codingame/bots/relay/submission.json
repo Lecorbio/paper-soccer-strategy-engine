@@ -1,0 +1,8 @@
+{
+  "schema": "papersoccer.codingame-submission.v1",
+  "mode": "standalone",
+  "output": "submission.cpp",
+  "source_limit": 99999,
+  "allowed_local_includes": [],
+  "source_sha256": "bd35df071ee6f45897014bf0784a81e07daf57a1573e75261a391c33bc6d9284"
+}

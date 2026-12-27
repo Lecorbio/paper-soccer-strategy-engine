@@ -1,0 +1,75 @@
+{
+  "platform": "CodinGame Paper soccer",
+  "url": "https://www.codingame.com/multiplayer/bot-programming/paper-soccer/leaderboard",
+  "player": "Lecorbio",
+  "observed_at_utc": "2026-12-27T02:57:09+00:00",
+  "submission_id": 42121201,
+  "agent_id": 7053767,
+  "progress_percent": 100,
+  "in_progress": false,
+  "rank": 1,
+  "players": 263,
+  "rating": 46.62,
+  "games": 90,
+  "wins": 75,
+  "losses": 15,
+  "as_first": {
+    "games": 46,
+    "wins": 37
+  },
+  "as_second": {
+    "games": 44,
+    "wins": 38
+  },
+  "rule_terminals": 82,
+  "opponent_forfeits": 8,
+  "own_forfeits": 0,
+  "source_sha256": "bd35df071ee6f45897014bf0784a81e07daf57a1573e75261a391c33bc6d9284",
+  "source_ascii_bytes": 99984,
+  "verification": "The entire C++ editor copy matched this source before submission. CodinGame identifies the submission by ID. The digest is computed locally. The local referee checked replayed actions and winners.",
+  "leaderboard_jpeg_sha256": "d43aa8e3ec12f1174de739123e50e6dc7f51a077904f0173f11d53e472e19d67",
+  "standings_jpeg_sha256": "329533e9afea02a1061339fbd54d8976853c7070fcadbfca1b238cc5a8e82403",
+  "winning_outcomes": {
+    "goal": 54,
+    "opponent_blocked": 10,
+    "opponent_invalid_turn": 5,
+    "opponent_own_goal": 3,
+    "opponent_timeout": 3
+  },
+  "runner_up": {
+    "player": "jacek",
+    "rating": 46.34
+  },
+  "head_to_head": [
+    {
+      "opponent": "jacek",
+      "wins": 4,
+      "losses": 3
+    },
+    {
+      "opponent": "Yizhi1026",
+      "wins": 6,
+      "losses": 0
+    }
+  ],
+  "replays": [
+    {
+      "opponent": "jacek",
+      "played_first": true,
+      "turns": 55,
+      "url": "https://www.codingame.com/share-replay/954113890"
+    },
+    {
+      "opponent": "jacek",
+      "played_first": false,
+      "turns": 52,
+      "url": "https://www.codingame.com/share-replay/954108089"
+    },
+    {
+      "opponent": "Zylo",
+      "played_first": true,
+      "turns": 60,
+      "url": "https://www.codingame.com/share-replay/954108941"
+    }
+  ]
+}

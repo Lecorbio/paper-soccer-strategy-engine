@@ -45,7 +45,7 @@ rules implementation handles legal moves, goals, and blocked positions.
   evaluation, and exact endgame solving.
 - **Game Review:** replay validation, complete-turn alternatives, and estimated
   decision quality with separate fast and deep analysis.
-- **Contest bots:** 24 standalone implementations, including learned evaluators,
+- **Contest bots:** 25 standalone implementations, including learned evaluators,
   proof search, and move-ordering experiments.
 - **Evaluation:** deterministic openings, color-swapped matches, bounded process
   execution, and reproducible benchmark reports.
@@ -98,7 +98,7 @@ See [development](docs/development.md) for focused checks and
 
 | Comparison | Recorded result |
 | --- | --- |
-| [Relay on CodinGame](docs/results/relay/README.md) | Rank 1 of 263 on 27 December 2026. |
+| [Relay on CodinGame](docs/results/relay/README.md) | Rank 1 of 263 on 27 December 2026. [Standalone bot](submissions/codingame/bots/relay/README.md) |
 | [Quantized alpha-beta on CodinGame](submissions/codingame/bots/quantized_alpha_beta/README.md) | Rank 2 of 212 on 9 October 2026. |
 | [Four-bot study](benchmarks/flagship_study/REPORT.md) | 4,800 games from 2,400 color-swapped opening pairs under demo rules. |
 | [Local contest leaderboard](benchmarks/codingame_leaderboard/README.md) | 990 protocol-faithful games across a frozen 22-bot roster. |

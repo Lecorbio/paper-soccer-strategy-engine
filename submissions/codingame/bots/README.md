@@ -1,10 +1,9 @@
 # Bot catalog
 
-All 24 standalone bots are listed here by strategy. Each source link opens
-a self-contained C++20 program. Start with the October runner-up,
-**[Quantized alpha-beta](quantized_alpha_beta/README.md)**, or see the
-[December leaderboard and match replays](../../../docs/results/relay/README.md)
-from Relay's first-place run.
+All 25 standalone bots are listed here by strategy. Start with
+**[Relay](relay/README.md)** for the December entry, or choose a simpler
+baseline to study the search.
+Every source link opens a self-contained C++20 program.
 
 ## Alpha-beta and learned evaluation
 
@@ -22,6 +21,7 @@ from Relay's first-place run.
 
 | Bot | Approach | Standalone source | Results and history |
 | --- | --- | --- | --- |
+| [Relay](relay/README.md) | Neural best-first minimax with progressive widening and tactical handover checks | [C++](relay/submission.cpp) | [Rank 1/263, 27 December 2026](relay/README.md#results) and [training tools](../research/relay/README.md) |
 | [Neural PUCT](neural_puct/README.md) | Edge-level policy/value tree search with four-bit weights and no inherited replay book | [C++](neural_puct/submission.cpp) | [Fixed-work and clock comparisons](neural_puct/README.md#results); [history](../../../docs/archive/neural-puct/experiments.md) |
 | [Full-turn value minimax](rank_4_fullturn_bfm/README.md) | Best-first minimax over complete turns using the teacher-residual evaluator | [C++](rank_4_fullturn_bfm/submission.cpp) | [24–82 equal-clock comparison](rank_4_fullturn_bfm/README.md#results); [history](rank_4_fullturn_bfm/EXPERIMENTS.md) |
 | [Native neural minimax](../../../docs/bots/native-neural-minimax.md) | Independent complete-turn minimax with a compact neural evaluator | [C++](jacek_native_bfm/submission.cpp) | [Historical rank-5 checkpoint](../../../docs/bots/native-neural-minimax.md#results); [history](jacek_native_bfm/EXPERIMENTS.md) |
@@ -52,7 +52,7 @@ establish a stronger live bot.
 ## Working with a bot
 
 The 22-bot [local leaderboard](../../../benchmarks/codingame_leaderboard/README.md)
-has a frozen roster. Compact value minimax and Quantized alpha-beta are
+has a frozen roster. Relay, Compact value minimax and Quantized alpha-beta are
 additional bots, with build and test coverage outside that tournament.
 Historical directory IDs such as `rank_4` remain stable so generators,
 benchmarks, and recorded evidence continue to agree.
@@ -67,8 +67,8 @@ Most bot directories share these files:
 | `submission_test.cpp` | Focused artifact and rules checks |
 | `README.md`, optional `EXPERIMENTS.md` | Design, results, and chronological history |
 
-Quantized alpha-beta retains an exact standalone snapshot and identity test
-instead of generated inputs. Compact value minimax uses its Python exporter.
+Quantized alpha-beta and Relay retain standalone snapshots with identity
+checks. Compact value minimax uses its Python exporter.
 For the remaining bots, check the generated source from the repository root:
 
 ```sh

@@ -10,8 +10,9 @@ Start with the [project overview](../README.md), then choose a path below.
 
 ## Bots
 
-- [Bot catalog](../submissions/codingame/bots/README.md): all 24 standalone contest bots.
-- [Quantized alpha-beta](../submissions/codingame/bots/quantized_alpha_beta/README.md): the source behind the recorded rank-2 result.
+- The [bot catalog](../submissions/codingame/bots/README.md) lists all 25 contest bots.
+- [Relay](../submissions/codingame/bots/relay/README.md) covers the December entry, its arena results and training tools.
+- [Quantized alpha-beta](../submissions/codingame/bots/quantized_alpha_beta/README.md) covers the October result and source history.
 - [CodinGame guide](../submissions/codingame/README.md): source generation, protocol, and contest records.
 - [Model guide](../models/README.md): feature representations, training, and checked-in checkpoints.
 
