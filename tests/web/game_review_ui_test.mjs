@@ -158,7 +158,7 @@ test("the hosted worker is classic and keeps session-tagged results", () => {
 
 test("Expert is not exposed without a positive locked strength gate", () => {
   assert.doesNotMatch(html, /Expert\s*[—-]\s*DeepTurnSearch/u);
-  assert.equal(html.match(/<option value="random" selected>/gu)?.length, 3);
+  assert.match(html, /id="difficultyField" hidden/u);
   assert.equal(support.expertOpponentEnabled({
     schema: support.GAME_REVIEW_GATE_WEB_SCHEMA,
     expertOpponentEnabled: false,
@@ -170,42 +170,25 @@ test("Expert is not exposed without a positive locked strength gate", () => {
   }), false);
 });
 
-test("a positive frozen gate alone installs Expert in all opponent selectors", () => {
-  const appended = [];
-  const selects = Array.from({ length: 3 }, () => ({
-    options: [{ value: "random" }],
-    append(option) {
-      this.options.push(option);
-      appended.push(option);
-    },
-  }));
-  const fakeDocument = {
-    createElement(tag) {
-      assert.equal(tag, "option");
-      return { value: "", textContent: "" };
-    },
-  };
+test("only a positive frozen gate unlocks the existing Expert profile", async () => {
+  await import("../../web/opponents.js");
+  const { resolveKind } = globalThis.PaperSoccerOpponents;
   const positive = {
     schema: support.GAME_REVIEW_GATE_WEB_SCHEMA,
     expertOpponentEnabled: true,
     strengthStatus: "validated",
     selectorLabel: "Expert — DeepTurnSearch",
-    selectedProfileId: "deep-turn-search-200k",
+    selectedProfileId: "deep-turn-search-400k",
     testGames: 1600,
     compactResultSha256: "b".repeat(64),
   };
-
-  assert.equal(
-    support.installExpertOpponentOptions(selects, positive, fakeDocument),
-    true,
-  );
-  assert.equal(appended.length, 3);
-  assert.ok(appended.every((option) =>
-    option.value === "deepTurnSearch" &&
-    option.textContent === "Expert — DeepTurnSearch"));
-  assert.equal(
-    support.installExpertOpponentOptions(selects, positive, fakeDocument),
-    true,
-  );
-  assert.equal(appended.length, 3, "reinstalling must not duplicate the option");
+  const expert = record => resolveKind("rank5Derived", "standard", "expert",
+    support.expertOpponentEnabled(record));
+  assert.equal(expert(positive), "deepTurnSearch");
+  for (const change of [
+    { expertOpponentEnabled: false }, { testGames: 1599 }, { selectorLabel: "Expert" },
+    { strengthStatus: "unresolved" }, { compactResultSha256: "invalid" },
+  ]) {
+    assert.throws(() => expert({ ...positive, ...change }), /unavailable/);
+  }
 });

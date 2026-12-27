@@ -81,7 +81,7 @@
       }
 
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = "#386f3d";
+      ctx.fillStyle = "#164c40";
       ctx.fillRect(0, 0, width, height);
 
       const mapper = makeMapper();
@@ -101,7 +101,7 @@
       const bottomRight = mapper.point({ x: getReplay().rules.width, y: fieldBottomY() });
       const pad = mapper.cell * 0.34;
 
-      ctx.fillStyle = "#4f8d4d";
+      ctx.fillStyle = "#30765a";
       roundRect(
         topLeft.x - pad,
         topLeft.y - pad,
@@ -111,7 +111,42 @@
       );
       ctx.fill();
 
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      // Quiet pitch markings sit below the point grid and every played edge.
+      ctx.save();
+      const { cell } = mapper;
+      const fieldWidth = bottomRight.x - topLeft.x;
+      ctx.fillStyle = "rgba(238, 255, 221, 0.046)";
+      for (let row = 0; row < getReplay().rules.height; row += 2) {
+        ctx.fillRect(topLeft.x, topLeft.y + row * cell, fieldWidth, cell);
+      }
+      ctx.strokeStyle = "rgba(255, 251, 217, 0.25)";
+      ctx.lineWidth = 1.5;
+      const middleX = topLeft.x + fieldWidth / 2;
+      const middleY = (topLeft.y + bottomRight.y) / 2;
+      drawLine({ x: topLeft.x, y: middleY }, { x: bottomRight.x, y: middleY });
+      ctx.beginPath();
+      ctx.arc(middleX, middleY, cell * 1.45, 0, Math.PI * 2);
+      ctx.stroke();
+      for (const [y, direction] of [[topLeft.y, 1], [bottomRight.y, -1]]) {
+        ctx.strokeRect(middleX - 2.45 * cell, y, cell * 4.9, direction * cell * 1.55);
+        const netTop = direction === 1 ? y - cell : y;
+        ctx.fillStyle = "#fcfbe511";
+        ctx.fillRect(middleX - cell, netTop, 2 * cell, cell);
+        ctx.beginPath();
+        for (let i = 1; i < 12; i++) {
+          const x = middleX - cell + i * cell / 6;
+          ctx.moveTo(x, netTop);
+          ctx.lineTo(x, netTop + cell);
+        }
+        for (let i = 1; i < 6; i++) {
+          ctx.moveTo(middleX - cell, netTop + i * cell / 6);
+          ctx.lineTo(middleX + cell, netTop + i * cell / 6);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
       ctx.lineWidth = 1;
       for (let x = 0; x <= getReplay().rules.width; x += 1) {
         drawLine(
@@ -131,7 +166,7 @@
       const left = Math.floor(getReplay().rules.width / 2) - 1;
       const right = Math.floor(getReplay().rules.width / 2) + 1;
       ctx.strokeStyle = "#f1ecd6";
-      ctx.lineWidth = Math.max(5, mapper.cell * 0.08);
+      ctx.lineWidth = Math.max(3, mapper.cell * 0.08);
       ctx.lineCap = "round";
 
       for (let x = 0; x < getReplay().rules.width; x += 1) {
@@ -244,8 +279,8 @@
           : Math.max(4, mapper.cell * 0.07);
         drawLine(from, to);
 
-        ctx.strokeStyle = move.player === playerTwo ? "#2067a6" : "#c93b3b";
-        ctx.lineWidth = Math.max(2, mapper.cell * 0.035);
+        ctx.strokeStyle = move.player === playerTwo ? "#76baff" : "#ff907c";
+        ctx.lineWidth = Math.max(2.6, mapper.cell * 0.058);
         drawLine(from, to);
       }
     }
@@ -342,9 +377,10 @@
 
     function drawBall(mapper) {
       const point = mapper.point(currentBall());
-      const radius = Math.max(8, mapper.cell * 0.14);
-      drawCircle(point, radius, "#ffd166", "#1f2328", 2);
-      drawCircle(point, radius * 0.42, "#20252b", "transparent", 0);
+      const radius = Math.max(7, mapper.cell * 0.19);
+      drawCircle(point, radius * 1.55, "#ffda7c3d", "transparent", 0);
+      drawCircle(point, radius, "#ffda7c", "#102d25", 2);
+      drawCircle(point, radius * 0.39, "#102d25", "transparent", 0);
     }
 
     function drawCoordinates(mapper) {

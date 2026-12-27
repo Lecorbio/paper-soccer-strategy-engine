@@ -1,5 +1,7 @@
 #include "papersoccer/web_game.hpp"
 
+#include <algorithm>
+#include <array>
 #include <chrono>
 #include <iomanip>
 #include <locale>
@@ -18,6 +20,33 @@ namespace papersoccer {
 namespace {
 
 using Clock = std::chrono::steady_clock;
+
+bool codingame_rules(const RulesConfig &rules) noexcept {
+  return rules.goal_rule == GoalRule::OwnGoalsAllowed &&
+         rules.blocked_rule == BlockedRule::MoverLoses;
+}
+
+Player checked_human(Player player) {
+  if (player != Player::One && player != Player::Two) {
+    throw std::invalid_argument("human player must be Player::One or Player::Two");
+  }
+  return player;
+}
+
+std::unique_ptr<Bot> make_live_bot(const BotConfig &bot, const RulesConfig &rules) {
+  if (codingame_rules(rules)) {
+    if (rules.width != 8 || rules.height != 10 ||
+        (bot.kind != BotKind::Random && bot.kind != BotKind::Mcts &&
+         bot.kind != BotKind::AlphaBeta)) {
+      throw std::invalid_argument("unsupported CodinGame opponent or board");
+    }
+  } else if (rules.goal_rule != GoalRule::OpponentGoalOnly ||
+             rules.blocked_rule != BlockedRule::PlayerToMoveLoses ||
+             bot.kind == BotKind::JacekReplayBfm) {
+    throw std::invalid_argument("unsupported web rules or opponent");
+  }
+  return make_bot(bot);
+}
 
 std::string_view player_to_json(Player player) noexcept {
   return player == Player::One ? "one" : "two";
@@ -104,13 +133,21 @@ std::uint64_t elapsed_nanoseconds(Clock::time_point start,
   return elapsed <= 0 ? 0 : static_cast<std::uint64_t>(elapsed);
 }
 
+void write_live_bot(std::ostream &out, const std::optional<BotConfig> &config) {
+  if (config) {
+    write_bot(out, *config);
+  } else {
+    out << R"({"kind":"Relay","firstTurnMs":775,"laterTurnMs":160})";
+  }
+}
+
 void write_player(std::ostream &out, Player player, Player human_player,
-                  const BotConfig &bot_config) {
+                  const std::optional<BotConfig> &bot_config) {
   if (player == human_player) {
     out << "{\"kind\":\"Human\"}";
     return;
   }
-  write_bot(out, bot_config);
+  write_live_bot(out, bot_config);
 }
 
 void write_played_move(std::ostream &out, const PlayedMove &move) {
@@ -295,11 +332,11 @@ std::optional<WebBotSearchDiagnostic> make_bot_search_diagnostic(
 }
 
 void write_diagnostics(
-    std::ostream &out, const BotConfig &bot_config,
+    std::ostream &out, const std::optional<BotConfig> &bot_config,
     const std::vector<WebBotSearchDiagnostic> &bot_searches) {
   out << "{\"schema\":\"papersoccer.bot-search-diagnostics.v1\","
          "\"botConfiguration\":";
-  write_bot(out, bot_config);
+  write_live_bot(out, bot_config);
   out << ",\"lastBotSearch\":";
   if (bot_searches.empty()) {
     out << "null";
@@ -319,9 +356,15 @@ void write_replay(std::ostream &out, const GameState &state,
                           ? Point{state.config.width / 2, state.config.height / 2 + 1}
                           : state.path.front();
 
-  out << "{\"schema\":\"papersoccer.replay.v2\",\"rules\":{"
+  const bool contest = codingame_rules(state.config);
+  out << "{\"schema\":\"papersoccer.replay." << (contest ? "v3" : "v2")
+      << "\",\"rules\":{"
       << "\"width\":" << state.config.width << ",\"height\":"
-      << state.config.height << "},\"players\":{\"one\":";
+      << state.config.height;
+  if (contest) {
+    out << R"(,"goalRule":"ownGoalsAllowed","blockedRule":"moverLoses")";
+  }
+  out << "},\"players\":{\"one\":";
   write_player_metadata(out, Player::One);
   out << ",\"two\":";
   write_player_metadata(out, Player::Two);
@@ -362,6 +405,10 @@ std::string_view web_game_error_code_name(WebGameErrorCode code) noexcept {
       return "no_moves_to_undo";
     case WebGameErrorCode::ReplayComplete:
       return "replay_complete";
+    case WebGameErrorCode::WrongController:
+      return "wrong_controller";
+    case WebGameErrorCode::InvalidRelayTurn:
+      return "invalid_relay_turn";
   }
   return "unknown";
 }
@@ -369,14 +416,16 @@ std::string_view web_game_error_code_name(WebGameErrorCode code) noexcept {
 WebGameSession::WebGameSession(Player human_player, BotConfig bot_config,
                                const RulesConfig &config, std::uint32_t session_id)
     : match_(config),
-      human_player_(human_player),
-      bot_config_(bot_config),
-      bot_(make_bot(bot_config_)),
-      session_id_(session_id) {
-  if (human_player != Player::One && human_player != Player::Two) {
-    throw std::invalid_argument("human player must be Player::One or Player::Two");
-  }
-}
+      human_player_(checked_human(human_player)),
+      bot_config_(std::move(bot_config)),
+      bot_(make_live_bot(*bot_config_, config)),
+      session_id_(session_id) {}
+
+WebGameSession::WebGameSession(Player human_player, WebRelayOpponent,
+                               std::uint32_t session_id)
+    : match_(web_codingame_rules),
+      human_player_(checked_human(human_player)),
+      session_id_(session_id) {}
 
 WebGameSession::WebGameSession(Player human_player, std::uint64_t bot_seed,
                                const RulesConfig &config, std::uint32_t session_id)
@@ -390,9 +439,11 @@ Player WebGameSession::human_player() const noexcept { return human_player_; }
 
 Player WebGameSession::bot_player() const noexcept { return opponent(human_player_); }
 
-const BotConfig &WebGameSession::bot_config() const noexcept { return bot_config_; }
+bool WebGameSession::uses_relay() const noexcept { return !bot_config_; }
 
-std::uint64_t WebGameSession::bot_seed() const noexcept { return bot_config_.seed; }
+const BotConfig &WebGameSession::bot_config() const { return bot_config_.value(); }
+
+std::uint64_t WebGameSession::bot_seed() const { return bot_config().seed; }
 
 std::uint32_t WebGameSession::session_id() const noexcept { return session_id_; }
 
@@ -404,14 +455,19 @@ const std::vector<WebBotSearchDiagnostic> &WebGameSession::bot_searches() const
 }
 
 std::string WebGameSession::snapshot_json() const {
-  const GameState &state = match_.state();
-  const std::vector<Move> legal = match_.legal_moves();
+  return snapshot_json(match_, revision_);
+}
+
+std::string WebGameSession::snapshot_json(const Match &match,
+                                          std::uint64_t revision) const {
+  const GameState &state = match.state();
+  const std::vector<Move> legal = match.legal_moves();
 
   std::ostringstream out;
   out.imbue(std::locale::classic());
   out << std::setprecision(17);
   out << "{\"schema\":\"papersoccer.web-session.v1\",\"sessionId\":" << session_id_
-      << ",\"revision\":" << revision_
+      << ",\"revision\":" << revision
       << ",\"humanPlayer\":\"" << player_to_json(human_player_) << "\",\"state\":{"
       << "\"ball\":";
   write_point(out, state.ball);
@@ -431,7 +487,7 @@ std::string WebGameSession::snapshot_json() const {
   }
 
   out << "],\"replay\":";
-  write_replay(out, state, match_.history(), !is_terminal(state),
+  write_replay(out, state, match.history(), !is_terminal(state),
                [this](std::ostream &replay_out, Player player) {
                  write_player(replay_out, player, human_player_, bot_config_);
                });
@@ -452,7 +508,7 @@ std::string WebGameSession::human_match_json() const {
                  write_player(replay_out, player, human_player_, bot_config_);
                });
   out << ",\"botConfiguration\":";
-  write_bot(out, bot_config_);
+  write_live_bot(out, bot_config_);
   out << ",\"botSearches\":";
   write_bot_searches(out, bot_searches_);
   out << '}';
@@ -482,6 +538,10 @@ WebGameCommandResult WebGameSession::play_bot(std::uint64_t expected_revision) {
   if (!validation.ok()) {
     return validation;
   }
+  if (uses_relay()) {
+    return failure(WebGameErrorCode::WrongController,
+                   "Relay requires a complete worker turn");
+  }
 
   if (match_.legal_moves().empty()) {
     return failure(WebGameErrorCode::NoLegalMoves,
@@ -494,11 +554,67 @@ WebGameCommandResult WebGameSession::play_bot(std::uint64_t expected_revision) {
   const auto end = Clock::now();
   const PlayedMove played = match_.play(chosen);
   if (auto diagnostic = make_bot_search_diagnostic(
-          *bot_, bot_config_, played, from, chosen, start, end)) {
+          *bot_, *bot_config_, played, from, chosen, start, end)) {
     bot_searches_.push_back(std::move(*diagnostic));
   }
   ++revision_;
   return success(played);
+}
+
+WebGameCommandResult WebGameSession::play_relay(std::uint64_t expected_revision,
+                                                std::string_view directions) {
+  const auto validation = validate_command(expected_revision, bot_player());
+  if (!validation.ok()) {
+    return validation;
+  }
+  if (!uses_relay()) {
+    return failure(WebGameErrorCode::WrongController,
+                   "the active opponent is not Relay");
+  }
+  // The 8x10 pitch has 316 drawable edges. The worker uses 0 north,
+  // increasing clockwise, in physical coordinates for either side.
+  constexpr std::array<Point, 8> offsets{{
+      {0, -1}, {1, -1}, {1, 0}, {1, 1},
+      {0, 1}, {-1, 1}, {-1, 0}, {-1, -1},
+  }};
+  if (directions.empty() || directions.size() > 316 ||
+      directions.find_first_not_of("01234567") != std::string_view::npos) {
+    return failure(WebGameErrorCode::InvalidRelayTurn,
+                   "expected a nonempty sequence of direction digits 0 through 7");
+  }
+
+  // Stage both the match and its display frames. A bad suffix must never
+  // leave a partially played rebound chain in the live game.
+  Match staged = match_;
+  std::string frames = "[";
+  std::uint64_t next_revision = revision_;
+  for (const char digit : directions) {
+    const GameState &state = staged.state();
+    if (is_terminal(state) || state.to_move != bot_player()) {
+      return failure(WebGameErrorCode::InvalidRelayTurn,
+                     "the reply continues past the end of Relay's turn");
+    }
+    const Point offset = offsets[static_cast<std::size_t>(digit - '0')];
+    const Move move{{state.ball.x + offset.x, state.ball.y + offset.y}};
+    const auto legal = staged.legal_moves();
+    if (std::find(legal.begin(), legal.end(), move) == legal.end()) {
+      return failure(WebGameErrorCode::InvalidRelayTurn,
+                     "the reply contains an illegal edge");
+    }
+    staged.play(move);
+    if (next_revision != revision_) {
+      frames += ',';
+    }
+    frames += snapshot_json(staged, ++next_revision);
+  }
+  if (!is_terminal(staged.state()) && staged.state().to_move == bot_player()) {
+    return failure(WebGameErrorCode::InvalidRelayTurn,
+                   "the reply omits a mandatory rebound");
+  }
+  frames += ']';
+  match_ = std::move(staged);
+  revision_ = next_revision;
+  return {revision_, match_.history().back(), std::nullopt, std::move(frames)};
 }
 
 WebGameCommandResult WebGameSession::undo(std::uint64_t expected_revision) {

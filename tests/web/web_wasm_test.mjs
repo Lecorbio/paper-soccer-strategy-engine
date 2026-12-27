@@ -45,9 +45,11 @@ test("browser client exposes the compiled C++ session instead of JavaScript rule
   assert.equal(BotKind.AlphaBeta, "alphaBeta");
   assert.equal(BotKind.JacekInspired, "jacekInspired");
   assert.equal(BotKind.Rank5Derived, "rank5Derived");
+  assert.equal(BotKind.Relay, "relay");
   assert.equal(typeof gameEngine.startGame, "function");
   assert.equal(typeof gameEngine.playHuman, "function");
   assert.equal(typeof gameEngine.playBot, "function");
+  assert.equal(typeof gameEngine.playRelay, "function");
   assert.equal(typeof gameEngine.undo, "function");
   assert.equal(typeof gameEngine.humanMatch, "function");
   assert.equal(typeof gameEngine.startBotReplay, "function");
@@ -758,4 +760,142 @@ test("invalid replay configurations do not replace either active session", () =>
 
   assert.deepEqual(gameEngine.snapshot(), live);
   assert.deepEqual(gameEngine.botReplaySnapshot(), botReplay);
+});
+
+const contestRules = {
+  width: 8, height: 10, goalRule: "ownGoalsAllowed", blockedRule: "moverLoses",
+};
+const relayConfiguration = { kind: "Relay", firstTurnMs: 775, laterTurnMs: 160 };
+
+function humanTo(snapshot, x, y) {
+  const edge = snapshot.legalMoves.find((move) => move.to.x === x && move.to.y === y);
+  assert.ok(edge, "The expected human destination must be legal.");
+  return gameEngine.playHuman(snapshot.sessionId, snapshot.revision, edge.id);
+}
+
+test("the three shared opponents play under both profiles and export the selected rules", () => {
+  for (const kind of [BotKind.Random, BotKind.Mcts, BotKind.AlphaBeta]) {
+    const standard = gameEngine.startGame("19", Player.Two, kind, 2);
+    assert.equal(standard.replay.schema, "papersoccer.replay.v2");
+    assert.deepEqual(standard.replay.rules, { width: 8, height: 10 });
+    const contest = gameEngine.startGame("19", Player.Two, kind, 2, "codingame");
+    assert.equal(contest.replay.schema, "papersoccer.replay.v3");
+    assert.deepEqual(contest.replay.rules, contestRules);
+    assert.deepEqual(contest.replay.players, standard.replay.players);
+    assert.throws(() => gameEngine.playRelay(contest.sessionId, 0, "6"), /wrong_controller/);
+    const played = gameEngine.playBot(contest.sessionId, 0);
+    assert.equal(played.replay.moves.length, 1);
+    assert.deepEqual(gameEngine.humanMatch().replay, played.replay);
+  }
+});
+
+test("unsupported rule and opponent combinations preserve the current match and replay", () => {
+  const replay = gameEngine.startBotReplay(
+    botConfig(BotKind.Random, "1"), botConfig(BotKind.Mcts, "2"), 1,
+  );
+  const live = gameEngine.startGame("0", Player.Two, BotKind.Relay, 0, "codingame");
+  assert.throws(
+    () => gameEngine.startGame("0", Player.Two, BotKind.Relay),
+    /Relay requires CodinGame/,
+  );
+  assert.throws(
+    () => gameEngine.startGame("0", Player.One, BotKind.Random, 1, "other"),
+    /Unsupported ruleset/,
+  );
+  for (const kind of [BotKind.Rank5Derived, BotKind.DeepTurnSearch, BotKind.JacekInspired]) {
+    assert.throws(
+      () => gameEngine.startGame("0", Player.One, kind, 2, "codingame"),
+      /unsupported CodinGame opponent/,
+    );
+  }
+  const random = botConfig(BotKind.Random, "1");
+  const relay = { kind: BotKind.Relay };
+  for (const pair of [[random, relay], [relay, random]]) {
+    assert.throws(() => gameEngine.startBotReplay(...pair), /only available in human/);
+  }
+  assert.throws(() => gameEngine.playBot(live.sessionId, 0), /wrong_controller/);
+  assert.deepEqual(gameEngine.snapshot(), live);
+  assert.deepEqual(gameEngine.botReplaySnapshot(), replay);
+});
+
+test("Relay's 6/7/4/7/21 opening commits both rebound frames or neither", () => {
+  const opening = gameEngine.startGame("0", Player.Two, BotKind.Relay, 0, "codingame");
+  const id = opening.sessionId;
+  assert.deepEqual(opening.replay.players, { one: relayConfiguration, two: { kind: "Human" } });
+  assert.deepEqual(opening.diagnostics.botConfiguration, relayConfiguration);
+  assert.deepEqual(opening.replay.rules, contestRules);
+  const [west] = gameEngine.playRelay(id, 0, "6");
+  assert.deepEqual(west.state.ball, { x: 3, y: 6 });
+  assert.throws(() => gameEngine.playRelay(id, 1, "7"), /wrong_turn/);
+  humanTo(west, 2, 5);
+  const [south] = gameEngine.playRelay(id, 2, "4");
+  const before = humanTo(south, 1, 5);
+  const originalExport = gameEngine.humanMatch();
+  for (const directions of ["", "8", "2x", "21\n", "21\0", "2", "26", "210", "7".repeat(317), 21, null]) {
+    assert.throws(() => gameEngine.playRelay(id, 4, directions), /invalid_relay_turn/);
+    assert.deepEqual(gameEngine.snapshot(), before);
+    assert.deepEqual(gameEngine.humanMatch(), originalExport);
+  }
+  assert.throws(() => gameEngine.playRelay(id, 3, "21"), /stale_revision/);
+  assert.throws(() => gameEngine.playRelay(id, 0x100000004, "21"), /Revision/);
+
+  const frames = gameEngine.playRelay(id, 4, "21");
+  assert.deepEqual(frames.map((frame) => frame.revision), [5, 6]);
+  const [bounce, landed] = frames;
+  assert.equal(bounce.sessionId, id);
+  assert.deepEqual(bounce.state.ball, { x: 2, y: 5 });
+  assert.equal(bounce.state.toMove, Player.One);
+  assert.equal(bounce.replay.moves.length, 5);
+  assert.equal(bounce.replay.moves.at(-1).extraTurn, true);
+  assert.deepEqual(landed.state.ball, { x: 3, y: 4 });
+  assert.equal(landed.state.toMove, Player.Two);
+  assert.equal(landed.replay.moves.length, 6);
+  assert.deepEqual(gameEngine.snapshot(), landed);
+  assert.deepEqual(gameEngine.humanMatch(), {
+    schema: "papersoccer.human-match.v1",
+    replay: landed.replay,
+    botConfiguration: relayConfiguration,
+    botSearches: [],
+  });
+  const oneBack = gameEngine.undo(id, 6);
+  assert.deepEqual(oneBack, { ...bounce, revision: 7 });
+  const twoBack = gameEngine.undo(id, 7);
+  assert.deepEqual(twoBack, { ...before, revision: 8 });
+  assert.throws(() => gameEngine.playRelay(id, 4, "21"), /stale_revision/);
+
+  const replacement = gameEngine.startGame("0", Player.Two, BotKind.Relay, 0, "codingame");
+  assert.throws(() => gameEngine.playRelay(id, 0, "6"), /stale_session/);
+  assert.deepEqual(gameEngine.snapshot(), replacement);
+});
+
+test("own goals are legal losses and terminal replies cannot contain extra edges", () => {
+  let state = gameEngine.startGame("0", Player.One, BotKind.Relay, 0, "codingame");
+  const id = state.sessionId;
+  assert.deepEqual(state.replay.players.two, relayConfiguration);
+  for (let y = 5; y >= 1; y -= 1) {
+    state = y % 2 === 1 ? humanTo(state, 4, y)
+      : gameEngine.playRelay(id, state.revision, "0")[0];
+  }
+  assert.equal(state.state.toMove, Player.Two);
+  assert.equal(state.legalMoves.filter((edge) => edge.to.y === 0).length, 3);
+  assert.throws(() => gameEngine.playRelay(id, 5, "00"), /invalid_relay_turn/);
+  assert.deepEqual(gameEngine.snapshot(), state);
+  const [finished] = gameEngine.playRelay(id, 5, "0");
+  assert.equal(finished.state.winner, Player.One);
+  assert.equal(finished.replay.truncated, false);
+  assert.equal(finished.replay.moves.at(-1).player, Player.Two);
+  assert.deepEqual(gameEngine.humanMatch().replay, finished.replay);
+  assert.throws(() => gameEngine.playRelay(id, 6, "0"), /terminal_game/);
+  assert.deepEqual(gameEngine.undo(id, 6), { ...state, revision: 7 });
+});
+
+test("a blocked Relay landing ends play even on a rebound point", () => {
+  const { sessionId: id } = gameEngine.startGame("0", Player.Two, BotKind.Relay, 0, "codingame");
+  humanTo(gameEngine.playRelay(id, 0, "7")[0], 2, 4);
+  humanTo(gameEngine.playRelay(id, 2, "7")[0], 1, 2);
+  const [corner] = gameEngine.playRelay(id, 4, "7");
+  assert.deepEqual(corner.state.ball, { x: 0, y: 1 });
+  assert.equal(corner.replay.moves.at(-1).extraTurn, true);
+  assert.equal(corner.state.winner, Player.Two);
+  assert.deepEqual(corner.legalMoves, []);
 });

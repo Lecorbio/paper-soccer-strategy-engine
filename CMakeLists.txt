@@ -177,6 +177,9 @@ if(EMSCRIPTEN)
     PAPERSOCCER_SOURCE_DIR="")
   target_compile_options(papersoccer_tests PRIVATE -sDISABLE_EXCEPTION_CATCHING=0)
   target_link_options(papersoccer_tests PRIVATE
+    # This aggregate test also constructs offline training fixtures.
+    # The shipped game and review modules keep their own fixed heaps.
+    -sALLOW_MEMORY_GROWTH=1
     -sDISABLE_EXCEPTION_CATCHING=0
     --embed-file
     "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rank5_derived_vs_mcts_path.txt@/tests/fixtures/rank5_derived_vs_mcts_path.txt")
@@ -513,3 +516,4 @@ endmacro()
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/WebChecks.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/WasmTargets.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/RelayWasm.cmake)

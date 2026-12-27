@@ -150,29 +150,6 @@
       /^[0-9a-f]{64}$/u.test(String(gateStatus.compactResultSha256 ?? ""));
   }
 
-  function installExpertOpponentOptions(selects, gateStatus, documentHost) {
-    if (!expertOpponentEnabled(gateStatus)) {
-      return false;
-    }
-    const host = documentHost ?? root.document;
-    if (!host || typeof host.createElement !== "function") {
-      throw new Error("A document is required to install the Expert opponent.");
-    }
-    for (const select of selects) {
-      const existing = Array.from(select?.options ?? []).some(function (option) {
-        return option.value === "deepTurnSearch";
-      });
-      if (existing) {
-        continue;
-      }
-      const option = host.createElement("option");
-      option.value = "deepTurnSearch";
-      option.textContent = EXPERT_LABEL;
-      select.append(option);
-    }
-    return true;
-  }
-
   function liveGameControlState(options) {
     const hasGame = Boolean(options.hasGame);
     const locked = hasGame && Boolean(options.movesEnabled) &&
@@ -294,6 +271,7 @@
   }
 
   function humanMatchFilename(configuration) {
+    if (configuration?.kind === "Relay") return "papersoccer-codingame-relay.json";
     const kind = safeFilenamePart(configuration?.kind ?? "bot");
     const seed = safeFilenamePart(configuration?.seed ?? "unknown");
     let suffix = "no-search";
@@ -337,7 +315,6 @@
     humanPlayerForTurnOrder,
     humanMatchFilename,
     importedReview,
-    installExpertOpponentOptions,
     liveGameControlState,
     normalizedGrade,
     possessionForPly,

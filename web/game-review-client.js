@@ -5,6 +5,7 @@
   const HUMAN_MATCH_SCHEMA = "papersoccer.human-match.v1";
   const REPLAY_V1_SCHEMA = "papersoccer.replay.v1";
   const REPLAY_V2_SCHEMA = "papersoccer.replay.v2";
+  const REPLAY_V3_SCHEMA = "papersoccer.replay.v3";
   const REVIEW_SESSION_SCHEMA = "papersoccer.review-session.v1";
 
   const ReviewMode = Object.freeze({
@@ -160,8 +161,9 @@
   }
 
   function requireInteger(value, label) {
-    if (!Number.isInteger(value)) {
-      throw new Error(label + " must be an integer.");
+    // ccall converts numbers to i32. Avoid wrapping a bad edge into a legal one.
+    if (!Number.isInteger(value) || value < -2147483648 || value > 2147483647) {
+      throw new Error(label + " must be a 32-bit integer.");
     }
     return value;
   }
@@ -177,7 +179,8 @@
   }
 
   function statusValue(status, label) {
-    if (!Object.prototype.hasOwnProperty.call(STATUS_VALUES, status)) {
+    if (typeof status !== "string" ||
+        !Object.prototype.hasOwnProperty.call(STATUS_VALUES, status)) {
       throw new Error(label + " has an unsupported status: " + String(status));
     }
     return STATUS_VALUES[status];
@@ -196,15 +199,33 @@
     throw new Error(label + " must be Player 1 or Player 2.");
   }
 
+  function requireStandardReview(schema) {
+    if (schema === REPLAY_V3_SCHEMA) {
+      throw new Error("Game Review grading is unavailable for CodinGame replays.");
+    }
+  }
+
   function prepareReplay(document) {
     const sourceReplay = cloneJson(sourceReplayFrom(document));
     const sourceSchema = sourceReplay.schema ?? REPLAY_V1_SCHEMA;
-    if (sourceSchema !== REPLAY_V1_SCHEMA && sourceSchema !== REPLAY_V2_SCHEMA) {
+    const contest = sourceSchema === REPLAY_V3_SCHEMA;
+    if (!contest && sourceSchema !== REPLAY_V1_SCHEMA && sourceSchema !== REPLAY_V2_SCHEMA) {
       throw new Error("Unsupported replay schema: " + String(sourceSchema));
     }
-    if (!sourceReplay.rules || sourceReplay.rules.width !== 8 ||
-        sourceReplay.rules.height !== 10) {
-      throw new Error("Game Review supports the standard 8×10 demo rules only.");
+    if (document.schema === GAME_REVIEW_SCHEMA) {
+      requireStandardReview(sourceSchema);
+    }
+    const rules = sourceReplay.rules;
+    if (rules?.width !== 8 || rules?.height !== 10) {
+      throw new Error("Replays require an 8×10 board.");
+    }
+    if (contest) {
+      if (rules.goalRule !== "ownGoalsAllowed" || rules.blockedRule !== "moverLoses") {
+        throw new Error("Replay v3 requires the CodinGame goal and blocking rules.");
+      }
+    } else if ((rules.goalRule !== undefined && rules.goalRule !== "opponentGoalOnly") ||
+               (rules.blockedRule !== undefined && rules.blockedRule !== "playerToMoveLoses")) {
+      throw new Error("Replays v1 and v2 require Standard goal and blocking rules.");
     }
     if (!Array.isArray(sourceReplay.moves)) {
       throw new Error("The replay moves must be an array.");
@@ -214,7 +235,7 @@
     const start = requirePoint(sourceReplay.start, "Replay start", yOffset);
     if (start.x !== 4 || start.y !== 6) {
       throw new Error(
-        "Game Review requires the standard initial ball position at (4, 6).",
+        "Replays require the initial ball position at (4, 6).",
       );
     }
     const moves = sourceReplay.moves.map(function (move, index) {
@@ -258,6 +279,8 @@
   }
 
   function createCabiClient(module) {
+    let manualPlayers = null;
+
     function call(name, returnType, argumentTypes, argumentsList) {
       return module.ccall(
         name,
@@ -301,16 +324,24 @@
       if (!value || value.schema !== "papersoccer.review-sandbox.v1") {
         throw new Error("The C++ analysis engine returned an invalid sandbox snapshot.");
       }
+      if (value.manual && manualPlayers) {
+        value.replay.players = cloneJson(manualPlayers);
+      }
       return value;
     }
 
     return Object.freeze({
       start(mode) {
+        manualPlayers = null;
         return command(
           "ps_review_start",
           ["number"],
           [mode === ReviewMode.Deep ? 1 : 0],
         );
+      },
+      startCodingameValidation(players) {
+        manualPlayers = cloneJson(players ?? {});
+        return command("ps_review_validate_codingame_start");
       },
       appendMove(move) {
         return command(
@@ -338,12 +369,21 @@
         command("ps_review_sandbox_start", ["number"], [possession]);
         return sandboxSnapshot();
       },
+      sandboxManual(ply) {
+        command("ps_review_sandbox_manual", ["number"], [requireInteger(ply, "Variation ply")]);
+        return sandboxSnapshot();
+      },
       sandboxPlay(point) {
+        const to = requirePoint(point, "Variation destination", 0);
         command(
           "ps_review_sandbox_play",
           ["number", "number"],
-          [point.x, point.y],
+          [to.x, to.y],
         );
+        return sandboxSnapshot();
+      },
+      sandboxUndo() {
+        command("ps_review_sandbox_undo");
         return sandboxSnapshot();
       },
       sandboxClose() {
@@ -357,13 +397,44 @@
     });
   }
 
-  function populateSession(cabi, prepared, mode) {
-    cabi.start(mode);
+  function appendAndFinalize(cabi, prepared) {
     for (const move of prepared.moves) {
       cabi.appendMove(move);
     }
     cabi.finalize(prepared);
     return cabi.snapshot();
+  }
+
+  function populateSession(cabi, prepared, mode) {
+    requireStandardReview(prepared.sourceSchema);
+    cabi.start(mode);
+    return appendAndFinalize(cabi, prepared);
+  }
+
+  function validateSession(cabi, prepared) {
+    if (prepared.sourceSchema === REPLAY_V3_SCHEMA) {
+      cabi.startCodingameValidation(prepared.sourceReplay.players);
+      return appendAndFinalize(cabi, prepared);
+    }
+    return populateSession(cabi, prepared, ReviewMode.Fast);
+  }
+
+  function sandboxRequest(cabi, request) {
+    switch (request.type) {
+      case "sandbox-start":
+        return cabi.sandboxStart(request.possession);
+      case "sandbox-manual":
+        // Generated and restored replays may never have reached this worker.
+        // Validate the entire source, including the suffix after the fork.
+        validateSession(cabi, request.prepared);
+        return cabi.sandboxManual(request.ply);
+      case "sandbox-play":
+        return cabi.sandboxPlay(request.point);
+      case "sandbox-undo":
+        return cabi.sandboxUndo();
+      default:
+        throw new Error("Unknown sandbox request.");
+    }
   }
 
   function reviewDone(snapshot) {
@@ -398,6 +469,7 @@
   }
 
   function buildReviewExport(prepared, snapshot) {
+    requireStandardReview(prepared.sourceSchema);
     const deterministic = stripWallClockFields(snapshot);
     const exported = {
       schema: GAME_REVIEW_SCHEMA,
@@ -488,6 +560,9 @@
         sandboxPending.delete(message.requestId);
         if (message.type === "sandbox-error") {
           pending.reject(new Error(message.error || "The try-line sandbox failed."));
+          if (pending.createSession) {
+            closeSandbox();
+          }
           return;
         }
         pending.resolve(message.snapshot);
@@ -594,6 +669,8 @@
             reject(error);
           } else if (active) {
             dispatch({ type: "error", sessionId: active.sessionId, error: error.message });
+          } else if (sandboxSessionId) {
+            closeSandbox(error);
           }
         };
       });
@@ -640,12 +717,10 @@
 
       return Object.freeze({
         post(request) {
-          if (request.type === "sandbox-start" ||
-              request.type === "sandbox-play") {
+          if (request.type === "sandbox-start" || request.type === "sandbox-manual" ||
+              request.type === "sandbox-play" || request.type === "sandbox-undo") {
             try {
-              const snapshot = request.type === "sandbox-start"
-                ? cabi.sandboxStart(request.possession)
-                : cabi.sandboxPlay(request.point);
+              const snapshot = sandboxRequest(cabi, request);
               dispatch({
                 type: "sandbox",
                 sessionId: request.sessionId,
@@ -679,7 +754,9 @@
           localSessionId = request.sessionId;
           cancelled = false;
           try {
-            const snapshot = populateSession(cabi, request.prepared, request.mode);
+            const snapshot = request.type === "validate"
+              ? validateSession(cabi, request.prepared)
+              : populateSession(cabi, request.prepared, request.mode);
             dispatch({ type: "validated", sessionId: request.sessionId, snapshot });
             if (request.type === "start") {
               timerHost.setTimeout(function () { step(request.sessionId); }, 0);
@@ -721,6 +798,9 @@
       closeSandbox();
       cancel();
       const prepared = prepareReplay(document);
+      if (kind === "start") {
+        requireStandardReview(prepared.sourceSchema);
+      }
       const sessionId = nextSessionId();
       let resolve;
       let reject;
@@ -771,7 +851,7 @@
       sandboxRequestId += 1;
       const requestId = sandboxRequestId;
       return new Promise(function (resolve, reject) {
-        sandboxPending.set(requestId, { sessionId, resolve, reject });
+        sandboxPending.set(requestId, { sessionId, resolve, reject, createSession });
         ensureBackend().then(function (created) {
           const pending = sandboxPending.get(requestId);
           if (!pending || sandboxSessionId !== sessionId) {
@@ -783,14 +863,12 @@
             requestId,
           }, fields));
         }).catch(function (error) {
-          const pending = sandboxPending.get(requestId);
-          sandboxPending.delete(requestId);
-          pending?.reject(error);
+          dispatch({ type: "sandbox-error", requestId, sessionId, error: error.message });
         });
       });
     }
 
-    function closeSandbox() {
+    function closeSandbox(reason) {
       if (sandboxSessionId === 0) {
         return false;
       }
@@ -798,7 +876,7 @@
       sandboxSessionId = 0;
       for (const [requestId, pending] of sandboxPending) {
         if (pending.sessionId === closingSession) {
-          pending.reject(new Error("The try-line sandbox was closed."));
+          pending.reject(reason ?? new Error("The try-line sandbox was closed."));
           sandboxPending.delete(requestId);
         }
       }
@@ -811,8 +889,20 @@
       start(document, mode = ReviewMode.Fast) {
         return begin("start", document, mode);
       },
-      validate(document) {
+      async validate(document) {
         return begin("validate", document, ReviewMode.Fast);
+      },
+      async startManual(document, ply) {
+        closeSandbox();
+        cancel();
+        const prepared = prepareReplay(document);
+        if (prepared.sourceSchema !== REPLAY_V3_SCHEMA) {
+          throw new Error("Manual variations require a CodinGame replay.");
+        }
+        if (!Number.isInteger(ply) || ply < 0 || ply > prepared.moves.length) {
+          throw new Error("Variation ply is outside the source replay.");
+        }
+        return sandboxCommand("sandbox-manual", { prepared, ply }, true);
       },
       startSandbox(possession) {
         return sandboxCommand(
@@ -823,6 +913,9 @@
       },
       playSandbox(point) {
         return sandboxCommand("sandbox-play", { point }, false);
+      },
+      undoSandbox() {
+        return sandboxCommand("sandbox-undo", {}, false);
       },
       closeSandbox,
       cancel,
@@ -847,6 +940,8 @@
     createAnalysisRunner,
     createCabiClient,
     populateSession,
+    validateSession,
+    sandboxRequest,
     prepareReplay,
     reviewDone,
     sha256,

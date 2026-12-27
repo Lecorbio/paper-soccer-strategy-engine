@@ -32,9 +32,8 @@ bool declared_truncated{false};
 bool finalized{false};
 
 std::unique_ptr<ps::Match> sandbox_match;
-std::size_t sandbox_source_possession{};
+std::optional<std::size_t> sandbox_source_possession;
 std::size_t sandbox_boundary_ply{};
-std::size_t sandbox_recommended_edges{};
 std::vector<ps::Move> sandbox_recommended_action;
 std::string sandbox_snapshot_cache;
 
@@ -319,8 +318,14 @@ void write_calibration(std::ostream &out,
 }
 
 std::string serialize_snapshot() {
-  if (!review_session || !review_config.has_value()) {
-    throw std::runtime_error("no Game Review session has been started");
+  if (!review_session) {
+    // Contest validation never creates a calibrated reviewer or a grade.
+    std::ostringstream out;
+    out << "{\"schema\":\"papersoccer.replay-validation.v1\",\"finalized\":"
+        << (finalized ? "true" : "false") << ",\"replayStatus\":\""
+        << status_name(validation_match->state().status) << "\",\"truncated\":"
+        << (declared_truncated ? "true" : "false") << '}';
+    return out.str();
   }
   const ps::GameReviewSnapshot &snapshot = review_session->snapshot();
   const ps::CompleteTurnAnalysisConfig &selected_profile =
@@ -433,10 +438,15 @@ std::string serialize_sandbox_snapshot() {
   const std::vector<ps::PlayedMove> &history = sandbox_match->history();
   std::ostringstream out;
   out.imbue(std::locale::classic());
-  out << "{\"schema\":\"papersoccer.review-sandbox.v1\",\"active\":true"
-      << ",\"sourcePossession\":" << sandbox_source_possession
-      << ",\"boundaryPly\":" << sandbox_boundary_ply
-      << ",\"recommendedEdges\":" << sandbox_recommended_edges
+  out << "{\"schema\":\"papersoccer.review-sandbox.v1\",\"active\":true";
+  if (sandbox_source_possession) {
+    out << ",\"sourcePossession\":" << *sandbox_source_possession;
+  } else {
+    out << ",\"sourcePossession\":null,\"manual\":true,\"canUndo\":"
+        << (history.size() > sandbox_boundary_ply ? "true" : "false");
+  }
+  out << ",\"boundaryPly\":" << sandbox_boundary_ply
+      << ",\"recommendedEdges\":" << sandbox_recommended_action.size()
       << ",\"recommendedAction\":";
   write_action(out, sandbox_recommended_action);
   out << ",\"state\":{\"ball\":";
@@ -457,8 +467,13 @@ std::string serialize_sandbox_snapshot() {
         << (ps::grants_extra_turn(state, move.to) ? "true" : "false")
         << '}';
   }
-  out << "],\"replay\":{\"schema\":\"papersoccer.replay.v2\","
-         "\"rules\":{\"width\":8,\"height\":10},\"players\":{},"
+  const bool contest = state.config.goal_rule == ps::GoalRule::OwnGoalsAllowed;
+  out << "],\"replay\":{\"schema\":\"papersoccer.replay.v" << (contest ? 3 : 2)
+      << "\",\"rules\":{\"width\":8,\"height\":10";
+  if (contest) {
+    out << ",\"goalRule\":\"ownGoalsAllowed\",\"blockedRule\":\"moverLoses\"";
+  }
+  out << "},\"players\":{},"
          "\"start\":{\"x\":4,\"y\":6},\"status\":\""
       << status_name(state.status) << "\",\"winner\":";
   write_optional_player(out, winning_player);
@@ -475,12 +490,51 @@ std::string serialize_sandbox_snapshot() {
   return out.str();
 }
 
-bool ensure_active() {
-  if (!review_session || !validation_match) {
+void begin_replay(std::unique_ptr<ps::Match> validator) {
+  validation_match = std::move(validator);
+  declared_truncated = false;
+  finalized = false;
+  sandbox_match.reset();
+  sandbox_source_possession.reset();
+  sandbox_recommended_action.clear();
+  sandbox_snapshot_cache.clear();
+}
+
+bool ensure_replay() {
+  if (!validation_match) {
     last_error = "no Game Review session has been started";
     return false;
   }
   return true;
+}
+
+bool ensure_review() {
+  if (!ensure_replay()) {
+    return false;
+  }
+  if (!review_session) {
+    last_error = "Game Review grading is unavailable for CodinGame replays";
+    return false;
+  }
+  return true;
+}
+
+std::unique_ptr<ps::Match> fork_replay(std::size_t ply) {
+  if (!finalized) {
+    throw std::logic_error("a variation requires a fully validated replay");
+  }
+  const auto &source = validation_match->history();
+  if (ply > source.size()) {
+    throw std::out_of_range("variation ply is outside the source replay");
+  }
+  auto fork = std::make_unique<ps::Match>(validation_match->state().config);
+  for (std::size_t i = 0; i < ply; ++i) {
+    fork->play(ps::Move{source[i].to});
+  }
+  if (ps::is_terminal(fork->state())) {
+    throw std::invalid_argument("cannot start a variation from a terminal position");
+  }
+  return fork;
 }
 
 template <typename Callback>
@@ -526,22 +580,25 @@ EMSCRIPTEN_KEEPALIVE int ps_review_start(int mode_value) {
     ps::GameReviewConfig config =
         make_locked_config<ps::GameReviewConfig>(mode);
     auto replacement = std::make_unique<ps::GameReviewSession>(config);
-    auto validator = std::make_unique<ps::Match>();
+    begin_replay(std::make_unique<ps::Match>());
     review_session = std::move(replacement);
-    validation_match = std::move(validator);
     review_config = std::move(config);
-    declared_truncated = false;
-    finalized = false;
-    sandbox_match.reset();
-    sandbox_recommended_action.clear();
-    sandbox_snapshot_cache.clear();
+  });
+}
+
+EMSCRIPTEN_KEEPALIVE int ps_review_validate_codingame_start() {
+  return command([] {
+    begin_replay(std::make_unique<ps::Match>(ps::RulesConfig{
+        8, 10, ps::GoalRule::OwnGoalsAllowed, ps::BlockedRule::MoverLoses}));
+    review_session.reset();
+    review_config.reset();
   });
 }
 
 EMSCRIPTEN_KEEPALIVE int ps_review_append_move(
     std::uint32_t declared_ply, int declared_player, int from_x, int from_y,
     int to_x, int to_y, int declared_extra_turn, int declared_status) {
-  if (!ensure_active()) {
+  if (!ensure_replay()) {
     return 0;
   }
   return command([&] {
@@ -580,21 +637,18 @@ EMSCRIPTEN_KEEPALIVE int ps_review_append_move(
       throw std::invalid_argument("the replay move has an inconsistent statusAfter value");
     }
 
-    review_session->append_move(ps::DeclaredReviewMove{
-        declared_ply,
-        player,
-        ps::Point{from_x, from_y},
-        move.to,
-        declared_extra_turn != 0,
-        status,
-    });
+    if (review_session) {
+      review_session->append_move(ps::DeclaredReviewMove{
+          declared_ply, player, ps::Point{from_x, from_y}, move.to,
+          declared_extra_turn != 0, status});
+    }
     validation_match->play(move);
   });
 }
 
 EMSCRIPTEN_KEEPALIVE int ps_review_finalize(
     int declared_status, int declared_winner, int truncated_value) {
-  if (!ensure_active()) {
+  if (!ensure_replay()) {
     return 0;
   }
   return command([&] {
@@ -626,17 +680,16 @@ EMSCRIPTEN_KEEPALIVE int ps_review_finalize(
       throw std::invalid_argument("a terminal replay cannot be marked truncated");
     }
     declared_truncated = truncated_value != 0;
-    review_session->finalize(ps::DeclaredReviewOutcome{
-        status,
-        winning_player,
-        truncated_value != 0,
-    });
+    if (review_session) {
+      review_session->finalize(ps::DeclaredReviewOutcome{
+          status, winning_player, declared_truncated});
+    }
     finalized = true;
   });
 }
 
 EMSCRIPTEN_KEEPALIVE int ps_review_step() {
-  if (!ensure_active()) {
+  if (!ensure_review()) {
     return 0;
   }
   try {
@@ -654,7 +707,7 @@ EMSCRIPTEN_KEEPALIVE int ps_review_step() {
 }
 
 EMSCRIPTEN_KEEPALIVE const char *ps_review_snapshot_json() {
-  if (!ensure_active()) {
+  if (!ensure_replay()) {
     return nullptr;
   }
   try {
@@ -687,7 +740,7 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t ps_review_heap_bytes() {
 
 EMSCRIPTEN_KEEPALIVE int ps_review_sandbox_start(
     std::uint32_t possession_index) {
-  if (!ensure_active()) {
+  if (!ensure_review()) {
     return 0;
   }
   return command([&] {
@@ -706,14 +759,7 @@ EMSCRIPTEN_KEEPALIVE int ps_review_sandbox_start(
           "the selected possession has no complete recommended action");
     }
 
-    auto replacement = std::make_unique<ps::Match>();
-    const std::vector<ps::PlayedMove> &source = validation_match->history();
-    if (possession.first_ply > source.size()) {
-      throw std::logic_error("try-line boundary is outside the source replay");
-    }
-    for (std::size_t i = 0; i < possession.first_ply; ++i) {
-      replacement->play(ps::Move{source[i].to});
-    }
+    auto replacement = fork_replay(possession.first_ply);
     ps::GameState recommendation_check = replacement->state();
     const ps::Player recommendation_player = recommendation_check.to_move;
     for (const ps::Move move : possession.recommended_action) {
@@ -737,9 +783,24 @@ EMSCRIPTEN_KEEPALIVE int ps_review_sandbox_start(
 
     sandbox_source_possession = possession_index;
     sandbox_boundary_ply = possession.first_ply;
-    sandbox_recommended_edges = possession.recommended_action.size();
     sandbox_recommended_action = possession.recommended_action;
     sandbox_match = std::move(replacement);
+    sandbox_snapshot_cache.clear();
+  });
+}
+
+EMSCRIPTEN_KEEPALIVE int ps_review_sandbox_manual(std::uint32_t ply) {
+  if (!ensure_replay()) {
+    return 0;
+  }
+  return command([&] {
+    if (review_session) {
+      throw std::invalid_argument("manual variations require a CodinGame replay");
+    }
+    sandbox_match = fork_replay(ply);
+    sandbox_source_possession.reset();
+    sandbox_boundary_ply = ply;
+    sandbox_recommended_action.clear();
     sandbox_snapshot_cache.clear();
   });
 }
@@ -754,6 +815,19 @@ EMSCRIPTEN_KEEPALIVE int ps_review_sandbox_play(int to_x, int to_y) {
       throw std::invalid_argument("the try-line sandbox is already terminal");
     }
     sandbox_match->play(ps::Move{ps::Point{to_x, to_y}});
+    sandbox_snapshot_cache.clear();
+  });
+}
+
+EMSCRIPTEN_KEEPALIVE int ps_review_sandbox_undo() {
+  return command([] {
+    if (!sandbox_match || sandbox_source_possession) {
+      throw std::logic_error("no manual variation is active");
+    }
+    if (sandbox_match->history().size() <= sandbox_boundary_ply) {
+      throw std::logic_error("cannot undo an edge from the source replay");
+    }
+    sandbox_match->undo();
     sandbox_snapshot_cache.clear();
   });
 }

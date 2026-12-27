@@ -4,9 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description"
-      content="An interactive Paper Soccer model for controlled bot sessions and replay analysis.">
-    <title>Interactive model · Paper Soccer</title>
-    <link rel="icon" href="data:,">
+      content="Play paper soccer against six different algorithms, including Relay, and explore alternative moves in your replays.">
+    <title>Play · Paper Soccer</title>
+    <link rel="icon" href="pitch.svg">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="site.css">
     <script defer src="papersoccer-wasm.js"></script>
@@ -15,6 +15,8 @@
     <script defer src="app-support.js"></script>
     <script defer src="board-view.js"></script>
     <script defer src="game-review-client.js"></script>
+    <script defer src="opponents.js"></script>
+    <script defer src="relay-client.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -53,8 +55,8 @@
           </div>
         </div>
         <div class="workspace-heading">
-          <p class="eyebrow">Interactive model</p>
-          <h1 id="replayTitle">Choose who takes the opening move</h1>
+          <span id="rulesStamp">Standard</span>
+          <h1 id="replayTitle">Choose an opponent</h1>
         </div>
       </section>
 
@@ -73,72 +75,82 @@
       </section>
 
       <aside class="control-panel" aria-label="Game controls">
-        <form id="gameSetup" class="game-setup">
+        <form id="gameSetup" class="game-setup" novalidate>
           <div class="setup-heading">
-            <div>
-              <p id="playSetupEyebrow" class="eyebrow">Play vs RandomBot</p>
-              <h2>New game</h2>
-            </div>
-            <div class="setup-actions">
-              <button id="newGameButton" class="primary-control" type="submit"
-                disabled>Start</button>
-              <button id="changeSettingsButton" type="button" hidden>Change settings</button>
-            </div>
+            <h2 id="matchHeading">New game</h2>
+            <button id="changeSettingsButton" type="button" hidden>Change settings</button>
+            <button id="returnToMatch" type="button" hidden>Back to game</button>
           </div>
+          <fieldset id="setupFields">
+            <legend class="visually-hidden">Match setup</legend>
+            <fieldset id="rulesField" aria-describedby="ruleHelp">
+              <legend class="visually-hidden">Rules</legend>
+              <div class="segments">
+                <label><input type="radio" name="rules" value="standard" checked>Standard</label>
+                <label><input type="radio" name="rules" value="codingame">CodinGame</label>
+              </div>
+              <p id="ruleHelp" class="setup-help"></p>
+            </fieldset>
 
-          <label class="form-field" for="botSelect">
-            <span>Opponent</span>
-            <select id="botSelect">
-              <option value="random" selected>RandomBot</option>
-              <option value="mcts">MctsBot</option>
-              <option value="alphaBeta">AlphaBetaBot</option>
-              <option value="jacekInspired">JacekInspiredBot</option>
-              <option value="rank5Derived">Rank5DerivedBot — 50k demo profile</option>
-            </select>
-          </label>
+            <fieldset id="botSelect" aria-describedby="opponentHelp">
+              <legend>Opponent</legend>
+              <div id="opponentList"></div>
+            </fieldset>
+            <div class="profile-notes" aria-live="polite">
+              <div id="relayNote" hidden>
+                <a href="https://github.com/Lecorbio/paper-soccer-strategy-engine/tree/main/results/relay/2026-12-27"
+                   target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M5 2h10v4q0 6-5 7-5-1-5-7ZM5 4H2v1q0 4 4 4M15 4h3v1q0 4-4 4M10 13v4M5 18h10"/>
+                  </svg>#1 of 263 · 27 Dec 2026</a>
+                <span>775 ms first turn · 160 ms after</span>
+              </div>
+              <p id="opponentHelp" class="setup-help"></p>
+            </div>
 
-          <label class="form-field" for="sideSelect">
-            <span>Turn order</span>
-            <select id="sideSelect" aria-describedby="turnOrderHelp">
-              <option value="one" selected>Move first · Player 1 · attacks top</option>
-              <option value="two">Move second · Player 2 · attacks bottom</option>
-            </select>
-          </label>
+            <fieldset id="difficultyField" hidden>
+              <legend>Difficulty</legend>
+              <div class="segments">
+                <label><input type="radio" name="difficulty" value="fast" checked>Fast</label>
+                <label><input type="radio" name="difficulty" value="expert">Expert</label>
+              </div>
+            </fieldset>
+            <fieldset id="sideSelect">
+              <legend>Turn order</legend>
+              <div class="segments">
+                <label><input type="radio" name="order" value="one" checked>Move first <span aria-label="Attack top">↑</span></label>
+                <label><input type="radio" name="order" value="two">Move second <span aria-label="Attack bottom">↓</span></label>
+              </div>
+            </fieldset>
 
-          <label id="botSeedField" class="form-field" for="seedInput">
-            <span>Opponent seed</span>
-            <input id="seedInput" type="text" inputmode="numeric"
-              value="12345" autocomplete="off" spellcheck="false">
-          </label>
-
-          <label id="botIterationsField" class="form-field" for="botIterationsInput" hidden>
-            <span>New simulations per bot move</span>
-            <input id="botIterationsInput" type="number" min="1" max="10000" step="1"
-              value="2000" inputmode="numeric" autocomplete="off" disabled>
-          </label>
-
-          <label id="botDepthField" class="form-field" for="botDepthInput" hidden>
-            <span>Possession-handoff depth</span>
-            <input id="botDepthInput" type="number" min="1" max="64" step="1"
-              value="6" inputmode="numeric" autocomplete="off" disabled>
-          </label>
-
-          <p id="botRank5Profile" class="setup-help" hidden>
-            Complete-turn search derived from the rank 5/206 CodinGame submission, adapted to demo rules and deterministic 50,000-node work.
-          </p>
-
-          <p id="turnOrderHelp" class="setup-help">
-            Moving second lets the bot take the opening move. Reuse the same settings to repeat the bot.
-          </p>
+            <details id="advancedSettings">
+              <summary>Search settings</summary>
+              <label id="botSeedField" class="form-field" for="seedInput">
+                <span>Opponent seed</span>
+                <input id="seedInput" type="text" inputmode="numeric" value="12345" autocomplete="off" spellcheck="false">
+              </label>
+              <label id="botIterationsField" class="form-field" for="botIterationsInput" hidden>
+                <span>Simulations per move</span>
+                <input id="botIterationsInput" type="number" min="1" max="10000" step="1"
+                  value="2000" inputmode="numeric" autocomplete="off" disabled>
+              </label>
+              <label id="botDepthField" class="form-field" for="botDepthInput" hidden>
+                <span>Depth in possessions</span>
+                <input id="botDepthInput" type="number" min="1" max="64" step="1"
+                  value="6" inputmode="numeric" autocomplete="off" disabled>
+              </label>
+            </details>
+          </fieldset>
           <p id="setupError" class="form-error" role="alert" aria-atomic="true"></p>
+          <a id="hostedGameLink" hidden href="https://lecorbio.github.io/paper-soccer-strategy-engine/">Open the hosted game</a>
+          <button id="newGameButton" class="primary-control" type="submit" disabled>Start game</button>
+          <button id="cancelLoadButton" type="button" hidden>Cancel loading</button>
+          <div id="relayStatus" role="status" hidden></div>
 
           <section id="liveDiagnostics" class="live-diagnostics" aria-labelledby="activeGameHeading"
             hidden>
             <div class="live-diagnostics-heading">
-              <div>
-                <p class="eyebrow">Active game</p>
-                <h2 id="activeGameHeading">Fixed bot configuration</h2>
-              </div>
+              <h2 id="activeGameHeading">Opponent</h2>
               <button id="exportGameButton" type="button">Export game</button>
             </div>
             <p id="activeBotConfiguration" class="active-bot-configuration"></p>
@@ -177,10 +189,12 @@
           </div>
 
           <p id="replaySetupHelp" class="setup-help">
-            Generate a bot match using the settings below, or open an existing replay JSON file.
+            Generate a Standard match or open a saved game from either ruleset.
           </p>
 
-          <div class="replay-player-grid">
+          <details class="replay-options">
+            <summary>Standard match settings</summary>
+            <div class="replay-player-grid">
             <div class="replay-player-card" role="group"
               aria-labelledby="replayOnePlayerLabel">
               <p id="replayOnePlayerLabel" class="replay-player-card-title">
@@ -189,13 +203,7 @@
 
               <label class="compact-form-field" for="replayOneBotSelect">
                 <span>Bot</span>
-                <select id="replayOneBotSelect">
-                  <option value="random" selected>RandomBot</option>
-                  <option value="mcts">MctsBot</option>
-                  <option value="alphaBeta">AlphaBetaBot</option>
-                  <option value="jacekInspired">JacekInspiredBot</option>
-                  <option value="rank5Derived">Rank5DerivedBot — 50k demo profile</option>
-                </select>
+                <select id="replayOneBotSelect"></select>
               </label>
 
               <label id="replayOneSeedField" class="compact-form-field"
@@ -219,9 +227,10 @@
                   value="6" inputmode="numeric" autocomplete="off" disabled>
               </label>
 
-              <p id="replayOneRank5Profile" class="setup-help" hidden>
-                Complete-turn search derived from the rank 5/206 CodinGame submission, adapted to demo rules and deterministic 50,000-node work.
-              </p>
+              <label id="replayOneRank5Profile" class="compact-form-field" hidden>
+                <span>Difficulty</span>
+                <select id="replayOneLevel"><option value="fast">Fast · 50k</option></select>
+              </label>
             </div>
 
             <div class="replay-player-card" role="group"
@@ -232,13 +241,7 @@
 
               <label class="compact-form-field" for="replayTwoBotSelect">
                 <span>Bot</span>
-                <select id="replayTwoBotSelect">
-                  <option value="random" selected>RandomBot</option>
-                  <option value="mcts">MctsBot</option>
-                  <option value="alphaBeta">AlphaBetaBot</option>
-                  <option value="jacekInspired">JacekInspiredBot</option>
-                  <option value="rank5Derived">Rank5DerivedBot — 50k demo profile</option>
-                </select>
+                <select id="replayTwoBotSelect"></select>
               </label>
 
               <label id="replayTwoSeedField" class="compact-form-field"
@@ -262,15 +265,17 @@
                   value="6" inputmode="numeric" autocomplete="off" disabled>
               </label>
 
-              <p id="replayTwoRank5Profile" class="setup-help" hidden>
-                Complete-turn search derived from the rank 5/206 CodinGame submission, adapted to demo rules and deterministic 50,000-node work.
-              </p>
+              <label id="replayTwoRank5Profile" class="compact-form-field" hidden>
+                <span>Difficulty</span>
+                <select id="replayTwoLevel"><option value="fast">Fast · 50k</option></select>
+              </label>
             </div>
           </div>
 
           <p class="setup-help">
-            Player 1 moves first. The same settings reproduce the match. Generation stops after 512 moves.
+            Player 1 moves first. Generation stops after 512 moves.
           </p>
+          </details>
           <p id="replaySetupError" class="form-error" role="alert" aria-atomic="true"></p>
           <p id="replayGenerationStatus" class="generation-status" role="status"
             aria-live="polite" aria-atomic="true"></p>
@@ -283,6 +288,7 @@
             Choose whether to move first or second, then select Start.
           </p>
           <div class="review-entry-actions">
+            <button id="watchMatchButton" type="button" class="primary-control" hidden>Explore replay</button>
             <button id="reviewGameButton" class="primary-control" type="button" hidden>
               Review game
             </button>
@@ -299,6 +305,13 @@
             Continue bot
           </button>
         </div>
+
+        <section id="variationControls" aria-label="Manual exploration" hidden>
+          <button id="branchButton" class="primary-control" type="button">Play from here</button>
+          <button id="branchUndo" type="button" hidden>Undo move</button>
+          <button id="branchReturn" class="primary-control" type="button" hidden>Return to replay</button>
+          <p id="branchStatus" role="status" class="setup-help"></p>
+        </section>
 
         <section id="moveChoicesSection" class="move-choices-section" aria-labelledby="moveChoicesHeading">
           <div class="move-choices-heading">

@@ -59,11 +59,10 @@
       }
       return;
     }
-    if (request.type === "sandbox-start" || request.type === "sandbox-play") {
+    if (request.type === "sandbox-start" || request.type === "sandbox-manual" ||
+        request.type === "sandbox-play" || request.type === "sandbox-undo") {
       try {
-        const snapshot = request.type === "sandbox-start"
-          ? cabi.sandboxStart(request.possession)
-          : cabi.sandboxPlay(request.point);
+        const snapshot = review.sandboxRequest(cabi, request);
         post("sandbox", request.sessionId, {
           requestId: request.requestId,
           snapshot,
@@ -87,11 +86,9 @@
     activeSessionId = request.sessionId;
     cancelled = false;
     try {
-      const snapshot = review.populateSession(
-        cabi,
-        request.prepared,
-        request.mode,
-      );
+      const snapshot = request.type === "validate"
+        ? review.validateSession(cabi, request.prepared)
+        : review.populateSession(cabi, request.prepared, request.mode);
       post("validated", request.sessionId, { snapshot });
       if (request.type === "start") {
         worker.setTimeout(function () { step(request.sessionId); }, 0);

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 
 const [analysisModule, gameplayModule] = await Promise.all([
   import("../../web/papersoccer-analysis-wasm.js"),
@@ -14,6 +16,38 @@ const review = globalThis.PaperSoccerGameReview;
 const analysisWasm = await analysisModule.default();
 const analysis = review.createCabiClient(analysisWasm);
 const { BotKind, Player } = globalThis.PaperSoccer;
+
+// Exercise the real classic worker dispatcher and Wasm without a browser.
+const workerSource = await readFile(new URL("../../web/game-review-worker.js", import.meta.url), "utf8");
+class ClassicWorker {
+  constructor() {
+    this.self = {
+      importScripts() {},
+      PaperSoccerGameReview: review,
+      createPaperSoccerAnalysisModule: async () => analysisWasm,
+      setTimeout,
+      postMessage: (data) => queueMicrotask(() => this.onmessage({ data: structuredClone(data) })),
+    };
+    runInNewContext(workerSource, { self: this.self, Error });
+  }
+
+  postMessage(data) {
+    queueMicrotask(() => this.self.onmessage({ data: structuredClone(data) }));
+  }
+}
+
+function ownGoalExport() {
+  // Script both seats through the live module. Going straight north means
+  // the sixth edge is Player 2 scoring into their own goal.
+  let state = gameplay.startGame("0", Player.One, BotKind.Relay, 0, "codingame");
+  for (const y of [5, 3, 1]) {
+    const north = state.legalMoves.find((move) => move.to.x === 4 && move.to.y === y);
+    state = gameplay.playHuman(state.sessionId, state.revision, north.id);
+    gameplay.playRelay(state.sessionId, state.revision, "0");
+    state = gameplay.snapshot();
+  }
+  return gameplay.humanMatch();
+}
 
 function terminalReplay() {
   let generated = gameplay.startBotReplay(
@@ -88,11 +122,121 @@ test("the dedicated artifact exposes the complete review C ABI", () => {
   for (const method of [
     "start", "appendMove", "finalize", "step", "snapshot", "cancel",
     "sandboxStart", "sandboxPlay", "sandboxSnapshot", "sandboxClose",
+    "startCodingameValidation", "sandboxManual", "sandboxUndo",
     "lastError", "heapBytes",
   ]) {
     assert.equal(typeof analysis[method], "function");
   }
 });
+
+test("CodinGame validates own goals and keeps grading and recommendations isolated", () => {
+  const exported = ownGoalExport();
+  assert.equal(exported.replay.schema, "papersoccer.replay.v3");
+  assert.equal(exported.replay.players.two.kind, "Relay");
+  const prepared = review.prepareReplay(exported);
+  const validation = review.validateSession(analysis, prepared);
+  assert.deepEqual(validation, {
+    schema: "papersoccer.replay-validation.v1",
+    finalized: true,
+    replayStatus: "wonByOne",
+    truncated: false,
+  });
+  assert.throws(() => analysis.step(), /grading.*CodinGame/u);
+  assert.throws(() => analysis.sandboxStart(0), /grading.*CodinGame/u);
+  assert.throws(() => analysis.sandboxManual(6), /terminal/u);
+  assert.throws(() => analysis.sandboxManual(7), /outside/u);
+  const opened = analysis.sandboxManual(5);
+  assert.equal(opened.state.toMove, "two");
+  assert.equal(opened.canUndo, false);
+  assert.deepEqual(opened.recommendedAction, []);
+  const goal = analysis.sandboxPlay({ x: 4, y: 0 });
+  assert.deepEqual(goal.replay, exported.replay);
+  assert.equal(goal.canUndo, true);
+  assert.deepEqual(analysis.sandboxUndo(), opened);
+  assert.throws(() => analysis.sandboxUndo(), /source replay/u);
+  assert.deepEqual(analysis.snapshot(), validation);
+
+  const standard = { ...exported.replay, schema: "papersoccer.replay.v2",
+    rules: { width: 8, height: 10 } };
+  assert.throws(() => review.validateSession(analysis, review.prepareReplay(standard)),
+    /illegal move/u);
+  assert.throws(() => analysis.sandboxSnapshot(), /no try-line/u);
+  assert.throws(() => analysis.sandboxManual(0), /CodinGame replay/u);
+});
+
+for (const protocol of ["https:", "file:"]) {
+  test(protocol + " manual forks revalidate the entire replay and preserve a mid-turn prefix", async () => {
+    const events = [];
+    const runner = review.createAnalysisRunner({
+      protocol,
+      WorkerConstructor: protocol === "https:" ? ClassicWorker : undefined,
+      globalObject: { createPaperSoccerAnalysisModule: async () => analysisWasm },
+      documentObject: {},
+      timerHost: globalThis,
+      loadScript: async () => {},
+      onEvent: (event) => events.push(event.type),
+    });
+    const exported = ownGoalExport();
+    const source = {
+      ...terminalReboundReplay(),
+      schema: exported.replay.schema,
+      rules: exported.replay.rules,
+      players: { one: { kind: "RandomBot", seed: "3" }, two: { kind: "Human" } },
+    };
+    const original = structuredClone(source);
+    try {
+      const validated = await runner.validate(exported);
+      assert.equal(validated.replayStatus, "wonByOne");
+      assert.equal(runner.transport, protocol === "https:" ? "worker" : "main-thread-fallback");
+      assert.equal((await runner.startManual(exported, 5)).state.toMove, "two");
+      const fork = await runner.startManual(source, 9);
+      assert.equal(fork.manual, true);
+      assert.equal(fork.sourcePossession, null);
+      assert.equal(fork.boundaryPly, 9);
+      assert.equal(fork.state.toMove, source.moves[8].player);
+      assert.deepEqual(fork.replay.moves, source.moves.slice(0, 9));
+      assert.deepEqual(fork.replay.players, source.players);
+      assert.deepEqual(fork.replay.rules, source.rules);
+      assert.equal(fork.replay.truncated, true);
+      await assert.rejects(runner.undoSandbox(), /source replay/u);
+      await assert.rejects(runner.playSandbox(fork.state.ball), /illegal move/u);
+      const bounce = await runner.playSandbox(source.moves[9].to);
+      assert.equal(bounce.state.toMove, fork.state.toMove);
+      assert.equal(bounce.canUndo, true);
+      const terminal = await runner.playSandbox(source.moves[10].to);
+      assert.deepEqual(terminal.replay, original);
+      assert.deepEqual(await runner.undoSandbox(), bounce);
+      assert.deepEqual(await runner.undoSandbox(), fork);
+      assert.deepEqual(source, original);
+      assert.equal(runner.closeSandbox(), true);
+      await assert.rejects(runner.playSandbox(source.moves[9].to), /No try-line/u);
+      await assert.rejects(runner.startManual(source, 11), /terminal/u);
+      await assert.rejects(runner.startManual(source, -1), /outside/u);
+      const invalid = structuredClone(source);
+      invalid.moves.at(-1).player = "two";
+      await assert.rejects(runner.startManual(invalid, 0), /wrong player/u);
+      await assert.rejects(runner.undoSandbox(), /No try-line/u);
+      assert.ok(!events.includes("progress") && !events.includes("complete"));
+
+      // Interrupt a Standard review and fork a different replay at kickoff.
+      runner.start(terminalReboundReplay());
+      const kickoff = await runner.startManual(source, 0);
+      assert.ok(events.includes("cancelled"));
+      assert.equal(kickoff.replay.moves.length, 0);
+      let blocked;
+      for (const [x, y] of [[5, 7], [6, 8], [7, 9], [7, 10], [8, 11]]) {
+        blocked = await runner.playSandbox({ x, y });
+      }
+      assert.equal(blocked.state.winner, "two");
+      assert.equal(blocked.replay.moves.at(-1).extraTurn, true);
+      assert.equal((await runner.validate(blocked.replay)).replayStatus, "wonByTwo");
+      assert.equal((await runner.validate(terminalReboundReplay())).schema,
+        "papersoccer.review-session.v1");
+    } finally {
+      runner.dispose();
+    }
+  });
+}
 
 test("an unfinished gameplay export round-trips through authoritative review validation", () => {
   const initial = gameplay.startGame("17", Player.One, BotKind.Random);
@@ -193,6 +337,14 @@ test("try-line sandbox starts at the reviewed boundary and remains playable", ()
     "the authoritative sandbox must not mutate its source replay",
   );
   assert.equal(analysis.sandboxClose(), 1);
+
+  const manual = review.sandboxRequest(analysis, {
+    type: "sandbox-manual", prepared: review.prepareReplay(ownGoalExport()), ply: 0,
+  });
+  assert.equal(manual.sourcePossession, null);
+  assert.deepEqual(manual.recommendedAction, []);
+  assert.throws(() => analysis.sandboxStart(index), /grading.*CodinGame/u);
+  analysis.sandboxClose();
 });
 
 test("Deep review includes its Fast comparison and deterministic diagnostics", () => {

@@ -933,6 +933,142 @@ void invalid_human_player_is_rejected() {
   require(threw, "A session should reject values outside the Player enum.");
 }
 
+void play_human_to(ps::WebGameSession &session, ps::Point destination) {
+  const auto moves = session.match().legal_moves();
+  for (std::size_t id = 0; id < moves.size(); ++id) {
+    if (moves[id].to == destination) {
+      require(session.play_human(session.revision(), id).ok(),
+              "The current human should own this edge.");
+      return;
+    }
+  }
+  throw std::runtime_error("The expected human edge is missing.");
+}
+
+void contest_sessions_restrict_opponents_and_preserve_standard_replays() {
+  for (const auto kind :
+       {ps::BotKind::Random, ps::BotKind::Mcts, ps::BotKind::AlphaBeta}) {
+    ps::BotConfig config{kind, 37, 4};
+    config.alpha_beta_depth = 1;
+    ps::WebGameSession contest(ps::Player::Two, config, ps::web_codingame_rules);
+    require(!contest.uses_relay(), "Built-in bots must use the native controller.");
+    require_error(contest.play_relay(0, "6"), ps::WebGameErrorCode::WrongController,
+                  "An external reply must not control a built-in opponent");
+    require(contest.play_bot(0).ok(), "The bot should play under CodinGame rules.");
+    const auto exported = contest.human_match_json();
+    require(exported.find(R"("schema":"papersoccer.replay.v3")") != std::string::npos &&
+                exported.find(R"("goalRule":"ownGoalsAllowed","blockedRule":"moverLoses")") !=
+                    std::string::npos,
+            "The live export should identify both contest rules.");
+    const ps::WebGameSession standard(ps::Player::One, config);
+    require(standard.human_match_json().find(
+                R"("schema":"papersoccer.replay.v2","rules":{"width":8,"height":10})") !=
+                std::string::npos,
+            "The Standard v2 replay contract must be unchanged.");
+  }
+  for (const auto kind :
+       {ps::BotKind::JacekInspired, ps::BotKind::Rank5Derived,
+        ps::BotKind::DeepTurnSearch, ps::BotKind::JacekReplayBfm}) {
+    bool rejected = false;
+    try {
+      (void)ps::WebGameSession(ps::Player::One, ps::BotConfig{kind},
+                               ps::web_codingame_rules);
+    } catch (const std::invalid_argument &) {
+      rejected = true;
+    }
+    require(rejected, "Only web opponents approved for CodinGame may start.");
+  }
+}
+
+void relay_turns_validate_before_commit_and_undo_by_edge() {
+  ps::WebGameSession game(ps::Player::Two, ps::WebRelayOpponent{}, 57);
+  require(game.uses_relay() && game.bot_player() == ps::Player::One,
+          "Relay should take the selected seat without an internal bot.");
+  require_error(game.play_bot(0), ps::WebGameErrorCode::WrongController,
+                "The built-in path must not supply a fallback for Relay");
+  const auto first = game.play_relay(0, "6");
+  require(first.ok() && first.revision == 1 && first.move->to == ps::Point{3, 6} &&
+              first.snapshots_json == "[" + game.snapshot_json() + "]",
+          "The prepared opening should move west and yield one snapshot.");
+  require_error(game.play_relay(1, "7"), ps::WebGameErrorCode::WrongTurn,
+                "Relay cannot supply the human's move");
+  play_human_to(game, {2, 5});
+  require(game.play_relay(2, "4").ok(), "The next prepared move is south.");
+  play_human_to(game, {1, 5});
+
+  const auto before = game.snapshot_json();
+  require_error(game.play_relay(3, "21"), ps::WebGameErrorCode::StaleRevision,
+                "A delayed reply must retain the original revision");
+  for (const auto &bad : std::vector<std::string>{
+           "", "8", "2x", std::string("21\0", 3), "2", "26", "210",
+           std::string(317, '0')}) {
+    const auto result = game.play_relay(4, bad);
+    require_error(result, ps::WebGameErrorCode::InvalidRelayTurn,
+                  "A malformed, illegal, incomplete or overlong turn must fail");
+    require(result.snapshots_json.empty() && game.snapshot_json() == before,
+            "A rejected prefix must not leak a frame or mutate the game.");
+  }
+
+  const auto reply = game.play_relay(4, "21");
+  const auto &moves = game.match().history();
+  require(reply.ok() && reply.revision == 6 && moves.size() == 6 &&
+              moves[4].extra_turn && moves[4].to == ps::Point{2, 5} &&
+              !moves[5].extra_turn && moves[5].to == ps::Point{3, 4} &&
+              game.match().state().to_move == ps::Player::Two,
+          "The prepared east-northeast reply should play a complete turn.");
+  require(reply.snapshots_json.find(R"("revision":5,)") != std::string::npos &&
+              reply.snapshots_json.ends_with("," + game.snapshot_json() + "]"),
+          "Relay frames must include the intermediate and final states.");
+  require(game.bot_searches().empty() &&
+              game.human_match_json().find(
+                  R"("botConfiguration":{"kind":"Relay","firstTurnMs":775,"laterTurnMs":160})") !=
+                  std::string::npos,
+          "An external opponent supplies fixed timing metadata only.");
+  require(game.undo(6).ok() && game.revision() == 7 &&
+              game.match().state().ball == ps::Point{2, 5} &&
+              game.match().state().to_move == ps::Player::One,
+          "One undo should restore the position inside the rebound chain.");
+  require(game.undo(7).ok() && game.revision() == 8 &&
+              game.match().state().ball == ps::Point{1, 5},
+          "Two undos should remove both edges and retain a new revision.");
+  require_error(game.play_relay(4, "21"), ps::WebGameErrorCode::StaleRevision,
+                "Undo must invalidate replies from the old timeline");
+}
+
+void relay_accepts_own_goals_and_blocked_terminal_rebounds() {
+  ps::WebGameSession game(ps::Player::One, ps::WebRelayOpponent{});
+  for (int y = 5; y >= 1; --y) {
+    if (y % 2 == 1) {
+      play_human_to(game, {4, y});
+    } else {
+      require(game.play_relay(game.revision(), "0").ok(),
+              "Relay should move north as the second player.");
+    }
+  }
+  const auto before = game.snapshot_json();
+  require_error(game.play_relay(5, "00"), ps::WebGameErrorCode::InvalidRelayTurn,
+                "No edge may follow a goal");
+  require(game.snapshot_json() == before, "A terminal prefix must roll back.");
+  require(game.play_relay(5, "0").ok() &&
+              ps::winner(game.match().state()) == ps::Player::One,
+          "Entering Relay's own goal should award the human the win.");
+  require_error(game.play_relay(6, "0"), ps::WebGameErrorCode::TerminalGame,
+                "Finished games reject further Relay turns");
+  require(game.undo(6).ok() && !ps::is_terminal(game.match().state()),
+          "Undo should reopen a contest game after an own goal.");
+
+  ps::WebGameSession corner(ps::Player::Two, ps::WebRelayOpponent{});
+  require(corner.play_relay(0, "7").ok(), "First northwest step.");
+  play_human_to(corner, {2, 4});
+  require(corner.play_relay(2, "7").ok(), "Second northwest step.");
+  play_human_to(corner, {1, 2});
+  const auto blocked = corner.play_relay(4, "7");
+  require(blocked.ok() && blocked.move->extra_turn &&
+              blocked.move->status_after == ps::Status::WonByTwo &&
+              corner.match().legal_moves().empty(),
+          "A terminal wall landing ends the turn even when marked as a rebound.");
+}
+
 }  // namespace
 
 int run_web_game_session_tests() {
@@ -995,6 +1131,12 @@ int run_web_game_session_tests() {
        bot_replay_runs_to_a_terminal_untruncated_game},
       {"error_codes_have_stable_bridge_names", error_codes_have_stable_bridge_names},
       {"invalid_human_player_is_rejected", invalid_human_player_is_rejected},
+      {"contest_sessions_restrict_opponents_and_preserve_standard_replays",
+       contest_sessions_restrict_opponents_and_preserve_standard_replays},
+      {"relay_turns_validate_before_commit_and_undo_by_edge",
+       relay_turns_validate_before_commit_and_undo_by_edge},
+      {"relay_accepts_own_goals_and_blocked_terminal_rebounds",
+       relay_accepts_own_goals_and_blocked_terminal_rebounds},
   };
 
   int failures = 0;

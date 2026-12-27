@@ -19,6 +19,7 @@
     JacekInspired: "jacekInspired",
     Rank5Derived: "rank5Derived",
     DeepTurnSearch: "deepTurnSearch",
+    Relay: "relay",
   });
 
   const DEFAULT_BOT_ITERATIONS = 2000;
@@ -50,6 +51,9 @@
     if (kind === BotKind.DeepTurnSearch) {
       return 5;
     }
+    if (kind === BotKind.Relay) {
+      return 7;
+    }
     throw new Error("Unsupported bot kind: " + String(kind));
   }
 
@@ -59,7 +63,8 @@
 
   function isFixedBot(kind) {
     return kind === BotKind.Rank5Derived ||
-      kind === BotKind.DeepTurnSearch;
+      kind === BotKind.DeepTurnSearch ||
+      kind === BotKind.Relay;
   }
 
   function depthBotName(kind) {
@@ -82,6 +87,9 @@
   function botConfigArguments(config, label) {
     if (!config || typeof config !== "object") {
       throw new Error(label + " bot configuration is required.");
+    }
+    if (config.kind === BotKind.Relay) {
+      throw new Error("Relay is only available in human CodinGame matches.");
     }
 
     const kindValue = botKindValue(config.kind);
@@ -172,10 +180,14 @@
         humanPlayer,
         botKind = BotKind.Random,
         searchSetting,
+        ruleset = "standard",
       ) {
+        if (ruleset !== "standard" && ruleset !== "codingame") {
+          throw new Error("Unsupported ruleset: " + String(ruleset));
+        }
         const humanValue = humanPlayer === Player.Two ? 2 : 1;
         const kindValue = botKindValue(botKind);
-        const settingValue = botKind === BotKind.DeepTurnSearch
+        const settingValue = botKind === BotKind.DeepTurnSearch || botKind === BotKind.Relay
           ? 0
           : botKind === BotKind.Rank5Derived ? RANK5_DERIVED_MAX_NODES
           : isDepthBot(botKind)
@@ -191,7 +203,7 @@
             false,
           );
         return runCommand(
-          "ps_start_game",
+          ruleset === "codingame" ? "ps_start_codingame" : "ps_start_game",
           ["string", "number", "number", "number"],
           [isFixedBot(botKind) ? "0" : String(seed),
             humanValue, kindValue, settingValue],
@@ -213,6 +225,26 @@
           [expectedSessionId, expectedRevision],
           snapshot,
         );
+      },
+      playRelay: function (expectedSessionId, expectedRevision, directions) {
+        if (typeof directions !== "string" || !/^[0-7]{1,316}$/u.test(directions)) {
+          throw new Error("invalid_relay_turn: expected 1 to 316 direction digits.");
+        }
+        const raw = call(
+          "ps_play_relay",
+          "string",
+          ["number", "number", "string", "number"],
+          [
+            unsignedInteger(expectedSessionId, "Session ID", false),
+            unsignedInteger(expectedRevision, "Revision", true),
+            directions,
+            directions.length,
+          ],
+        );
+        if (!raw) {
+          throw new Error(lastError());
+        }
+        return JSON.parse(raw);
       },
       undo: function (expectedSessionId, expectedRevision) {
         return runCommand(

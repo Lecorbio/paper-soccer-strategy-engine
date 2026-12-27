@@ -8,6 +8,17 @@ if(PAPERSOCCER_NODE_EXECUTABLE)
   )
   if(PAPERSOCCER_NODE_VERSION MATCHES "^v([0-9]+)" AND
      CMAKE_MATCH_1 GREATER_EQUAL 18)
+    foreach(check IN ITEMS relay_client relay_wasm opponents)
+      add_test(NAME papersoccer_web_${check}_tests
+        COMMAND ${PAPERSOCCER_NODE_EXECUTABLE} --test
+                ${CMAKE_CURRENT_SOURCE_DIR}/tests/web/web_${check}_test.mjs)
+    endforeach()
+    foreach(scenario IN ITEMS live variation)
+      add_test(NAME papersoccer_web_${scenario}_browser_smoke
+        COMMAND ${PAPERSOCCER_NODE_EXECUTABLE} --test
+                ${CMAKE_CURRENT_SOURCE_DIR}/tests/web/web_${scenario}_browser_smoke_test.mjs)
+      set_tests_properties(papersoccer_web_${scenario}_browser_smoke PROPERTIES TIMEOUT 180)
+    endforeach()
     add_test(
       NAME papersoccer_web_tests
       COMMAND ${PAPERSOCCER_NODE_EXECUTABLE} --test

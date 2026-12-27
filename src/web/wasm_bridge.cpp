@@ -27,6 +27,8 @@ constexpr std::uint64_t kWebJacekMaxNodes{20'000};
 constexpr std::uint32_t kWebJacekMaxTimeMs{0};
 constexpr std::uint64_t kWebRank5DerivedMaxNodes{
     ps::Rank5DerivedConfig::profile_max_nodes};
+// Web protocol only. Native ID 6 belongs to JacekReplayBfm.
+constexpr int kWebRelayKind = 7;
 
 bool parse_seed(std::string_view input, std::uint64_t &value) noexcept {
   if (input.empty()) {
@@ -178,15 +180,15 @@ bool validate_bot_replay_session(std::uint32_t expected_session_id) {
   return true;
 }
 
-}  // namespace
-
-extern "C" {
-
-EMSCRIPTEN_KEEPALIVE int ps_start_game(const char *seed_text, int human_player,
-                                      int bot_kind,
-                                      std::uint32_t search_setting) {
+int start_game(const char *seed_text, int human_player, int bot_kind,
+               std::uint32_t search_setting, bool contest) {
   ps::BotConfig bot_config;
-  if (!parse_bot_config(seed_text, bot_kind, search_setting, bot_config)) {
+  if (bot_kind == kWebRelayKind) {
+    if (!contest || search_setting != 0) {
+      last_error = "Relay requires CodinGame rules and fixed competition timing";
+      return 0;
+    }
+  } else if (!parse_bot_config(seed_text, bot_kind, search_setting, bot_config)) {
     return 0;
   }
   if (human_player != 1 && human_player != 2) {
@@ -198,8 +200,14 @@ EMSCRIPTEN_KEEPALIVE int ps_start_game(const char *seed_text, int human_player,
       human_player == 2 ? ps::Player::Two : ps::Player::One;
   std::unique_ptr<ps::WebGameSession> replacement;
   try {
-    replacement = std::make_unique<ps::WebGameSession>(
-        human, bot_config, ps::RulesConfig{}, issue_session_id());
+    if (bot_kind == kWebRelayKind) {
+      replacement = std::make_unique<ps::WebGameSession>(
+          human, ps::WebRelayOpponent{}, issue_session_id());
+    } else {
+      replacement = std::make_unique<ps::WebGameSession>(
+          human, bot_config, contest ? ps::web_codingame_rules : ps::RulesConfig{},
+          issue_session_id());
+    }
   } catch (const std::exception &error) {
     last_error = std::string("could not start the game: ") + error.what();
     return 0;
@@ -209,6 +217,22 @@ EMSCRIPTEN_KEEPALIVE int ps_start_game(const char *seed_text, int human_player,
   human_match_cache.clear();
   last_error.clear();
   return 1;
+}
+
+}  // namespace
+
+extern "C" {
+
+EMSCRIPTEN_KEEPALIVE int ps_start_game(const char *seed_text, int human_player,
+                                      int bot_kind,
+                                      std::uint32_t search_setting) {
+  return start_game(seed_text, human_player, bot_kind, search_setting, false);
+}
+
+EMSCRIPTEN_KEEPALIVE int ps_start_codingame(const char *seed_text, int human_player,
+                                           int bot_kind,
+                                           std::uint32_t search_setting) {
+  return start_game(seed_text, human_player, bot_kind, search_setting, true);
 }
 
 EMSCRIPTEN_KEEPALIVE int ps_play_human(std::uint32_t expected_session_id,
@@ -247,6 +271,27 @@ EMSCRIPTEN_KEEPALIVE int ps_play_bot(std::uint32_t expected_session_id,
   human_match_cache.clear();
   last_error.clear();
   return 1;
+}
+
+EMSCRIPTEN_KEEPALIVE const char *ps_play_relay(
+    std::uint32_t expected_session_id, std::uint32_t expected_revision,
+    const char *directions, std::uint32_t length) {
+  if (!validate_session(expected_session_id)) {
+    return nullptr;
+  }
+  if (!directions || std::string_view(directions).size() != length) {
+    last_error = "invalid_relay_turn: malformed direction string";
+    return nullptr;
+  }
+  auto result = session->play_relay(expected_revision, directions);
+  if (!result.ok()) {
+    set_command_error(result);
+    return nullptr;
+  }
+  snapshot_cache = std::move(result.snapshots_json);
+  human_match_cache.clear();
+  last_error.clear();
+  return snapshot_cache.c_str();
 }
 
 EMSCRIPTEN_KEEPALIVE int ps_undo(std::uint32_t expected_session_id,

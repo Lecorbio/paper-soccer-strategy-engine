@@ -28,6 +28,47 @@ function replayFixture() {
   };
 }
 
+function contestReplay() {
+  return {
+    ...replayFixture(),
+    schema: "papersoccer.replay.v3",
+    rules: { width: 8, height: 10, goalRule: "ownGoalsAllowed", blockedRule: "moverLoses" },
+  };
+}
+
+test("the replay schema identifies the rules independently of player labels", () => {
+  const contest = contestReplay();
+  const prepared = review.prepareReplay(contest);
+  assert.deepEqual(prepared.sourceReplay, contest);
+  assert.deepEqual(prepared.moves[0].to, { x: 4, y: 5 });
+  assert.deepEqual(review.prepareReplay({
+    schema: "papersoccer.human-match.v1",
+    replay: contest,
+  }), prepared);
+
+  for (const rules of [
+    { width: 8, height: 10 },
+    { ...contest.rules, blockedRule: "playerToMoveLoses" },
+    { ...contest.rules, goalRule: "opponentGoalOnly" },
+  ]) {
+    assert.throws(() => review.prepareReplay({ ...contest, rules }), /CodinGame/u);
+  }
+  for (const schema of ["papersoccer.replay.v1", "papersoccer.replay.v2"]) {
+    assert.throws(() => review.prepareReplay({ ...contest, schema }), /Standard/u);
+  }
+  const wrapped = {
+    schema: "papersoccer.game-review.v1",
+    sourceReplay: contest,
+    replaySha256: prepared.replaySha256,
+  };
+  assert.throws(() => review.prepareReplay(wrapped), /grading.*CodinGame/u);
+  assert.throws(() => review.buildReviewExport(prepared, {}), /grading.*CodinGame/u);
+  assert.throws(() => review.populateSession({}, prepared, review.ReviewMode.Deep),
+    /grading.*CodinGame/u);
+  const runner = review.createAnalysisRunner();
+  assert.throws(() => runner.start(contest), /grading.*CodinGame/u);
+});
+
 test("replay preparation preserves the source and creates a stable SHA-256", () => {
   const source = replayFixture();
   const prepared = review.prepareReplay(source);
@@ -94,6 +135,10 @@ test("preparation rejects malformed declarations instead of normalizing them", (
       ...replayFixture(),
       moves: [{ ...replayFixture().moves[0], statusAfter: "draw" }],
     }), /unsupported status/u],
+    [() => ({
+      ...contestReplay(),
+      moves: [{ ...contestReplay().moves[0], ply: 2 ** 32 + 1 }],
+    }), /integer/u],
     [() => ({ ...replayFixture(), truncated: "false" }), /true or false/u],
   ];
   for (const [make, expected] of cases) {
@@ -466,6 +511,38 @@ test("hosted worker protocol rejects stale sessions and resolves validation", as
   });
   assert.deepEqual(await validation, { finalized: true, complete: false });
   assert.equal(runner.transport, "worker");
+
+  const manual = runner.startManual(contestReplay(), 1);
+  await new Promise((resolve) => setImmediate(resolve));
+  const firstFork = workers[0].messages.at(-1);
+  assert.equal(firstFork.type, "sandbox-manual");
+  assert.equal(firstFork.ply, 1);
+  assert.deepEqual(firstFork.prepared.sourceReplay, contestReplay());
+
+  // Switching replays while the worker is opening a variation must not let
+  // its late reply replace the new board.
+  const replacement = runner.startManual(contestReplay(), 0);
+  await assert.rejects(manual, /closed/u);
+  const secondFork = workers[0].messages.at(-1);
+  assert.equal(secondFork.ply, 0);
+  assert.notEqual(firstFork.sessionId, secondFork.sessionId);
+  const respond = (request, snapshot) => workers[0].emit({
+    type: "sandbox", sessionId: request.sessionId, requestId: request.requestId, snapshot,
+  });
+  respond(firstFork, { boundaryPly: 1 });
+  respond(secondFork, { boundaryPly: 0 });
+  assert.equal((await replacement).boundaryPly, 0);
+  assert.equal(events.some((event) =>
+    event.type === "sandbox" && event.sessionId === firstFork.sessionId), false);
+
+  const undo = runner.undoSandbox();
+  await new Promise((resolve) => setImmediate(resolve));
+  const undoRequest = workers[0].messages.at(-1);
+  assert.equal(undoRequest.type, "sandbox-undo");
+  runner.closeSandbox();
+  await assert.rejects(undo, /closed/u);
+  respond(undoRequest, { boundaryPly: 0 });
+  await assert.rejects(runner.undoSandbox(), /No try-line/u);
 
   runner.dispose();
   assert.equal(workers[0].terminated, true);

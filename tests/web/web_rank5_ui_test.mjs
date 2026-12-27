@@ -55,33 +55,28 @@ test("Rank5Derived maps to C ABI kind 4 with fixed deterministic work", () => {
   );
 });
 
-test("all bot selectors offer the adapted profile without changing defaults", async () => {
+test("the former Rank5 and Expert profiles share a descriptive selector", async () => {
+  await import("../../web/opponents.js");
+  const { resolveKind, displayName } = globalThis.PaperSoccerOpponents;
   const html = await readFile(new URL("../../web/index.html", import.meta.url), "utf8");
-  const rank5Options = html.match(
-    /<option value="rank5Derived">Rank5DerivedBot — 50k demo profile<\/option>/g,
-  );
-  assert.equal(rank5Options?.length, 3);
-
-  const defaultBotOptions = html.match(/<option value="random" selected>/g);
-  assert.equal(defaultBotOptions?.length, 3);
-  assert.doesNotMatch(html, /<option value="rank5Derived" selected>/);
-
-  const profileCopy =
-    "Complete-turn search derived from the rank 5/206 CodinGame submission, " +
-    "adapted to demo rules and deterministic 50,000-node work.";
-  assert.equal(html.split(profileCopy).length - 1, 3);
-  assert.match(html, /id="botSeedField"/);
-  assert.match(html, /id="replayOneSeedField"/);
-  assert.match(html, /id="replayTwoSeedField"/);
+  assert.doesNotMatch(html, /Rank5DerivedBot|DeepTurnSearchBot/);
+  assert.match(html, /name="difficulty" value="fast" checked/);
+  assert.match(html, /name="difficulty" value="expert"/);
+  assert.equal(resolveKind("rank5Derived", "standard", "fast", false), "rank5Derived");
+  assert.equal(resolveKind("rank5Derived", "standard", "expert", true), "deepTurnSearch");
+  assert.equal(displayName("Rank5DerivedBot"), "Full-Turn Alpha-Beta · Fast");
+  assert.equal(displayName("DeepTurnSearchBot"), "Full-Turn Alpha-Beta · Expert");
+  for (const prefix of ["replayOne", "replayTwo"]) {
+    assert.ok(html.includes('id="' + prefix + 'Level"'));
+  }
 });
 
-test("the UI hides configurable fields and renders Rank5 diagnostics", async () => {
+test("fixed profiles hide seed controls and keep per-edge diagnostics", async () => {
   const source = await readFile(new URL("../../web/app.js", import.meta.url), "utf8");
-
   assert.match(source, /botSeedField\.hidden = playUsesFixedProfile/);
   assert.match(source, /replayOneSeedField\.hidden = playerOneUsesFixedProfile/);
   assert.match(source, /replayTwoSeedField\.hidden = playerTwoUsesFixedProfile/);
-  assert.match(source, /botRank5Profile\.hidden = !playUsesRank5Profile/);
+  assert.match(source, /advancedSettings\.hidden = playUsesFixedProfile/);
   assert.match(source, /search\.searchType === "rank5Derived"/);
   assert.match(source, /search\.currentEdgeIndex \+ 1/);
 });

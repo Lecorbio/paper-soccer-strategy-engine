@@ -1,15 +1,15 @@
 :root {
-  --study-page: #efeee8;
-  --study-panel: #fbfaf6;
-  --study-panel-strong: #fffefa;
-  --study-panel-muted: #f3f4f1;
-  --study-ink: #202833;
-  --study-muted: #5b6670;
-  --study-line: #c8cdd0;
-  --study-line-strong: #aeb6bb;
-  --study-accent: #315a6b;
-  --study-accent-soft: #e3ebee;
-  --study-focus: #1f607b;
+  --study-page: #f1efe6;
+  --study-panel: #fffdf5;
+  --study-panel-strong: #fffef9;
+  --study-panel-muted: #f4f3ec;
+  --study-ink: #1c302c;
+  --study-muted: #52625c;
+  --study-line: #c8cdc0;
+  --study-line-strong: #adb8ab;
+  --study-accent: #194f43;
+  --study-accent-soft: #e6eee6;
+  --study-focus: #136d67;
 }
 
 .site-header {
@@ -31,22 +31,31 @@
 .site-identity {
   display: grid;
   flex: none;
-  gap: 1px;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 9px;
   color: var(--study-ink);
   line-height: 1.15;
   text-decoration: none;
 }
 
+.site-identity::before {
+  content: "";
+  grid-row: 1 / 3;
+  width: 39px;
+  height: 44px;
+  background: url("pitch.svg") center / contain no-repeat;
+}
+
 .site-identity span {
-  font-size: 1.04rem;
-  font-weight: 760;
-  letter-spacing: -0.015em;
+  font: bold italic 1.65rem/1.05 Georgia, "Times New Roman", serif;
+  letter-spacing: -0.045em;
 }
 
 .site-identity small {
   color: var(--study-muted);
-  font-size: 0.7rem;
-  font-weight: 620;
+  font-size: 0.66rem;
+  font-weight: 550;
   letter-spacing: 0.01em;
 }
 
@@ -115,9 +124,9 @@
   align-items: center;
   gap: 8px;
   border: 1px solid var(--study-ink);
-  border-radius: 999px;
+  border-radius: 5px;
   background: var(--study-ink);
-  box-shadow: 0 4px 14px rgb(32 40 51 / 22%);
+  box-shadow: 0 2px 4px rgb(32 40 51 / 12%);
   color: var(--study-panel-strong);
   padding: 10px 14px;
   font-size: 0.86rem;
@@ -146,7 +155,34 @@
   outline-offset: 3px;
 }
 
+@media (max-width: 1450px) {
+  .site-header-inner {
+    padding-right: 68px;
+  }
+
+  .github-link {
+    position: absolute;
+    top: 13px;
+    right: max(12px, calc((100% - 1150px) / 2));
+    bottom: auto;
+    padding: 10px;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--study-ink);
+  }
+
+  .github-link:hover { color: var(--study-panel); }
+
+  .github-link span {
+    display: none;
+  }
+}
+
 @media (max-width: 680px) {
+  .github-link {
+    top: 9px;
+  }
   .site-header-inner {
     min-height: 0;
     align-items: flex-start;

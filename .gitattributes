@@ -1,5 +1,6 @@
 web/papersoccer-wasm.js linguist-generated=true
 web/papersoccer-analysis-wasm.js linguist-generated=true
+web/papersoccer-relay-wasm.js linguist-generated=true
 web/game-review-gate.js linguist-generated=true
 web/benchmarks/benchmark-results.js linguist-generated=true
 web/leaderboard/leaderboard-results.js linguist-generated=true

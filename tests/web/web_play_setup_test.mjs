@@ -16,23 +16,10 @@ const support = globalThis.PaperSoccerWebSupport;
 const players = { One: "one", Two: "two" };
 
 test("play setup offers explicit first- and second-move choices", () => {
-  assert.match(
-    html,
-    /<span>Turn order<\/span>\s*<select id="sideSelect"[^>]*>/,
-  );
-  assert.match(
-    html,
-    /<option value="one" selected>Move first · Player 1 · attacks top<\/option>/,
-  );
-  assert.match(
-    html,
-    /<option value="two">Move second · Player 2 · attacks bottom<\/option>/,
-  );
-  assert.match(html, /Moving second lets the bot take the opening move\./);
-  assert.match(
-    html,
-    /<button id="newGameButton"[^>]*type="submit"\s*disabled>Start<\/button>/,
-  );
+  assert.match(html, /<fieldset id="sideSelect">\s*<legend>Turn order<\/legend>/);
+  assert.match(html, /name="order" value="one" checked>Move first .*Attack top/);
+  assert.match(html, /name="order" value="two">Move second .*Attack bottom/);
+  assert.match(html, /<button id="newGameButton"[^>]*type="submit"\s*disabled>Start game<\/button>/);
   assert.match(html, /<h2 id="statusLabel"[^>]*>Ready to start<\/h2>/);
 });
 

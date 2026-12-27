@@ -44,7 +44,15 @@
   const fileInput = document.querySelector("#fileInput");
   const playModeButton = document.querySelector("#playModeButton");
   const replayModeButton = document.querySelector("#replayModeButton");
-  const playSetupEyebrow = document.querySelector("#playSetupEyebrow");
+  const opponents = globalThis.PaperSoccerOpponents;
+  const setupFields = document.querySelector("#setupFields");
+  const advancedSettings = document.querySelector("#advancedSettings");
+  const turnOrder = gameSetup.elements.namedItem("order");
+  const rulesStamp = document.querySelector("#rulesStamp");
+  const matchHeading = document.querySelector("#matchHeading");
+  const loadCancel = document.querySelector("#cancelLoadButton");
+  const relayStatus = document.querySelector("#relayStatus");
+  const hostedGameLink = document.querySelector("#hostedGameLink");
   const botSelect = document.querySelector("#botSelect");
   const sideSelect = document.querySelector("#sideSelect");
   const seedInput = document.querySelector("#seedInput");
@@ -53,9 +61,10 @@
   const botIterationsInput = document.querySelector("#botIterationsInput");
   const botDepthField = document.querySelector("#botDepthField");
   const botDepthInput = document.querySelector("#botDepthInput");
-  const botRank5Profile = document.querySelector("#botRank5Profile");
+
   const newGameButton = document.querySelector("#newGameButton");
   const changeSettingsButton = document.querySelector("#changeSettingsButton");
+  const returnToMatch = document.querySelector("#returnToMatch");
   const exportGameButton = document.querySelector("#exportGameButton");
   const liveDiagnostics = document.querySelector("#liveDiagnostics");
   const activeBotConfiguration = document.querySelector(
@@ -98,10 +107,13 @@
   const replayTwoRank5Profile = document.querySelector(
     "#replayTwoRank5Profile",
   );
-  support.installExpertOpponentOptions(
-    [botSelect, replayOneBotSelect, replayTwoBotSelect],
-    globalThis.PaperSoccerGameReviewGate,
-    document,
+  const expertAvailable = support.expertOpponentEnabled(globalThis.PaperSoccerGameReviewGate);
+  const picker = opponents.createPicker(gameSetup, expertAvailable);
+  const replayOneKind = opponents.setupReplaySelect(
+    replayOneBotSelect, document.querySelector("#replayOneLevel"), expertAvailable,
+  );
+  const replayTwoKind = opponents.setupReplaySelect(
+    replayTwoBotSelect, document.querySelector("#replayTwoLevel"), expertAvailable,
   );
   const replaySetupError = document.querySelector("#replaySetupError");
   const replayGenerationStatus = document.querySelector(
@@ -113,6 +125,12 @@
   const liveHistoryControls = document.querySelector("#liveHistoryControls");
   const undoMoveButton = document.querySelector("#undoMoveButton");
   const resumeBotButton = document.querySelector("#resumeBotButton");
+  const watchMatchButton = document.querySelector("#watchMatchButton");
+  const variationControls = document.querySelector("#variationControls");
+  const branchButton = document.querySelector("#branchButton");
+  const branchUndo = document.querySelector("#branchUndo");
+  const branchReturn = document.querySelector("#branchReturn");
+  const branchStatus = document.querySelector("#branchStatus");
   const reviewGameButton = document.querySelector("#reviewGameButton");
   const gameReviewPanel = document.querySelector("#gameReviewPanel");
   const closeReviewButton = document.querySelector("#closeReviewButton");
@@ -188,6 +206,13 @@
   let replayGenerationId = 0;
   let isGeneratingReplay = false;
   let botPausedAfterUndo = false;
+  let relayPlayer = null;
+  let relayOpening = false;
+  let editingFinishedGame = false;
+  let relayDecision = null;
+  let relayFrames = null;
+  let sandboxEpoch = 0;
+  let manual = false;
   let reviewPanelOpen = false;
   let reviewRunning = false;
   let reviewMode = gameReview.ReviewMode.Fast;
@@ -243,6 +268,9 @@
   }
 
   function invalidateReview(closePanel = true) {
+    sandboxEpoch += 1;
+    manual = false;
+    branchStatus.textContent = "";
     analysisRunner.cancel();
     reviewRunning = false;
     reviewSnapshot = null;
@@ -278,7 +306,8 @@
   function normalizeReplay(raw) {
     raw = support.unwrapReplayDocument(raw);
     const sourceSchema = raw.schema ?? "papersoccer.replay.v1";
-    if (sourceSchema !== "papersoccer.replay.v1" &&
+    const contest = sourceSchema === "papersoccer.replay.v3";
+    if (!contest && sourceSchema !== "papersoccer.replay.v1" &&
         sourceSchema !== "papersoccer.replay.v2") {
       throw new Error("Unsupported replay schema: " + sourceSchema);
     }
@@ -303,8 +332,8 @@
       : [];
 
     return {
-      schema: "papersoccer.replay.v2",
-      rules: { width: width, height: height },
+      schema: contest ? sourceSchema : "papersoccer.replay.v2",
+      rules: contest ? { ...rules } : { width: width, height: height },
       players: raw.players ?? {},
       start: start,
       status: raw.status ?? Status.InProgress,
@@ -365,8 +394,8 @@
   }
 
   function describePlayers() {
-    return describePlayer(replay.players.one, "Player 1") + " · " +
-      describePlayer(replay.players.two, "Player 2");
+    return opponents.displayName(replay.players.one?.kind, true) + " vs " +
+      opponents.displayName(replay.players.two?.kind, true);
   }
 
   function describePlayer(player, label) {
@@ -393,29 +422,11 @@
       details.push(formatCount(player.maxNodes) + " deterministic nodes");
     }
     const suffix = details.length > 0 ? " (" + details.join(", ") + ")" : "";
-    return label + ": " + (player.kind ?? "Unknown") + suffix;
+    return label + " · " + opponents.displayName(player.kind) + suffix;
   }
 
   function botDisplayName(kind) {
-    if (kind === BotKind.Random) {
-      return "RandomBot";
-    }
-    if (kind === BotKind.Mcts) {
-      return "MctsBot";
-    }
-    if (kind === BotKind.AlphaBeta) {
-      return "AlphaBetaBot";
-    }
-    if (kind === BotKind.JacekInspired) {
-      return "JacekInspiredBot";
-    }
-    if (kind === BotKind.Rank5Derived) {
-      return "Rank5DerivedBot";
-    }
-    if (kind === BotKind.DeepTurnSearch) {
-      return "DeepTurnSearchBot";
-    }
-    return "UnknownBot";
+    return opponents.displayName(kind, true);
   }
 
   function isDepthBot(kind) {
@@ -465,18 +476,9 @@
     return depth;
   }
 
-  function selectedBotKind(value) {
-    if (value === BotKind.Random || value === BotKind.Mcts ||
-        value === BotKind.AlphaBeta || value === BotKind.JacekInspired ||
-        value === BotKind.Rank5Derived || value === BotKind.DeepTurnSearch) {
-      return value;
-    }
-    throw new Error("Unsupported bot kind: " + String(value));
-  }
-
-  function readBotConfig(kindSelect, botSeedInput, iterationsInput, depthInput) {
-    const kind = selectedBotKind(kindSelect.value);
-    if (kind === BotKind.Rank5Derived || kind === BotKind.DeepTurnSearch) {
+  function readBotConfig(kind, botSeedInput, iterationsInput, depthInput) {
+    if (kind === BotKind.Rank5Derived || kind === BotKind.DeepTurnSearch ||
+        kind === BotKind.Relay) {
       return {
         kind: kind,
         seed: "0",
@@ -527,14 +529,39 @@
     if (config.kind === BotKind.Rank5Derived) {
       return RANK5_DERIVED_MAX_NODES;
     }
-    if (config.kind === BotKind.DeepTurnSearch) {
+    if (config.kind === BotKind.DeepTurnSearch || config.kind === BotKind.Relay) {
       return 0;
     }
     return isDepthBot(config.kind) ? config.depth : config.iterations;
   }
 
+  function releaseRelay() {
+    relayPlayer?.dispose();
+    relayPlayer = null;
+    relayOpening = false;
+  }
+
   function clearBotTimer() {
     liveGame.cancelPendingBot();
+  }
+
+  // The rules engine commits a verified full turn. During animation, the
+  // displayed snapshot trails the engine until the last frame is shown.
+  function pauseLiveGame() {
+    clearBotTimer();
+    releaseRelay();
+    if (relayFrames) {
+      const completed = relayFrames.at(-1);
+      relayFrames = null;
+      adoptLiveSnapshot(completed);
+    }
+  }
+
+  function cancelOpening() {
+    if (!relayOpening) return;
+    releaseRelay();
+    setupError.textContent = "";
+    renderInterface();
   }
 
   function liveState() {
@@ -572,6 +599,8 @@
     plyRange.value = String(currentPly);
     if (snapshot.state.status !== Status.InProgress) {
       liveGame.finish();
+      editingFinishedGame = false;
+      releaseRelay();
     }
   }
 
@@ -579,7 +608,7 @@
     if (mode !== MODE_PLAY || !liveSnapshot) {
       return;
     }
-    clearBotTimer();
+    pauseLiveGame();
     liveSession = {
       replay: replay,
       sourceReplay: sourceReplay,
@@ -601,6 +630,7 @@
       return;
     }
 
+    cancelOpening();
     saveLiveSession();
     mode = MODE_REPLAY;
     replay = replaySession.replay;
@@ -623,6 +653,7 @@
       return;
     }
 
+    replayImportId += 1;
     cancelReplayGeneration();
     replaySession = {
       replay: replay,
@@ -679,49 +710,70 @@
     }
   }
 
-  function startNewGame(event) {
+  async function startNewGame(event) {
     event?.preventDefault();
+    if (mode !== MODE_PLAY || relayOpening ||
+        (liveGame.movesEnabled && liveSnapshot && !isLiveTerminal())) return;
 
+    setupError.textContent = "";
+    hostedGameLink.hidden = true;
     let botConfig;
     try {
       botConfig = readBotConfig(
-        botSelect,
-        seedInput,
-        botIterationsInput,
-        botDepthInput,
+        picker.kind, seedInput, botIterationsInput, botDepthInput,
       );
+      botConfig.ruleset = picker.ruleset;
     } catch (error) {
       setupError.textContent = error.message;
+      if (error.input) advancedSettings.open = true;
       error.input?.focus();
       return;
     }
 
-    liveGame.changeSettings();
+    const selectedHuman = support.humanPlayerForTurnOrder(turnOrder.value, Player);
+    pauseLiveGame();
     stopPlayback();
-    setupError.textContent = "";
-    gameError = "";
-    botPausedAfterUndo = false;
-    mode = MODE_PLAY;
-    liveSession = null;
-    const selectedHuman = support.humanPlayerForTurnOrder(
-      sideSelect.value,
-      Player,
-    );
 
+    // Do not replace the previous match until the model is ready.
+    let candidate = null;
     try {
-      adoptLiveSnapshot(gameEngine.startGame(
-        botConfig.seed,
-        selectedHuman,
-        botConfig.kind,
-        botSearchSetting(botConfig),
-      ));
+      if (botConfig.kind === BotKind.Relay) {
+        candidate = globalThis.PaperSoccerRelay.create();
+        relayPlayer = candidate;
+        relayOpening = true;
+        renderInterface();
+        await candidate.ready;
+        if (relayPlayer !== candidate || mode !== MODE_PLAY) return;
+        relayOpening = false;
+      }
+      const initial = gameEngine.startGame(
+        botConfig.seed, selectedHuman, botConfig.kind,
+        botSearchSetting(botConfig), botConfig.ruleset,
+      );
+      liveSession = null;
       activeBotConfig = botConfig;
+      gameError = "";
+      botPausedAfterUndo = false;
+      relayDecision = null;
+      editingFinishedGame = false;
       liveGame.start();
+      adoptLiveSnapshot(initial);
     } catch (error) {
-      gameError = "The C++ game engine could not start: " + error.message;
+      if (candidate && candidate !== relayPlayer) return;
+      releaseRelay();
+      setupError.textContent = error.message;
+      hostedGameLink.hidden = error.code !== "relay_local_file";
+      renderInterface();
+      newGameButton.focus();
+      return;
     }
-    renderInterface();
 
+    renderInterface();
+    controlPanel.scrollTop = 0;
+    canvas.focus({ preventScroll: true });
+    if (window.matchMedia("(max-width: 800px)").matches) {
+      canvas.scrollIntoView({ block: "center" });
+    }
     support.scheduleOpeningBotTurn({
       snapshot: liveSnapshot,
       movesEnabled: liveGame.movesEnabled,
@@ -731,19 +783,33 @@
   }
 
   function changeSettings() {
-    if (!liveSnapshot || isLiveTerminal() || !liveGame.movesEnabled) {
-      return;
-    }
+    if (!liveSnapshot || (!liveGame.movesEnabled && !isLiveTerminal())) return;
+    pauseLiveGame();
     liveGame.changeSettings();
+    editingFinishedGame = isLiveTerminal();
     gameError = "";
     botPausedAfterUndo = false;
     boardView.resetHover();
     renderInterface();
-    botSelect.focus();
+    controlPanel.scrollTop = 0;
+    botSelect.querySelector(":checked")?.focus({ preventScroll: true });
+    document.querySelector(".workspace-header").scrollIntoView({ block: "nearest" });
+  }
+
+  function reopenMatch() {
+    if (!liveSnapshot || setupFields.hidden) return;
+    cancelOpening();
+    restoreActiveGameSettings();
+    setupError.textContent = "";
+    hostedGameLink.hidden = true;
+    editingFinishedGame = false;
+    liveGame.restore(!isLiveTerminal());
+    continueLiveGame();
+    canvas.focus({ preventScroll: true });
   }
 
   function exportHumanMatch() {
-    if (!liveSnapshot) {
+    if (!liveSnapshot || relayFrames) {
       return;
     }
 
@@ -778,15 +844,15 @@
   }
 
   function canUndoMove() {
-    if (mode !== MODE_PLAY || !liveSnapshot || replay.moves.length === 0) {
+    if (mode !== MODE_PLAY || relayOpening || !liveSnapshot || replay.moves.length === 0) {
       return false;
     }
-    return liveGame.movesEnabled || isLiveTerminal();
+    return liveGame.movesEnabled || (isLiveTerminal() && !editingFinishedGame);
   }
 
   function restoreActiveGameSettings() {
-    botSelect.value = activeBotConfig.kind;
-    sideSelect.value = humanPlayer;
+    picker.restore(activeBotConfig);
+    turnOrder.value = humanPlayer;
     seedInput.value = activeBotConfig.seed;
     botIterationsInput.value = String(activeBotConfig.iterations);
     botDepthInput.value = String(activeBotConfig.depth);
@@ -799,11 +865,18 @@
     }
 
     clearBotTimer();
+    releaseRelay();
     try {
-      const snapshot = gameEngine.undo(
-        liveSnapshot.sessionId,
-        liveSnapshot.revision,
-      );
+      // A Relay decision is indivisible, even midway through the animation.
+      let snapshot = relayFrames?.at(-1) ?? liveSnapshot;
+      relayFrames = null;
+      relayDecision = null;
+      const undoRelay = activeBotConfig.kind === BotKind.Relay &&
+        snapshot.replay.moves.at(-1)?.player !== humanPlayer;
+      do {
+        snapshot = gameEngine.undo(snapshot.sessionId, snapshot.revision);
+      } while (undoRelay && snapshot.replay.moves.length > 0 &&
+               snapshot.replay.moves.at(-1).player !== humanPlayer);
       liveGame.start();
       adoptLiveSnapshot(snapshot);
       restoreActiveGameSettings();
@@ -825,6 +898,7 @@
         liveState().toMove === humanPlayer) {
       return;
     }
+    gameError = "";
     botPausedAfterUndo = false;
     scheduleBotTurn();
   }
@@ -879,6 +953,41 @@
     renderInterface();
   }
 
+  async function scheduleRelayTurn() {
+    const request = opponents.relayRequest(liveSnapshot);
+    const client = relayPlayer ??= globalThis.PaperSoccerRelay.create();
+    const isCurrent = () => client === relayPlayer && mode === MODE_PLAY &&
+      liveGame.movesEnabled && liveSnapshot.sessionId === request.sessionId &&
+      liveSnapshot.revision === request.revision;
+    renderInterface();
+    try {
+      await client.ready;
+      if (!isCurrent()) return;
+      const answer = await client.decide(request);
+      if (!isCurrent()) return;
+      const frames = gameEngine.playRelay(
+        answer.sessionId, answer.revision, answer.directions,
+      );
+      relayDecision = answer;
+      relayFrames = frames;
+      showRelayEdge();
+    } catch (error) {
+      if (!isCurrent()) return;
+      releaseRelay();
+      gameError = error.message;
+      botPausedAfterUndo = true;
+      renderInterface();
+    }
+  }
+
+  function showRelayEdge() {
+    const next = relayFrames.shift();
+    if (!relayFrames.length) relayFrames = null;
+    adoptLiveSnapshot(next);
+    if (relayFrames) liveGame.scheduleBot(showRelayEdge, 130);
+    renderInterface();
+  }
+
   function scheduleBotTurn() {
     clearBotTimer();
     if (!liveGame.movesEnabled || botPausedAfterUndo || !liveSnapshot ||
@@ -888,6 +997,10 @@
       return;
     }
 
+    if (activeBotConfig.kind === BotKind.Relay) {
+      scheduleRelayTurn();
+      return;
+    }
     const expectedSessionId = liveSnapshot.sessionId;
     const expectedRevision = liveSnapshot.revision;
     liveGame.scheduleBot(function () {
@@ -969,13 +1082,13 @@
     let playerTwo;
     try {
       playerOne = readBotConfig(
-        replayOneBotSelect,
+        replayOneKind(),
         replayOneSeedInput,
         replayOneIterationsInput,
         replayOneDepthInput,
       );
       playerTwo = readBotConfig(
-        replayTwoBotSelect,
+        replayTwoKind(),
         replayTwoSeedInput,
         replayTwoIterationsInput,
         replayTwoDepthInput,
@@ -986,6 +1099,7 @@
       return;
     }
 
+    replayImportId += 1;
     stopPlayback();
     replaySetupError.textContent = "";
     const generationId = replayGenerationId + 1;
@@ -1105,7 +1219,7 @@
   }
 
   function setReplayPly(ply) {
-    if (mode !== MODE_REPLAY) {
+    if (mode !== MODE_REPLAY || manual) {
       return;
     }
     leaveTryLine();
@@ -1259,7 +1373,7 @@
   function updateLiveDiagnostics() {
     const diagnostics = liveSnapshot?.diagnostics;
     const configuration = diagnostics?.botConfiguration;
-    liveDiagnostics.hidden = !liveSnapshot || !configuration;
+    liveDiagnostics.hidden = !liveSnapshot || !configuration || !setupFields.hidden;
     if (liveDiagnostics.hidden) {
       return;
     }
@@ -1274,11 +1388,27 @@
       typeof configuration.modelSha256 === "string"
       ? " · model SHA-256 " + configuration.modelSha256.slice(0, 12) + "…"
       : "";
-    activeBotConfiguration.textContent = configuration.kind +
+    if (configuration.kind === "Relay") {
+      activeBotConfiguration.textContent = "Neural Best-First Minimax · CodinGame";
+      latestSearch.hidden = !relayDecision;
+      searchPending.hidden = true;
+      if (relayDecision) {
+        const d = relayDecision;
+        const count = d.directions.length;
+        searchVisits.textContent = (d.book ? "Prepared opening" : "Timed search") +
+          " · " + count + (count === 1 ? " edge" : " edges");
+        searchShape.textContent = d.book ? "" : formatCount(d.leaves) +
+          " positions · " + formatDecisionTime(d.elapsedMs * 1000000);
+        searchIndicators.textContent = "";
+        searchDetails.textContent = "Directions " + d.directions +
+          (d.book ? " · Opening table" : " · " + formatCount(d.expansions) +
+            " expanded nodes · " + d.budgetMs + " ms target");
+      }
+      return;
+    }
+    activeBotConfiguration.textContent = opponents.displayName(configuration.kind) +
       (usesRank5Profile || usesDeepProfile
-        ? " — " + (usesRank5Profile ? "50k demo profile" : configuration.profile) +
-          " · deterministic " +
-          formatCount(configuration.maxNodes) + "-node work"
+        ? " · " + formatCount(configuration.maxNodes) + " nodes"
         : " · seed " + configuration.seed) + (usesMcts
         ? " · " + formatCount(configuration.iterations) +
           " new simulations per bot move"
@@ -1406,7 +1536,7 @@
       return;
     }
     if (event.type === "loading") {
-      if (event.kind === "validate") {
+      if (event.kind === "validate" || manual || isContest()) {
         return;
       }
       reviewRunning = true;
@@ -1473,7 +1603,12 @@
     }
   }
 
+  function isContest() {
+    return replay.schema === "papersoccer.replay.v3";
+  }
+
   function canReviewCurrentGame() {
+    if (isContest()) return false;
     if (mode === MODE_PLAY) {
       return Boolean(liveSnapshot) && !gameError && isLiveTerminal();
     }
@@ -1497,7 +1632,7 @@
   }
 
   function runReview(requestedMode) {
-    if (!sourceReplayValidated || reviewRunning) {
+    if (isContest() || !sourceReplayValidated || reviewRunning) {
       return;
     }
     leaveTryLine();
@@ -1542,6 +1677,9 @@
   }
 
   function closeGameReview() {
+    sandboxEpoch += 1;
+    manual = false;
+    branchStatus.textContent = "";
     analysisRunner.cancel();
     reviewRunning = false;
     pendingDeepRefinement = false;
@@ -1697,102 +1835,97 @@
     }
   }
 
-  async function tryRecommendedLine() {
-    const possession = selectedPossession();
-    if (!possession || tryLineReplay || tryLinePending) {
-      return;
-    }
-    const recommended = possessionAction(possession, "recommendedAction");
-    if (recommended.length === 0) {
-      return;
-    }
+  function adoptVariation(snapshot) {
+    tryLineSnapshot = snapshot;
+    const fork = gameReview.cloneJson(snapshot.replay);
+    fork.players = gameReview.cloneJson(replay.players);
+    tryLineReplay = normalizeReplay(fork);
+    tryLinePly = fork.moves.length;
+  }
+
+  // Every variation is tied to one immutable source position. A late worker
+  // reply must not reopen an old line on top of a new replay.
+  async function changeVariation(command, options = {}) {
+    if (tryLinePending) return;
+    const epoch = ++sandboxEpoch;
     const originalFingerprint = gameReview.canonicalJson(sourceReplay);
+    const notice = manual ? branchStatus : tryLineStatus;
     tryLinePending = true;
-    tryLineStatus.textContent = "Creating an authoritative temporary fork…";
+    notice.textContent = options.start ? "Preparing position…" : "Checking move…";
     renderInterface();
     try {
-      const snapshot = await analysisRunner.startSandbox(
-        selectedPossessionIndex,
-      );
+      const snapshot = await command();
+      if (epoch !== sandboxEpoch) return;
       if (gameReview.canonicalJson(sourceReplay) !== originalFingerprint) {
-        throw new Error("The try-line sandbox changed the source replay.");
+        throw new Error("The original replay has changed.");
       }
-      tryLineSnapshot = snapshot;
-      const forkReplay = gameReview.cloneJson(snapshot.replay);
-      forkReplay.players = gameReview.cloneJson(replay.players);
-      tryLineReplay = normalizeReplay(forkReplay);
-      tryLinePly = tryLineReplay.moves.length;
-      tryLineStatus.textContent = "Temporary fork: start at the possession boundary " +
-        "and follow the ghosted recommendation or choose another highlighted legal " +
-        "edge. You control either side; the original replay remains unchanged.";
+      adoptVariation(snapshot);
+      if (manual) {
+        notice.textContent = "Temporary line · Original replay paused at move " + currentPly;
+      } else {
+        notice.textContent = snapshot.state.status === Status.InProgress
+          ? "Follow the recommendation or try another legal move. You control both players."
+          : "This line has ended. The original replay is unchanged.";
+      }
+      if (options.keyboard) canvas.focus();
     } catch (error) {
-      analysisRunner.closeSandbox();
-      tryLineSnapshot = null;
-      tryLineReplay = null;
-      tryLinePly = 0;
-      tryLineStatus.textContent = "Could not create the temporary fork: " +
-        error.message;
+      if (epoch !== sandboxEpoch) return;
+      if (options.start) {
+        analysisRunner.closeSandbox();
+        manual = false;
+      }
+      notice.textContent = "Could not update this line. " + error.message;
     } finally {
-      tryLinePending = false;
-      boardView.resetHover();
-      renderInterface();
+      if (epoch === sandboxEpoch) {
+        tryLinePending = false;
+        boardView.resetHover();
+        renderInterface();
+      }
     }
   }
 
-  async function playSandboxMove(move, keyboardActivated) {
+  function tryRecommendedLine() {
+    const possession = selectedPossession();
+    if (!possession || tryLineReplay || tryLinePending || isContest() ||
+        !possessionAction(possession, "recommendedAction").length) return;
+    return changeVariation(
+      async () => await analysisRunner.startSandbox(selectedPossessionIndex),
+      { start: true },
+    );
+  }
+
+  function startManualLine() {
+    if (mode !== MODE_REPLAY || !isContest() || !sourceReplayValidated ||
+        manual || tryLinePending || isGeneratingReplay || branchButton.disabled) return;
+    stopPlayback();
+    manual = true;
+    return changeVariation(
+      () => analysisRunner.startManual(sourceReplay, currentPly),
+      { start: true, keyboard: true },
+    );
+  }
+
+  function playSandboxMove(move, keyboardActivated) {
     const legal = interactiveLegalMoves().find(function (candidate) {
       return candidate.id === move.id && samePoint(candidate.to, move.to);
     });
-    if (!legal || tryLinePending) {
-      return;
-    }
-    const originalFingerprint = gameReview.canonicalJson(sourceReplay);
-    tryLinePending = true;
-    tryLineStatus.textContent = "Applying the sandbox edge with the C++ rules engine…";
-    renderInterface();
-    try {
-      const snapshot = await analysisRunner.playSandbox(legal.to);
-      if (gameReview.canonicalJson(sourceReplay) !== originalFingerprint) {
-        throw new Error("The try-line sandbox changed the source replay.");
-      }
-      tryLineSnapshot = snapshot;
-      const forkReplay = gameReview.cloneJson(snapshot.replay);
-      forkReplay.players = gameReview.cloneJson(replay.players);
-      tryLineReplay = normalizeReplay(forkReplay);
-      tryLinePly = tryLineReplay.moves.length;
-      if (snapshot.state.status === Status.InProgress) {
-        tryLineStatus.textContent = "Temporary fork: choose another highlighted " +
-          "legal edge. You control both sides; the original replay is unchanged.";
-      } else {
-        tryLineStatus.textContent = "The temporary fork reached " +
-          statusName(snapshot.state.status).toLowerCase() +
-          ". The original replay is unchanged.";
-      }
-      if (keyboardActivated) {
-        canvas.focus();
-      }
-    } catch (error) {
-      tryLineStatus.textContent = "The sandbox move was rejected: " + error.message;
-    } finally {
-      tryLinePending = false;
-      boardView.resetHover();
-      renderInterface();
-    }
+    if (!legal || tryLinePending) return;
+    return changeVariation(
+      async () => await analysisRunner.playSandbox(legal.to),
+      { keyboard: keyboardActivated },
+    );
   }
 
   function leaveTryLine() {
-    if (!tryLineReplay) {
-      analysisRunner.closeSandbox();
-      tryLineSnapshot = null;
-      tryLinePending = false;
-      return;
-    }
+    sandboxEpoch += 1;
+    manual = false;
     analysisRunner.closeSandbox();
     tryLineReplay = null;
     tryLinePly = 0;
     tryLineSnapshot = null;
     tryLinePending = false;
     tryLineStatus.textContent = "";
+    branchStatus.textContent = "";
     boardView.resetHover();
   }
 
@@ -1818,6 +1951,9 @@
   }
 
   function updateText() {
+    const choosing = mode === MODE_PLAY && !setupFields.hidden;
+    const contest = choosing ? picker.ruleset === "codingame" : isContest();
+    rulesStamp.textContent = contest ? "CodinGame" : "Standard";
     if (tryLineReplay) {
       updateReplayText();
     } else if (mode === MODE_PLAY) {
@@ -1828,8 +1964,9 @@
   }
 
   function updatePlayText() {
-    if (!liveSnapshot) {
-      replayTitle.textContent = "Choose who takes the opening move";
+    replayTitle.removeAttribute("title");
+    if (!liveSnapshot || !setupFields.hidden) {
+      replayTitle.textContent = "Choose an opponent";
       plyLabel.textContent = "New game";
       statusLabel.textContent = gameError ? "Game could not start" : "Ready to start";
       moveLabel.textContent = gameError ||
@@ -1842,8 +1979,7 @@
     }
 
     const attackDirection = humanPlayer === Player.One ? "top" : "bottom";
-    replayTitle.textContent = "You are " + playerName(humanPlayer) +
-      " · Attack the " + attackDirection + " goal";
+    replayTitle.textContent = playerName(humanPlayer) + " · Attack " + attackDirection;
     plyLabel.textContent = replay.moves.length === 0
       ? "New game"
       : "Move " + replay.moves.length;
@@ -1858,7 +1994,7 @@
       moveLabel.textContent = "Game over after " + replay.moves.length +
         (replay.moves.length === 1 ? " move." : " moves.") +
         " Start a new game to play again.";
-      boardTurnBadge.textContent = humanWon ? "You won!" : activeBotName() + " won";
+      boardTurnBadge.textContent = humanWon ? "You won!" : "Game over";
     } else if (!liveGame.movesEnabled) {
       statusLabel.textContent = "Settings unlocked";
       moveLabel.textContent = "This game is paused and remains available to export. " +
@@ -1875,10 +2011,12 @@
       statusLabel.textContent = movesAgain
         ? activeBotName() + " moves again"
         : activeBotName() + "’s turn";
-      moveLabel.textContent = movesAgain
+      moveLabel.textContent = relayFrames
+        ? "Playing Relay’s planned rebound sequence."
+        : movesAgain
         ? "It bounced off a boundary or visited point. Choosing another move…"
         : "Choosing a move…";
-      boardTurnBadge.textContent = movesAgain ? "Bot moves again" : "Bot is thinking";
+      boardTurnBadge.textContent = relayFrames ? "Relay rebounds" : movesAgain ? "Bot moves again" : "Bot is thinking";
     } else {
       const legalCount = liveLegalMoves().length;
       const movesAgain = lastLiveMove?.player === humanPlayer &&
@@ -1903,7 +2041,21 @@
 
   function updateReplayText() {
     replayTitle.textContent = describePlayers();
+    replayTitle.title = describePlayer(replay.players.one, "Player 1") + " · " +
+      describePlayer(replay.players.two, "Player 2");
 
+    if (manual && tryLineSnapshot) {
+      const current = tryLineSnapshot.state;
+      const active = current.status === Status.InProgress;
+      plyLabel.textContent = "Variation from move " + currentPly;
+      statusLabel.textContent = active ? playerName(current.toMove) + " to move" : statusName(current.status);
+      moveLabel.textContent = active
+        ? "You control both players. Choose a highlighted point."
+        : "This variation has ended. Undo a move or return to the replay.";
+      boardDescription.textContent = statusLabel.textContent + ". Ball at " +
+        formatPoint(current.ball) + ". " + moveLabel.textContent;
+      return;
+    }
     if (tryLineReplay) {
       plyLabel.textContent = "Temporary recommended line";
       statusLabel.textContent = "Try this line sandbox";
@@ -1952,12 +2104,12 @@
     const playingSandbox = Boolean(tryLineSnapshot);
     gameSetup.hidden = !playingGame;
     replaySetup.hidden = playingGame;
-    if (reviewPanelOpen) {
+    if (reviewPanelOpen || manual) {
       replaySetup.hidden = true;
     }
     moveChoicesSection.hidden = !playingGame && !playingSandbox;
     liveHistoryControls.hidden = !playingGame;
-    replayControls.hidden = playingGame || playingSandbox;
+    replayControls.hidden = playingGame || playingSandbox || manual;
     boardTargets.hidden = !playingGame && !playingSandbox;
     boardTurnBadge.hidden = !playingGame;
     playModeButton.setAttribute("aria-pressed", String(playingGame));
@@ -1978,6 +2130,23 @@
     syncLiveHistoryControls();
     syncReplayGenerationControls();
     updateLiveDiagnostics();
+    const setup = playingGame && !setupFields.hidden;
+    document.querySelector(".app-shell").classList.toggle("is-setting-up", setup);
+    controlPanel.classList.toggle("is-initial", setup);
+    controlPanel.classList.toggle("is-manual", manual);
+    boardTurnBadge.hidden = setup || !playingGame;
+    watchMatchButton.hidden = !playingGame || !isContest() || !isLiveTerminal() || relayOpening;
+    variationControls.hidden = playingGame || !isContest() || !sourceReplayValidated;
+    branchButton.hidden = manual;
+    branchButton.disabled = isGeneratingReplay || tryLinePending ||
+      (currentPly === replay.moves.length && replay.status !== Status.InProgress);
+    branchUndo.hidden = !manual;
+    branchUndo.disabled = tryLinePending || !tryLineSnapshot?.canUndo;
+    branchReturn.hidden = !manual;
+    if (manual) {
+      moveListHeading.textContent = "Original replay";
+      boardHeading.textContent = "Manual variation";
+    }
   }
 
   function syncLiveGameControls() {
@@ -1985,73 +2154,69 @@
       hasGame: Boolean(liveSnapshot),
       movesEnabled: liveGame.movesEnabled,
       isTerminal: isLiveTerminal(),
-      usesMcts: botSelect.value === BotKind.Mcts,
-      usesDepth: isDepthBot(botSelect.value),
+      usesMcts: picker.kind === BotKind.Mcts,
+      usesDepth: isDepthBot(picker.kind),
     });
+    const finished = liveSnapshot && isLiveTerminal() && !editingFinishedGame;
+    const locked = Boolean(state.locked || finished);
     support.syncConfigurationControls({
-      botSelect: botSelect,
-      sideSelect: sideSelect,
-      seedInput: seedInput,
-      budgetInput: botIterationsInput,
-      depthInput: botDepthInput,
-      startButton: newGameButton,
-      changeSettingsButton: changeSettingsButton,
-      exportButton: exportGameButton,
-    }, state);
-    if (botSelect.value === BotKind.Rank5Derived ||
-        botSelect.value === BotKind.DeepTurnSearch) {
-      seedInput.disabled = true;
-    }
-    gameSetup.classList.toggle("is-configuration-locked", state.locked);
+      botSelect, sideSelect, seedInput, budgetInput: botIterationsInput,
+      depthInput: botDepthInput, startButton: newGameButton,
+      changeSettingsButton, exportButton: exportGameButton,
+    }, { ...state, locked });
+    setupFields.hidden = locked;
+    setupFields.disabled = locked || relayOpening;
+    returnToMatch.hidden = !liveSnapshot || locked || relayOpening;
+    if (advancedSettings.hidden) seedInput.disabled = true;
+    matchHeading.textContent = locked ? activeBotName() : "New game";
+    newGameButton.disabled = relayOpening;
+    newGameButton.textContent = relayOpening ? "Loading Relay…" :
+      setupError.textContent && picker.kind === BotKind.Relay ? "Retry" :
+        liveSnapshot ? "Start new game" : "Start game";
+    changeSettingsButton.textContent = finished ? "New game" : "Change settings";
+    exportGameButton.disabled = Boolean(relayFrames);
+    loadCancel.hidden = !relayOpening;
+    relayStatus.hidden = !relayOpening;
+    relayStatus.textContent = relayOpening ? "Preparing Relay’s model before kickoff…" : "";
+    gameSetup.classList.toggle("is-configuration-locked", locked);
   }
 
   function syncLiveHistoryControls() {
     undoMoveButton.disabled = !canUndoMove();
+    const undoTurn = activeBotConfig.kind === BotKind.Relay &&
+      lastLiveMove && lastLiveMove.player !== humanPlayer;
+    undoMoveButton.textContent = undoTurn ? "↶ Undo Relay turn" : "↶ Undo move";
+    undoMoveButton.title = undoTurn ? "Return to the start of Relay’s turn" : "Take back one move";
     resumeBotButton.hidden = !botPausedAfterUndo || !liveSnapshot ||
       isLiveTerminal() || liveState().toMove === humanPlayer;
+    resumeBotButton.textContent = gameError ? "Retry Relay" : "Continue bot";
   }
 
   function syncBotSetupFields() {
-    const playUsesMcts = botSelect.value === BotKind.Mcts;
-    const playUsesDepth = isDepthBot(botSelect.value);
-    const playUsesRank5Profile = botSelect.value === BotKind.Rank5Derived;
-    const playUsesFixedProfile = playUsesRank5Profile ||
-      botSelect.value === BotKind.DeepTurnSearch;
+    const playUsesMcts = picker.kind === BotKind.Mcts;
+    const playUsesDepth = isDepthBot(picker.kind);
+    const playUsesFixedProfile = !playUsesMcts && !playUsesDepth &&
+      picker.kind !== BotKind.Random;
+    advancedSettings.hidden = playUsesFixedProfile;
+    advancedSettings.querySelector("summary").textContent =
+      picker.kind === BotKind.Random ? "Seed settings" : "Search settings";
     botSeedField.hidden = playUsesFixedProfile;
     seedInput.disabled = playUsesFixedProfile;
     botIterationsField.hidden = !playUsesMcts;
     botIterationsInput.disabled = !playUsesMcts;
     botDepthField.hidden = !playUsesDepth;
     botDepthInput.disabled = !playUsesDepth;
-    botRank5Profile.hidden = !playUsesRank5Profile;
-    playSetupEyebrow.textContent = "Play vs " + botDisplayName(botSelect.value);
 
-    const playerOneUsesMcts = replayOneBotSelect.value === BotKind.Mcts;
-    const playerTwoUsesMcts = replayTwoBotSelect.value === BotKind.Mcts;
-    const playerOneUsesDepth = isDepthBot(replayOneBotSelect.value);
-    const playerTwoUsesDepth = isDepthBot(replayTwoBotSelect.value);
-    const playerOneUsesRank5Profile =
-      replayOneBotSelect.value === BotKind.Rank5Derived;
-    const playerTwoUsesRank5Profile =
-      replayTwoBotSelect.value === BotKind.Rank5Derived;
-    const playerOneUsesFixedProfile = playerOneUsesRank5Profile ||
-      replayOneBotSelect.value === BotKind.DeepTurnSearch;
-    const playerTwoUsesFixedProfile = playerTwoUsesRank5Profile ||
-      replayTwoBotSelect.value === BotKind.DeepTurnSearch;
+    const playerOneUsesFixedProfile = replayOneBotSelect.value === BotKind.Rank5Derived;
+    const playerTwoUsesFixedProfile = replayTwoBotSelect.value === BotKind.Rank5Derived;
     replayOneSeedField.hidden = playerOneUsesFixedProfile;
     replayTwoSeedField.hidden = playerTwoUsesFixedProfile;
-    replayOneSeedInput.disabled = isGeneratingReplay || playerOneUsesFixedProfile;
-    replayTwoSeedInput.disabled = isGeneratingReplay || playerTwoUsesFixedProfile;
-    replayOneIterationsField.hidden = !playerOneUsesMcts;
-    replayTwoIterationsField.hidden = !playerTwoUsesMcts;
-    replayOneIterationsInput.disabled = isGeneratingReplay || !playerOneUsesMcts;
-    replayTwoIterationsInput.disabled = isGeneratingReplay || !playerTwoUsesMcts;
-    replayOneDepthField.hidden = !playerOneUsesDepth;
-    replayTwoDepthField.hidden = !playerTwoUsesDepth;
-    replayOneDepthInput.disabled = isGeneratingReplay || !playerOneUsesDepth;
-    replayTwoDepthInput.disabled = isGeneratingReplay || !playerTwoUsesDepth;
-    replayOneRank5Profile.hidden = !playerOneUsesRank5Profile;
-    replayTwoRank5Profile.hidden = !playerTwoUsesRank5Profile;
+    replayOneIterationsField.hidden = replayOneBotSelect.value !== BotKind.Mcts;
+    replayTwoIterationsField.hidden = replayTwoBotSelect.value !== BotKind.Mcts;
+    replayOneDepthField.hidden = !isDepthBot(replayOneBotSelect.value);
+    replayTwoDepthField.hidden = !isDepthBot(replayTwoBotSelect.value);
+    replayOneRank5Profile.hidden = !expertAvailable || !playerOneUsesFixedProfile;
+    replayTwoRank5Profile.hidden = !expertAvailable || !playerTwoUsesFixedProfile;
   }
 
   function updateReplayControls() {
@@ -2152,7 +2317,7 @@
         row.setAttribute("aria-current", "step");
       }
 
-      if (mode === MODE_REPLAY) {
+      if (mode === MODE_REPLAY && !manual) {
         row.addEventListener("click", function () {
           setReplayPly(move.ply);
         });
@@ -2202,7 +2367,7 @@
   }
 
   function startPlayback() {
-    if (mode !== MODE_REPLAY || replay.moves.length === 0) {
+    if (manual || mode !== MODE_REPLAY || replay.moves.length === 0) {
       return;
     }
     if (currentPly >= replay.moves.length) {
@@ -2265,10 +2430,28 @@
   gameSetup.removeEventListener("submit", preventSetupSubmit);
   gameSetup.addEventListener("submit", startNewGame);
   changeSettingsButton.addEventListener("click", changeSettings);
+  returnToMatch.addEventListener("click", reopenMatch);
   exportGameButton.addEventListener("click", exportHumanMatch);
   undoMoveButton.addEventListener("click", undoLastMove);
   resumeBotButton.addEventListener("click", resumeBotTurn);
   reviewGameButton.addEventListener("click", openGameReview);
+  watchMatchButton.addEventListener("click", function () {
+    if (isContest() && isLiveTerminal() && liveSnapshot) {
+      loadReplay(sourceReplay, false, { validated: true });
+      branchButton.focus();
+    }
+  });
+  branchButton.addEventListener("click", startManualLine);
+  branchUndo.addEventListener("click", function () {
+    if (manual && tryLineSnapshot?.canUndo) {
+      changeVariation(() => analysisRunner.undoSandbox());
+    }
+  });
+  branchReturn.addEventListener("click", function () {
+    leaveTryLine();
+    renderInterface();
+    branchButton.focus();
+  });
   closeReviewButton.addEventListener("click", closeGameReview);
   fastReviewButton.addEventListener("click", startFastReview);
   deepReviewButton.addEventListener("click", startDeepReview);
@@ -2280,9 +2463,18 @@
   });
   exportReviewButton.addEventListener("click", exportGameReview);
   replaySetup.addEventListener("submit", generateBotReplay);
-  botSelect.addEventListener("change", syncBotSetupFields);
-  replayOneBotSelect.addEventListener("change", syncBotSetupFields);
-  replayTwoBotSelect.addEventListener("change", syncBotSetupFields);
+  gameSetup.addEventListener("change", function () {
+    setupError.textContent = "";
+    hostedGameLink.hidden = true;
+    renderInterface();
+  });
+  loadCancel.addEventListener("click", cancelOpening);
+  function replaySettingsChanged() {
+    syncBotSetupFields();
+    syncReplayGenerationControls();
+  }
+  replayOneBotSelect.addEventListener("change", replaySettingsChanged);
+  replayTwoBotSelect.addEventListener("change", replaySettingsChanged);
   playModeButton.addEventListener("click", showPlayMode);
   replayModeButton.addEventListener("click", showReplayMode);
 
@@ -2296,6 +2488,7 @@
     replayImportId = importId;
     try {
       const raw = JSON.parse(await file.text());
+      if (importId !== replayImportId) return;
       replayGenerationStatus.textContent = "Validating replay with the C++ rules engine…";
       await analysisRunner.validate(raw);
       if (importId !== replayImportId) {
@@ -2304,7 +2497,9 @@
       validatedImportedDocument = raw;
       loadReplay(raw);
       validatedImportedDocument = null;
-      replayGenerationStatus.textContent = "Replay validated and ready for review.";
+      replayGenerationStatus.textContent = isContest()
+        ? "CodinGame replay ready. Pause to try another move."
+        : "Replay validated and ready for review.";
     } catch (error) {
       if (importId === replayImportId) {
         replayGenerationStatus.textContent = "";
@@ -2344,7 +2539,7 @@
   }
 
   document.addEventListener("keydown", function (event) {
-    if (mode !== MODE_REPLAY) {
+    if (mode !== MODE_REPLAY || manual) {
       return;
     }
     const target = event.target;
