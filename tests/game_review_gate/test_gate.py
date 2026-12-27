@@ -18,6 +18,23 @@ class FrozenManifestTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.context = gate.validate_manifest(MANIFEST, repository=REPOSITORY)
 
+    def test_original_phase_records_are_resolved_without_changing_the_manifest(self):
+        # Published in cacfc0b. These are the original JSON bytes, including
+        # the competition source identities and timestamps.
+        expected = {
+            "development": "385b0ae3188cbae1be862ec4923882619c986d3300d5fe6be366d214232eeae3",
+            "validation": "bed3f413b054dacd9144252051a0844528316bc01e1a7eab79dd9eae2c564ea5",
+            "test": "d1bcf0acfc687fa085c39fe7b1b9af42799acefc7f868f61f75ff9c1d26d827f",
+        }
+        for phase, digest in expected.items():
+            path = gate._phase_result_path(self.context, phase)
+            self.assertEqual(path, MANIFEST.parent / "phases" / f"{phase}.json")
+            self.assertEqual(gate.sha256_file(path), digest)
+            self.assertEqual(
+                self.context.manifest["outputs"]["phase_results"][phase],
+                f"benchmarks/game_review_gate/results/{phase}.json",
+            )
+
     def test_frozen_openings_are_complete_and_disjoint(self) -> None:
         context = self.context
         self.assertEqual(len(context.gate_banks), 12)

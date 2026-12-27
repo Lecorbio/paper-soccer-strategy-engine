@@ -252,6 +252,10 @@ def _sha256(value: Any, where: str) -> str:
 
 def _repo_path(repository: pathlib.Path, value: Any, where: str) -> pathlib.Path:
     text = _string(value, where)
+    # Keep the original result names inside the frozen manifest. Only the
+    # three checked-in phase summaries moved. Raw runs still live in results/.
+    if text in {f"benchmarks/game_review_gate/results/{phase}.json" for phase in PHASES}:
+        text = text.replace("/results/", "/phases/")
     raw = pathlib.Path(text)
     if raw.is_absolute() or ".." in raw.parts:
         raise GateError(f"{where} must be a repository-relative path")

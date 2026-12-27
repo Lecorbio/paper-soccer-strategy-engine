@@ -59,6 +59,11 @@ The [experiment catalog](../docs/campaigns.md) includes unsuccessful trials.
 The [history guide](../docs/history.md) explains how to interpret source
 hashes and archived evidence.
 
+The [Game Review study](../benchmarks/game_review_gate/REPORT.md) records
+the [development](../benchmarks/game_review_gate/phases/development.json),
+[validation](../benchmarks/game_review_gate/phases/validation.json) and
+[test](../benchmarks/game_review_gate/phases/test.json) phases separately.
+
 ## Adding an observation
 
 Create `results/<bot-id>/YYYY-MM-DD/` using the observation date. Keep the

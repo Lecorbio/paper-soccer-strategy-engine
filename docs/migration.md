@@ -19,6 +19,7 @@ the submitted program stayed the same.
 | `docs/results/relay/` | [Relay on 27 December 2026](../results/relay/2026-12-27/README.md) |
 | Standings under `quantized_alpha_beta/` | [27 September 2026](../results/quantized_alpha_beta/2026-09-27/README.md) and [9 October 2026](../results/quantized_alpha_beta/2026-10-09/README.md) |
 | `docs/bots/` | Each bot’s overview or strategy guide, linked from the [catalog](../bots/README.md) |
+| `benchmarks/game_review_gate/results/` | [Game Review phase summaries](../benchmarks/game_review_gate/phases/) with original JSON and source identities |
 | Completed studies under `docs/` | [Research archive by subject](archive/README.md) |
 
 For a bookmark that names an old file, open the

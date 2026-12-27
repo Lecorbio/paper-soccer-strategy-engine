@@ -228,7 +228,8 @@ RELOCATED_JACEK_TREE = {
 }
 
 
-# The two validation readers were relocated to the new bot paths. Their
+# The validation readers use the new bot paths and Game Review now groups
+# its phase summaries in phases/. The original
 # manifests, game data and model checkpoints are unchanged. Retain the old
 # accepted identities above and accept only these exact additional trees.
 RELOCATED_BENCHMARK_TREES = (
@@ -242,8 +243,8 @@ RELOCATED_BENCHMARK_TREES = (
     (PROTECTED_TREE_EQUIVALENTS[5][0], {
         "path": "benchmarks/game_review_gate",
         "file_count": 27,
-        "total_bytes": 5_703_900,
-        "tree_sha256": "74be07675e2b90eaac32768dc4f026a269af79d91db91a9c310a86274916e05c",
+        "total_bytes": 5_704_196,
+        "tree_sha256": "974071b965c1f5d59c4c96a0021d5c16a27e2680fc9e2af83e5664960e6b106c",
         "tree_hash_algorithm": "sha256(path-nul-size-nul-file_digest-nul)/v1",
     }),
 )
