@@ -27,6 +27,9 @@ flowchart LR
     Study[Frozen flagship snapshot + charts] --> Benchmarks
 
     Browser --> LiveBridge[Gameplay Wasm bridge]
+    Browser --> RelayWorker[On-demand Relay worker]
+    RelayWorker --> Relay[Original contest program in Wasm]
+    Relay -->|Full turn| LiveBridge
     Browser --> Worker[Classic Game Review worker]
     Browser -. file fallback .-> ReviewMain[Second main-thread analysis module]
     Worker --> ReviewBridge[Analysis Wasm bridge]
@@ -174,6 +177,36 @@ are not compatible with every direct-file browser. See
 [Reproducibility](reproducibility.md#webassembly-artifacts) for the pinned build
 and freshness check.
 
+The [opponent picker](../web/opponents.js) maps descriptive names to stable
+engine keys. Standard matches use the original `ps_start_game` entry point.
+`ps_start_codingame` selects an 8 × 10 pitch with own goals and a loss for the
+last mover on a block. This entry point accepts Random, MCTS, Classic
+Alpha-Beta and the web-only Relay seat. The Standard bot-versus-bot generator
+keeps its existing IDs and match settings.
+
+### Relay worker
+
+[The worker](../web/relay-worker.js) loads [Relay’s browser bridge](../src/web/relay_wasm_bridge.cpp)
+only on demand. The bridge includes the [exact submitted program](../bots/relay/submission.cpp)
+with its console main disabled. One worker owns one search tree. The browser
+sends the side, first-turn flag, chronological edge directions, session ID and
+revision. The worker verifies the turn boundary and reuses matching subtrees.
+
+`ps_play_relay` checks the entire answer on a copy of the position before
+publishing the turn. The interface animates its successive snapshots. During
+animation, exports wait for the last frame and undo rolls back the full turn.
+Session changes terminate the worker and discard late messages. Timed search,
+startup and failure detection have separate clocks.
+
+### Replay and review
+
+The website stores CodinGame rules in `papersoccer.replay.v3`. Earlier replay
+versions retain their Standard semantics. The analysis module validates both
+rulesets, but only Standard supports evaluation and grading.
+`ps_review_sandbox_manual` creates a separate match at a selected CodinGame
+edge, including the middle of a rebound. `ps_review_sandbox_undo` cannot cross
+that starting point. Playback and manual variations need no Relay instance.
+
 Post-game analysis is deliberately isolated from live play.
 `src/web/review_wasm_bridge.cpp` compiles to the lazy-loaded
 `web/papersoccer-analysis-wasm.js`, with its own Wasm instance, a fixed 64 MiB
@@ -294,7 +327,7 @@ The [tooling guide](tooling.md) describes the research Python module boundaries.
 │   ├── cli/                    Terminal game
 │   ├── opening_bank/           Verified benchmark openings
 │   ├── replay/                 Replay export
-│   └── web/                    Browser sessions and WebAssembly bridges
+│   └── web/                    Browser sessions and three WebAssembly bridges
 ├── web/                        Playable game and static results pages
 ├── tests/                      Shared behavior and integration tests
 ├── models/                     Shared checkpoints and provenance

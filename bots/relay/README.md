@@ -1,6 +1,6 @@
 # Relay
 
-[Contest source](submission.cpp) · [Strategy](strategy.md) · [Build and play](how-to.md) · [Training](training/README.md) · [Experiments](EXPERIMENTS.md)
+[**Play Relay**](https://lecorbio.github.io/paper-soccer-strategy-engine/?opponent=relay) · [Contest source](submission.cpp) · [Strategy](strategy.md) · [Build and play](how-to.md) · [Training](training/README.md) · [Experiments](EXPERIMENTS.md)
 
 Relay finished **first of 263 players** on CodinGame Paper Soccer on
 27 December 2026. Playing as Lecorbio, it won 75 of 90 games and scored
@@ -20,6 +20,12 @@ The distinction drives Relay's search. Each action includes every mandatory
 rebound, and paths that end at the same spot can leave very different games.
 
 ## Run the winning bot
+
+On the [website](https://lecorbio.github.io/paper-soccer-strategy-engine/?opponent=relay),
+choose a side and start the game. Relay uses the submitted C++ search, embedded
+weights and opening book in a background worker. Its clock covers the entire
+turn. An instant prepared move counts as a turn. Hardware affects how many
+positions it can search, so browser games can differ from the recorded run.
 
 Paste all of [submission.cpp](submission.cpp) into the C++ editor for
 [Paper Soccer](https://www.codingame.com/ide/puzzle/paper-soccer), or

@@ -7,7 +7,7 @@ Each branch represents one edge. After a rebound, the bot keeps choosing
 for the same player. It can reuse the part of the tree that matches the
 next position.
 
-Choose **MctsBot** in the browser or terminal, or use `--candidate-kind mcts`
+Choose **Monte Carlo Tree Search** in the browser or **MctsBot** in the terminal, or use `--candidate-kind mcts`
 in the native arena. Native play supports normal and CodinGame rules.
 Try changing the number of simulations while keeping the seed fixed.
 The default is 2,000 new simulations per move.

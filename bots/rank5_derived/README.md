@@ -2,7 +2,7 @@
 
 [Bot catalog](../README.md) · [Source](rank5_derived.cpp) · [Tests](tests/rank5_derived_test.cpp)
 
-Choose **Rank5DerivedBot — 50k demo profile** in the browser, or use
+Choose **Full-Turn Alpha-Beta → Fast** in the browser, or use
 `--candidate-kind rank5-derived` in the native arena. This fixed profile
 uses normal 8×10 demo rules and a budget of 50,000 nodes per search.
 

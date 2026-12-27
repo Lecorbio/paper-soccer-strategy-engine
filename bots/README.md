@@ -58,7 +58,7 @@ establish a stronger live bot.
 ## Engine bots
 
 Start with [RandomBot](random/README.md) to see how the engine chooses a
-legal edge, or play against **Expert — DeepTurnSearch** in the
+legal edge, or play against **Full-Turn Alpha-Beta · Expert** in the
 [browser demo](https://lecorbio.github.io/paper-soccer-strategy-engine/).
 All seven bots share the [C++ interface](../include/papersoccer/bot.hpp)
 and [factory](../src/engine/bot.cpp).
@@ -73,9 +73,11 @@ and [factory](../src/engine/bot.cpp).
 | [DeepTurnSearchBot](deep_turn_search/README.md) | Uses the deeper Game Review search | Browser, arena | `deep-turn-search` |
 | [JacekReplayBfmBot](jacek_replay_bfm/README.md) | Compares complete turns with a replay-trained value model | Terminal, arena | `jacek-replay-bfm` |
 
-The browser uses normal demo rules. Native RandomBot, MctsBot and
-AlphaBetaBot also support CodinGame rules. JacekReplayBfmBot requires
-CodinGame rules and a model file. The other three use normal 8×10 rules.
+The browser offers Standard and CodinGame rules. Random Moves, Monte Carlo
+Tree Search and Classic Alpha-Beta support both. Neural Alpha-Beta and
+Full-Turn Alpha-Beta (Fast and Expert) use Standard rules.
+[Relay](relay/README.md) plays under CodinGame rules in its own browser worker.
+The native JacekReplayBfmBot needs CodinGame rules and a model file.
 Pass the arena kind to `--candidate-kind` or `--reference-kind`.
 
 ## Working with a bot

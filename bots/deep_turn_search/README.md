@@ -2,7 +2,7 @@
 
 [Bot catalog](../README.md) · [Source](deep_turn_search.cpp) · [Game Review tests](../../tests/analysis/game_review_test.cpp)
 
-Choose **Expert — DeepTurnSearch** in the browser to play against the
+Choose **Full-Turn Alpha-Beta → Expert** in the browser to play against the
 400,000-node profile. The native arena also offers 100,000 and 200,000
 nodes. Use `--candidate-kind deep-turn-search` and set
 `--candidate-complete-turn-max-nodes` to the desired budget.

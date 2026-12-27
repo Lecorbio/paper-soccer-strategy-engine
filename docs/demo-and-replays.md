@@ -11,89 +11,99 @@ pages without loading the gameplay module on either results page.
 
 ## Run the browser locally
 
-Both generated single-file WebAssembly modules are checked in, so the app does
-not need a local server or compiler:
+Open [the hosted game](https://lecorbio.github.io/paper-soccer-strategy-engine/)
+or serve the static files from the repository root. No compiler is needed.
 
-```bash
-open web/index.html
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory web
 ```
 
-On other platforms, open `web/index.html` as a local file in a modern browser.
-See [Reproducibility](reproducibility.md#webassembly-artifacts) only when
-changing a C++ browser boundary or verifying the checked-in modules. Under
-`file://`, Game Review automatically uses its direct-file main-thread fallback
-if the browser refuses to create or load its classic worker.
+Open [localhost](http://127.0.0.1:8000/) in a modern browser. You can also open
+`web/index.html` directly for the six original players, replay import, manual
+exploration and Standard Game Review. Relay needs an HTTP or HTTPS page and
+a browser with WebAssembly SIMD and worker support.
 
 ## Play against a bot
 
-The app starts in **Play vs bot** mode:
+Select **Play vs bot**, choose the rules, then pick an opponent. You can
+[open the Relay setup directly](https://lecorbio.github.io/paper-soccer-strategy-engine/?opponent=relay).
+The game waits for you to choose **Start game**.
 
-1. Choose `RandomBot`, `MctsBot`, `AlphaBetaBot`, `JacekInspiredBot`, or
-   `Rank5DerivedBot — 50k demo profile`. The completed frozen gate currently
-   enables `Expert — DeepTurnSearch` and binds it to `deep-400k`.
-2. Choose **Move first** to play as Player 1 and attack the top goal, or **Move
-   second** to play as Player 2, let the bot open, and attack the bottom goal.
-3. Configure the opponent where applicable. MCTS exposes a seed and a fixed
-   number of new simulations per move. Alpha-beta and Jacek-inspired profiles
-   expose possession-handoff depth. They are deterministic, so their recorded
-   seed is metadata rather than a decision input.
-4. Select **Start**, then click a highlighted destination. A destination marked
-   `↻` grants another edge in the same possession.
+| Rule | Standard | CodinGame |
+| --- | --- | --- |
+| Own goal | You cannot enter your own goal. | You can score against yourself and lose. |
+| No legal moves remain | The player due to move loses. | The player who made the last move loses. |
+| After a match | Game Review and recommended lines | Replay and manual exploration |
 
-The Rank5Derived profile hides seed and search controls because its browser
-contract is fixed: 50,000 nodes, no wall-clock cutoff, 0% learned-value blend,
-and no replay-book corrections. It reuses search code from the authentic
-rank-5 submission under different game rules. It is not the ranked entrant, and
-its demo measurements must not be attributed to that entrant. The precise
-differences are in [Rules and algorithms](algorithms.md#rank5derivedbot).
+**Move first** puts you at Player 1 attacking the top goal. **Move second**
+lets the bot open and gives you the bottom goal to attack. Choose a highlighted
+destination on the board or use its corresponding keyboard button. A ↻ marks
+a rebound where the same player continues, unless the match has ended.
 
-The setup remains unlocked on first load so the turn order can be chosen before
-the game starts. Once play begins, the opponent, turn order, seed, and search
-setting remain visible and locked. Search opponents expose their latest
-diagnostics. Depending on the bot, these include MCTS visits and reuse,
-alpha-beta depth and pruning, neural model identity, or Rank5Derived
-complete-action and cached-edge details.
+| Opponent | Rules | What to expect |
+| --- | --- | --- |
+| [Random Moves](../bots/random/README.md) | Both | The default player picks any legal edge. Its seed controls repeatability. |
+| [Monte Carlo Tree Search](../bots/mcts/README.md) | Both | Compares simulated games. Adjust the seed and simulations per move. |
+| [Classic Alpha-Beta](../bots/engine_alpha_beta/README.md) | Both | Scores positions with hand-written rules. Search depth counts changes of possession. |
+| [Neural Alpha-Beta](../bots/jacek_inspired/README.md) | Standard | Uses a learned score with the same depth control. |
+| [Full-Turn Alpha-Beta](../bots/rank5_derived/README.md) | Standard | Fast searches up to 50,000 nodes, [Expert](../bots/deep_turn_search/README.md) up to 400,000. |
+| [Neural Best-First Minimax · Relay](../bots/relay/strategy.md) | CodinGame | Searches complete rebound paths using its trained network, opening book and competition clock. |
 
-The selected Expert profile is the locked 400k `DeepTurnSearchBot`, chosen from
-the preregistered 100k, 200k, and 400k candidates. It is not a configurable
-Rank5Derived profile and does not inherit an authentic contest rank. RandomBot
-remains the default opponent.
+Fast and Expert appear under one algorithm. Their saved identities remain
+`Rank5DerivedBot` and `DeepTurnSearchBot`, respectively. See the [Fast profile
+comparison](algorithms.md#rank5derivedbot) and [Expert study](../benchmarks/game_review_gate/REPORT.md).
+Classic and Neural Alpha-Beta record the chosen seed as metadata. Their
+deterministic searches use the depth setting.
+
+### Playing Relay
+
+The [first-place result](../results/relay/2026-12-27/README.md) was recorded
+on 27 December 2026. A separate worker loads the submitted program when you
+start. It targets 775 ms on its first turn and 160 ms on each later turn.
+A prepared move can return immediately and counts as a turn. Drawing the
+resulting chain takes additional time. Different devices may search different
+numbers of positions in the same interval.
+
+If Relay fails to load, retry or choose another opponent. **Back to game**
+keeps your previous position. No other bot takes over a failed search.
 
 ## Takebacks and exports
 
-**Undo move** removes the latest physical edge, whether it belongs to the human
-or bot. If a bot edge is undone, the restored game pauses instead of
-immediately asking the bot again. Select **Continue bot** when ready. Stateful
-or random bots may choose a different continuation after a takeback; starting a
-fresh game with the same settings and human choices is the reproducible path.
+**Undo move** takes back one edge. **Undo Relay turn** takes back its entire
+decision, even during the animation. After undoing a bot move, select
+**Continue bot** to resume. Changing settings and returning preserves the pause.
 
-**Change settings** stops the active game without discarding it. **Export game**
-writes a `papersoccer.human-match.v1` document containing:
-
-- the standard replay;
-- human and bot configuration metadata;
-- every recorded bot search; and
-- typed Rank5Derived provenance and complete-action diagnostics when used.
-
-The exported human match can be opened through the normal replay loader. An
-export taken before the game ends is explicitly marked as a truncated replay,
-so authoritative import can reconstruct the valid position without pretending
-that it is a terminal result.
+**Change settings** pauses play. Choose **Back to game** to resume or start a
+new match. **Export game** saves the rules, sides, opponent configuration,
+recorded moves and available diagnostics in a `papersoccer.human-match.v1`
+file. An unfinished game is marked as a partial replay. The recorded moves
+are the authority for a timed game.
 
 ## Review a finished game
 
-**Review game** appears only after a completed live game, a generated bot
-replay, or an imported replay that passes validation. It does not appear as
-a live hint or coaching control during active play. Review accepts
-`papersoccer.replay.v1`, `papersoccer.replay.v2`, and the replay nested in
-`papersoccer.human-match.v1`; a prior `papersoccer.game-review.v1` export can be
-reopened with its analyzed snapshot.
+**Standard.** Choose **Review game** for a finished game or a validated
+Standard replay. Existing `papersoccer.replay.v1` and `papersoccer.replay.v2`
+files still open. A `papersoccer.game-review.v1` export can reopen its saved
+analysis.
+
+**CodinGame.** Choose **Explore replay** when the game ends, or open a saved
+game in **Watch replay**. Pause at a position, including a rebound partway
+through a turn. **Play from here** creates a temporary variation. Move either
+side, undo steps within the variation and select **Return to replay** to
+restore the original move. A finished position cannot start a variation.
+
+Website CodinGame games use `papersoccer.replay.v3` with `goalRule` set to
+`ownGoalsAllowed` and `blockedRule` set to `moverLoses`. The rules engine
+validates each move. Grades and recommendations are available only in Standard.
+The website accepts its own replay and human-match files. Raw referee
+transcripts use a separate format.
+
+### Standard analysis
 
 Import preparation checks the schema and standard 8x10 start, then the analysis
 bridge replays every edge through the authoritative C++ `Match`. A wrong ply,
 player, source point, rebound declaration, intermediate status, winner, or
-truncation declaration rejects the import. Existing replay and human-match
-schemas are not changed.
+truncation declaration rejects the import. Older replay formats keep their original coordinates and identities.
 
 The review controls provide:
 
@@ -138,13 +148,10 @@ hash before using the analysis data.
 
 ## Watch or generate a replay
 
-Select **Watch replay**, then choose **Generate replay** to create a
-bot-versus-bot match with the settings below, or **Open existing** to load a
-replay JSON file from disk. Each player has an independent bot and seed, plus
-an MCTS iteration or alpha-beta depth setting when relevant. Either player can
-use Rank5Derived; its fixed profile and provenance are retained in the replay
-metadata. An admitted Expert profile is likewise identified as
-DeepTurnSearch—not Rank5Derived—in generated replay metadata.
+Select **Watch replay**. Use **Open existing** for saved games in either
+ruleset. To generate a Standard bot match, expand **Standard match settings**
+and select each player's algorithm and settings, then choose **Generate replay**.
+Full-Turn Alpha-Beta has independent Fast and Expert choices for each side.
 
 Generation advances one edge at a time so controls and diagnostics can update
 between searches. It stops after 512 plies if no winner has been reached,

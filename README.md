@@ -23,6 +23,7 @@ finishing 0.28 points ahead of jacek.
 </p>
 
 <p align="center">
+  <a href="https://lecorbio.github.io/paper-soccer-strategy-engine/?opponent=relay"><strong>Play Relay</strong></a> ·
   <a href="bots/relay/submission.cpp"><strong>Winning C++ program</strong></a> ·
   <a href="bots/relay/strategy.md">How Relay plays</a> ·
   <a href="results/relay/2026-12-27/README.md">Standings and replays</a>
@@ -55,8 +56,7 @@ ctest --test-dir build/native -R '^papersoccer_tests$' --output-on-failure
 ./build/native/papersoccer_cli
 ```
 
-You can also open [web/index.html](web/index.html) locally. The browser uses
-the same rules through WebAssembly.
+For local play, open [web/index.html](web/index.html) or [serve the site over HTTP](docs/demo-and-replays.md#run-the-browser-locally) to enable Relay.
 
 <details>
 <summary>Preview the browser and move history</summary>

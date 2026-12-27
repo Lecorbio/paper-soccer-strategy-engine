@@ -288,13 +288,18 @@ hosted pages `web/game-review-worker.js` owns a separate instance. Under
 analysis instance and schedules one synchronous possession step per event-loop
 task. Neither path shares state with the 32 MiB live-game module.
 
-After changing C++ rules, bots, review code, or either browser boundary,
-regenerate both artifacts:
+`web/papersoccer-relay-wasm.js` loads only in Relay's worker. It uses SIMD128,
+an 80 MiB initial heap, a 1 MiB stack and a 192 MiB memory ceiling. Its test
+build exposes fixed search work for comparison with the native submission.
+The shipped module always uses the competition clock.
+
+After a C++ change, regenerate the affected modules from the project root.
 
 ```bash
 emcmake cmake -S . -B build/wasm -DCMAKE_BUILD_TYPE=Release
 cmake --build build/wasm --target update_papersoccer_web
 cmake --build build/wasm --target update_papersoccer_analysis_wasm
+cmake --build build/wasm --target update_papersoccer_relay_wasm
 ```
 
 To prove that the checked-in modules match current sources without updating
@@ -304,6 +309,8 @@ the repository:
 emcmake cmake -S . -B build/wasm -DCMAKE_BUILD_TYPE=Release
 cmake --build build/wasm --target check_papersoccer_web
 cmake --build build/wasm --target check_papersoccer_analysis_wasm
+cmake --build build/wasm --target check_papersoccer_relay_wasm
+ctest --test-dir build/wasm -R relay_wasm --output-on-failure
 ```
 
 CMake rejects another Emscripten version before producing an artifact. The
@@ -317,7 +324,7 @@ contract are documented in
 
 The README screenshot is a reproducible documentation capture rather than a
 benchmark artifact. Open the local `web/index.html` at a 1440×900 viewport,
-select **Expert — DeepTurnSearch**, choose **Move second**, and start the game.
+select **Full-Turn Alpha-Beta → Expert**, choose **Move second**, and start the game.
 At each human turn, choose these displayed row/column destinations in order:
 
 ```text
@@ -330,6 +337,7 @@ human. Scroll the control panel to its top so the selected Expert profile,
 active-game diagnostics, move number, status, and highlighted legal choices are
 visible. Capture that exact state as `docs/assets/expert-game.png`.
 
+Run `node scripts/capture-demo.mjs` to capture this position using the Chromium test harness.
 The PNG replaces the retired replay screenshot; do not keep both images or
 recapture a different game/profile under the same name.
 

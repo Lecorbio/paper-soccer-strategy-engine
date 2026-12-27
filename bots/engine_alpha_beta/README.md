@@ -6,7 +6,7 @@ Try depth one near a wall. A bounce lets the same player keep moving, so
 the search spends one level of depth only when possession changes.
 Separate limits on edges and nodes bound the work on long rebound chains.
 
-Choose **AlphaBetaBot** in the browser or terminal, or use
+Choose **Classic Alpha-Beta** in the browser or **AlphaBetaBot** in the terminal, or use
 `--candidate-kind alpha-beta` in the native arena. Native play supports
 normal and CodinGame rules.
 
