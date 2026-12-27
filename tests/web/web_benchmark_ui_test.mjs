@@ -412,3 +412,13 @@ test("study details use one full-width, exclusive accordion", () => {
   );
   assert.match(benchmarkCss, /\.disclosure summary::after/);
 });
+
+test("the historical Fast player uses the current algorithm label without modifying its record", () => {
+  const view = renderer.displayLabels(results);
+  const old = results.entrants.find(entry => entry.id === "rank5-fixed-50k");
+  const current = view.entrants.find(entry => entry.id === old.id);
+  assert.equal(old.shortLabel, "Rank5Derived");
+  assert.equal(current.shortLabel, "Full-Turn Alpha-Beta (Fast)");
+  assert.equal(current.validation, old.validation);
+  assert.doesNotMatch(view.study.headline, /Rank5Derived/);
+});

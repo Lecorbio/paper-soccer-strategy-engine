@@ -73,6 +73,10 @@ async function clickBoard(page, destination) {
   })()`);
   for (const type of ["mousePressed", "mouseReleased"]) {
     await page.send("Input.dispatchMouseEvent", { type, ...point, button: "left", clickCount: 1 });
+    if (type === "mousePressed") {
+      // A late layout notification must not replace the target under the pointer.
+      await page.evaluate("window.dispatchEvent(new Event('resize')); true");
+    }
   }
 }
 
@@ -81,6 +85,12 @@ async function checkSetup(page) {
     ["alphaBeta", "jacekInspired", "mcts", "random", "rank5Derived"]);
   assert.equal(await page.evaluate("document.querySelector('#rulesStamp').textContent"), "Standard");
   assert.equal(await page.evaluate("document.querySelector('#opponentList :checked').value"), "random");
+  await page.click("#newGameButton");
+  await waitForHuman(page, 0);
+  await clickBoard(page, "3,6");
+  await waitForHuman(page, 2);
+  await checkPauseAfterUndo(page);
+  await page.click("#changeSettingsButton");
   await page.click("input[name=opponent][value=rank5Derived]");
   assert.equal(await page.evaluate("document.querySelector('#difficultyField').hidden"), false);
   for (const [level, kind, nodes] of [
@@ -120,6 +130,24 @@ async function checkSetup(page) {
   assert.deepEqual(await snapshot(page), paused);
   await page.click("input[name=order][value=two]");
   return paused;
+}
+
+async function checkPauseAfterUndo(page) {
+  await page.click("#undoMoveButton");
+  const paused = await snapshot(page);
+  assert.equal(paused.replay.moves.length, 1);
+  assert.equal(paused.state.toMove, "two");
+  assert.equal(await page.evaluate("document.querySelector('#resumeBotButton').hidden"), false);
+  const requests = await page.evaluate("__relayTrace.requests.length");
+  await page.click("#changeSettingsButton");
+  await page.click("input[name=order][value=two]");
+  await page.click("#returnToMatch");
+  assert.equal(await page.evaluate("document.querySelector('#resumeBotButton').hidden"), false,
+    "Back to game must leave the undone bot turn paused.");
+  assert.deepEqual(await snapshot(page), paused);
+  assert.equal(await page.evaluate("__relayTrace.requests.length"), requests);
+  await page.click("#resumeBotButton");
+  await waitForHuman(page, 2);
 }
 
 async function checkLocalRecovery(page, paused) {
@@ -239,6 +267,7 @@ async function checkCancelledReply(page) {
   assert.deepEqual(replayed.state.ball, { x: 2, y: 7 });
   assert.deepEqual(await page.evaluate("__relayTrace.responses.at(-1)"),
     { directions: "5", budgetMs: 0, book: true });
+  await checkPauseAfterUndo(page);
 }
 
 async function checkTimedReply(page, destination, history, target) {
@@ -276,5 +305,55 @@ test("live setup, both Relay seats, rebound undo, stale replies and direct-file 
     }
     assert.deepEqual(await page.evaluate("globalThis.__browserSmokeErrors"), []);
     assert.deepEqual(dialogs, []);
+  });
+});
+
+test("Relay link, responsive controls and preserving per-opponent choices", async () => {
+  await runBrowserSmoke(async (page, { url, directFile }) => {
+    if (directFile) return;
+    const link = new URL(url);
+    link.searchParams.set("opponent", "relay");
+    const dialogs = await loadDemo(page, link.href);
+    const chosen = () => page.evaluate("document.querySelector('#opponentList :checked').value");
+    assert.equal(await chosen(), "relay");
+    assert.equal(await page.evaluate("performance.getEntriesByType('resource').some(r => r.name.includes('relay-wasm') || r.name.includes('relay-worker'))"), false);
+    await page.click("input[name=rules][value=standard]");
+    assert.equal(await chosen(), "random");
+    await page.click("input[name=opponent][value=mcts]");
+    await page.click("#advancedSettings summary");
+    await page.evaluate(() => { document.querySelector("#botIterationsInput").value = "1250"; });
+    await page.click("input[name=opponent][value=rank5Derived]");
+    await page.click("input[name=difficulty][value=expert]");
+    await page.click("input[name=rules][value=codingame]");
+    assert.equal(await chosen(), "relay");
+
+    for (const width of [320, 390, 812, 1280, 1440]) {
+      await page.send("Emulation.setDeviceMetricsOverride", {
+        width, height: 820, deviceScaleFactor: 1, mobile: false,
+      });
+      const issues = await page.evaluate(() => {
+        const issues = [];
+        if (document.documentElement.scrollWidth > innerWidth) issues.push("page overflow");
+        for (const box of document.querySelectorAll("#opponentList label, .segments label, #newGameButton")) {
+          if (!box.clientWidth) continue;
+          if (box.scrollWidth > box.clientWidth + 1) issues.push("clipped " + box.textContent);
+        }
+        const start = document.querySelector("#newGameButton");
+        start.scrollIntoView({ block: "nearest", behavior: "instant" });
+        const rect = start.getBoundingClientRect();
+        for (const x of [rect.left + 5, rect.right - 5]) {
+          if (document.elementFromPoint(x, rect.bottom - 5) !== start) issues.push("blocked start");
+        }
+        return issues;
+      });
+      assert.deepEqual(issues, [], "match setup at " + width + "px");
+    }
+    await page.click("input[name=rules][value=standard]");
+    assert.equal(await chosen(), "rank5Derived");
+    assert.equal(await page.evaluate("document.querySelector('[name=difficulty]:checked').value"), "expert");
+    await page.click("input[name=opponent][value=mcts]");
+    assert.equal(await page.evaluate("document.querySelector('#botIterationsInput').value"), "1250");
+    assert.deepEqual(dialogs, []);
+    assert.deepEqual(await page.evaluate("__browserSmokeErrors"), []);
   });
 });

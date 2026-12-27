@@ -19,6 +19,7 @@
     } = options;
     const ctx = canvas.getContext("2d");
     let hoveredDestination = null;
+    let targetState = null;
 
     function makeMapper() {
       const width = canvas.clientWidth;
@@ -420,33 +421,48 @@
       ctx.fillText("P2 ATTACKS ↓", bottom.x, bottom.y + mapper.directionOffset);
     }
 
+    function placeTarget(button, to, mapper) {
+      const point = mapper.point(to);
+      const size = Math.max(32, Math.min(44, mapper.cell * 0.78));
+      const marker = Math.max(16, Math.min(20, mapper.cell * 0.3));
+      button.style.left = point.x + "px";
+      button.style.top = point.y + "px";
+      button.style.setProperty("--target-size", size + "px");
+      button.style.setProperty("--marker-size", marker + "px");
+    }
+
     function renderBoardTargets() {
+      const state = canHumanMove() ? liveState() : null;
+      const mapper = makeMapper();
+      // Changing the setup panel can fire ResizeObserver between pointer
+      // down and up. Keep the actual button while this position is current.
+      if (state && state === targetState) {
+        for (const button of boardTargets.children) {
+          const [x, y] = button.dataset.point.split(",").map(Number);
+          placeTarget(button, { x, y }, mapper);
+        }
+        return;
+      }
+      targetState = state;
       const focusedPoint = document.activeElement instanceof HTMLElement &&
         boardTargets.contains(document.activeElement)
         ? document.activeElement.dataset.point
         : null;
       boardTargets.replaceChildren();
-      if (!canHumanMove()) {
+      if (!state) {
         return;
       }
 
-      const mapper = makeMapper();
-      const targetSize = Math.max(32, Math.min(44, mapper.cell * 0.78));
-      const markerSize = Math.max(16, Math.min(20, mapper.cell * 0.3));
       const moves = liveLegalMoves().slice().sort(function (left, right) {
         return left.to.y - right.to.y || left.to.x - right.to.x;
       });
 
       for (const move of moves) {
-        const point = mapper.point(move.to);
         const extraTurn = move.extraTurn;
         const button = document.createElement("button");
         button.type = "button";
         button.className = "board-target" + (extraTurn ? " is-extra-turn" : "");
-        button.style.left = point.x + "px";
-        button.style.top = point.y + "px";
-        button.style.setProperty("--target-size", targetSize + "px");
-        button.style.setProperty("--marker-size", markerSize + "px");
+        placeTarget(button, move.to, mapper);
         button.setAttribute(
           "aria-label",
           destinationLabel(liveState().ball, move.to, extraTurn),

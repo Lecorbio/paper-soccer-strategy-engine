@@ -19,6 +19,7 @@
   }
 
   const { BotKind, Player, Status, samePoint } = engine;
+  const appShell = document.querySelector(".app-shell");
   const gameSetup = document.querySelector("#gameSetup");
   const preventSetupSubmit = function (event) { event.preventDefault(); };
   gameSetup.addEventListener("submit", preventSetupSubmit);
@@ -108,7 +109,10 @@
     "#replayTwoRank5Profile",
   );
   const expertAvailable = support.expertOpponentEnabled(globalThis.PaperSoccerGameReviewGate);
-  const picker = opponents.createPicker(gameSetup, expertAvailable);
+  const requestedBot = new URLSearchParams(window.location.search).get("opponent");
+  const picker = opponents.createPicker(
+    gameSetup, expertAvailable, requestedBot === "relay" ? "codingame" : "standard",
+  );
   const replayOneKind = opponents.setupReplaySelect(
     replayOneBotSelect, document.querySelector("#replayOneLevel"), expertAvailable,
   );
@@ -228,6 +232,7 @@
   let tryLineSnapshot = null;
   let tryLinePending = false;
   let replayImportId = 0;
+  let validatingReplay = false;
   let validatedImportedDocument = null;
 
   const analysisRunner = gameReview.createAnalysisRunner({
@@ -264,6 +269,7 @@
   }
 
   function displayCurrentPly() {
+    if (mode === MODE_PLAY && !setupFields.hidden) return 0;
     return tryLineReplay ? tryLinePly : currentPly;
   }
 
@@ -373,7 +379,11 @@
     if (mode !== MODE_PLAY) {
       return playerName(player);
     }
-    return player === humanPlayer ? "You" : activeBotName();
+    if (player === humanPlayer) return "You";
+    if (activeBotConfig.kind === BotKind.Rank5Derived) return "Fast";
+    if (activeBotConfig.kind === BotKind.DeepTurnSearch) return "Expert";
+    if (activeBotConfig.kind === BotKind.Mcts) return "MCTS";
+    return activeBotName();
   }
 
   function statusName(status) {
@@ -394,8 +404,11 @@
   }
 
   function describePlayers() {
-    return opponents.displayName(replay.players.one?.kind, true) + " vs " +
-      opponents.displayName(replay.players.two?.kind, true);
+    const label = (player, fallback) => opponents.displayName(
+      typeof player === "string" ? player : (player?.kind ?? fallback), true,
+    );
+    return label(replay.players.one, "Player 1") + " vs " +
+      label(replay.players.two, "Player 2");
   }
 
   function describePlayer(player, label) {
@@ -422,7 +435,7 @@
       details.push(formatCount(player.maxNodes) + " deterministic nodes");
     }
     const suffix = details.length > 0 ? " (" + details.join(", ") + ")" : "";
-    return label + " · " + opponents.displayName(player.kind) + suffix;
+    return label + " · " + opponents.displayName(typeof player === "string" ? player : player.kind) + suffix;
   }
 
   function botDisplayName(kind) {
@@ -631,6 +644,11 @@
     }
 
     cancelOpening();
+    if (liveSnapshot && isContest() && isLiveTerminal() && !editingFinishedGame &&
+        gameReview.canonicalJson(sourceReplay) !== gameReview.canonicalJson(replaySession.sourceReplay)) {
+      loadReplay(sourceReplay, false, { validated: true });
+      return;
+    }
     saveLiveSession();
     mode = MODE_REPLAY;
     replay = replaySession.replay;
@@ -654,6 +672,7 @@
     }
 
     replayImportId += 1;
+    validatingReplay = false;
     cancelReplayGeneration();
     replaySession = {
       replay: replay,
@@ -787,8 +806,6 @@
     pauseLiveGame();
     liveGame.changeSettings();
     editingFinishedGame = isLiveTerminal();
-    gameError = "";
-    botPausedAfterUndo = false;
     boardView.resetHover();
     renderInterface();
     controlPanel.scrollTop = 0;
@@ -797,14 +814,18 @@
   }
 
   function reopenMatch() {
-    if (!liveSnapshot || setupFields.hidden) return;
+    if (!liveSnapshot || setupFields.hidden || mode !== MODE_PLAY) return;
     cancelOpening();
     restoreActiveGameSettings();
     setupError.textContent = "";
     hostedGameLink.hidden = true;
     editingFinishedGame = false;
     liveGame.restore(!isLiveTerminal());
-    continueLiveGame();
+    if (gameError || botPausedAfterUndo) {
+      renderInterface();
+    } else {
+      continueLiveGame();
+    }
     canvas.focus({ preventScroll: true });
   }
 
@@ -955,7 +976,8 @@
 
   async function scheduleRelayTurn() {
     const request = opponents.relayRequest(liveSnapshot);
-    const client = relayPlayer ??= globalThis.PaperSoccerRelay.create();
+    relayPlayer ??= globalThis.PaperSoccerRelay.create();
+    const client = relayPlayer;
     const isCurrent = () => client === relayPlayer && mode === MODE_PLAY &&
       liveGame.movesEnabled && liveSnapshot.sessionId === request.sessionId &&
       liveSnapshot.revision === request.revision;
@@ -1049,10 +1071,11 @@
     replayTwoSeedInput.disabled = isGeneratingReplay ||
       replayTwoBotSelect.value === BotKind.Rank5Derived ||
       replayTwoBotSelect.value === BotKind.DeepTurnSearch;
+    generateReplayButton.disabled = isGeneratingReplay || validatingReplay;
     generateReplayButton.textContent = isGeneratingReplay
       ? "Generating…"
       : "Generate replay";
-    replaySetup.setAttribute("aria-busy", String(isGeneratingReplay));
+    replaySetup.setAttribute("aria-busy", String(isGeneratingReplay || validatingReplay));
   }
 
   function cancelReplayGeneration(clearStatus = true) {
@@ -1077,6 +1100,7 @@
 
   async function generateBotReplay(event) {
     event.preventDefault();
+    if (validatingReplay || isGeneratingReplay || manual || mode !== MODE_REPLAY) return;
 
     let playerOne;
     let playerTwo;
@@ -1095,6 +1119,7 @@
       );
     } catch (error) {
       replaySetupError.textContent = error.message;
+      replaySetup.querySelector("details").open = true;
       error.input?.focus();
       return;
     }
@@ -1106,7 +1131,7 @@
     replayGenerationId = generationId;
     isGeneratingReplay = true;
     replayGenerationStatus.textContent = "Preparing bot match…";
-    syncReplayGenerationControls();
+    renderInterface();
 
     try {
       await nextAnimationFrame();
@@ -1154,7 +1179,7 @@
       isGeneratingReplay = false;
       replaySetupError.textContent = "Could not generate replay: " + error.message;
       replayGenerationStatus.textContent = "";
-      syncReplayGenerationControls();
+      renderInterface();
     }
   }
 
@@ -1406,17 +1431,14 @@
       }
       return;
     }
-    activeBotConfiguration.textContent = opponents.displayName(configuration.kind) +
-      (usesRank5Profile || usesDeepProfile
-        ? " · " + formatCount(configuration.maxNodes) + " nodes"
-        : " · seed " + configuration.seed) + (usesMcts
-        ? " · " + formatCount(configuration.iterations) +
-          " new simulations per bot move"
+    const shortSettings = usesRank5Profile || usesDeepProfile
+      ? formatCount(configuration.maxNodes) + " nodes per turn"
+      : usesMcts
+        ? formatCount(configuration.iterations) + " simulations · Seed " + configuration.seed
         : usesDepth
-          ? " · depth " + formatCount(configuration.depth) +
-            " possession handoffs"
-          : "") + modelIdentity + " · You: " +
-      playerName(liveSnapshot.humanPlayer);
+          ? "Depth " + configuration.depth + " · Seed " + configuration.seed + modelIdentity
+          : "Seed " + configuration.seed;
+    activeBotConfiguration.textContent = shortSettings;
 
     const search = diagnostics.lastBotSearch;
     latestSearch.hidden = !search;
@@ -1456,6 +1478,16 @@
 
     if (search.searchType === "rank5Derived" ||
         search.searchType === "deepTurnSearch") {
+      if (search.cachedContinuation) {
+        searchVisits.textContent = "Rebound · Edge " + (search.currentEdgeIndex + 1) +
+          " of " + search.plannedActionLength;
+        searchShape.textContent = "Following the route chosen at the start of this turn.";
+        searchIndicators.textContent = "";
+        searchDetails.textContent = "Original search depth " +
+          formatCount(search.completedDepth) + " · Player 1 score " +
+          formatCount(search.rootScore);
+        return;
+      }
       searchVisits.textContent = "Latest completed · depth " +
         formatCount(search.completedDepth) + " · Player 1 score " +
         formatCount(search.rootScore);
@@ -1470,9 +1502,7 @@
         " · attempted depth " + formatCount(search.attemptedDepth) +
         " · planned complete turn: " +
         formatCount(search.plannedActionLength) + " edges · playing edge " +
-        formatCount(search.currentEdgeIndex + 1) +
-        (search.cachedContinuation ? " · cached continuation" :
-          " · fresh complete-turn search");
+        formatCount(search.currentEdgeIndex + 1);
       return;
     }
 
@@ -1608,7 +1638,7 @@
   }
 
   function canReviewCurrentGame() {
-    if (isContest()) return false;
+    if (isContest() || isGeneratingReplay || validatingReplay) return false;
     if (mode === MODE_PLAY) {
       return Boolean(liveSnapshot) && !gameError && isLiveTerminal();
     }
@@ -1889,14 +1919,14 @@
     if (!possession || tryLineReplay || tryLinePending || isContest() ||
         !possessionAction(possession, "recommendedAction").length) return;
     return changeVariation(
-      async () => await analysisRunner.startSandbox(selectedPossessionIndex),
+      () => analysisRunner.startSandbox(selectedPossessionIndex),
       { start: true },
     );
   }
 
   function startManualLine() {
     if (mode !== MODE_REPLAY || !isContest() || !sourceReplayValidated ||
-        manual || tryLinePending || isGeneratingReplay || branchButton.disabled) return;
+        manual || tryLinePending || validatingReplay || isGeneratingReplay || branchButton.disabled) return;
     stopPlayback();
     manual = true;
     return changeVariation(
@@ -1911,7 +1941,7 @@
     });
     if (!legal || tryLinePending) return;
     return changeVariation(
-      async () => await analysisRunner.playSandbox(legal.to),
+      () => analysisRunner.playSandbox(legal.to),
       { keyboard: keyboardActivated },
     );
   }
@@ -2131,14 +2161,14 @@
     syncReplayGenerationControls();
     updateLiveDiagnostics();
     const setup = playingGame && !setupFields.hidden;
-    document.querySelector(".app-shell").classList.toggle("is-setting-up", setup);
+    appShell.classList.toggle("is-setting-up", setup);
     controlPanel.classList.toggle("is-initial", setup);
     controlPanel.classList.toggle("is-manual", manual);
     boardTurnBadge.hidden = setup || !playingGame;
     watchMatchButton.hidden = !playingGame || !isContest() || !isLiveTerminal() || relayOpening;
     variationControls.hidden = playingGame || !isContest() || !sourceReplayValidated;
     branchButton.hidden = manual;
-    branchButton.disabled = isGeneratingReplay || tryLinePending ||
+    branchButton.disabled = isGeneratingReplay || validatingReplay || tryLinePending ||
       (currentPly === replay.moves.length && replay.status !== Status.InProgress);
     branchUndo.hidden = !manual;
     branchUndo.disabled = tryLinePending || !tryLineSnapshot?.canUndo;
@@ -2168,7 +2198,17 @@
     setupFields.disabled = locked || relayOpening;
     returnToMatch.hidden = !liveSnapshot || locked || relayOpening;
     if (advancedSettings.hidden) seedInput.disabled = true;
-    matchHeading.textContent = locked ? activeBotName() : "New game";
+    const heading = locked ? activeBotName() : "New game";
+    if (matchHeading.dataset.opponent !== heading) {
+      matchHeading.dataset.opponent = heading;
+      const [name, level] = heading.split(" · ");
+      matchHeading.textContent = name;
+      if (level) {
+        const profile = document.createElement("small");
+        profile.textContent = level;
+        matchHeading.append(" ", profile);
+      }
+    }
     newGameButton.disabled = relayOpening;
     newGameButton.textContent = relayOpening ? "Loading Relay…" :
       setupError.textContent && picker.kind === BotKind.Relay ? "Retry" :
@@ -2486,15 +2526,22 @@
     cancelReplayGeneration();
     const importId = replayImportId + 1;
     replayImportId = importId;
+    validatingReplay = true;
+    stopPlayback();
+    renderInterface();
     try {
       const raw = JSON.parse(await file.text());
       if (importId !== replayImportId) return;
+      // Validation replaces the analysis engine's native session even if
+      // the last edge fails. Never reuse grades or a fork from that session.
+      invalidateReview();
       replayGenerationStatus.textContent = "Validating replay with the C++ rules engine…";
       await analysisRunner.validate(raw);
       if (importId !== replayImportId) {
         return;
       }
       validatedImportedDocument = raw;
+      validatingReplay = false;
       loadReplay(raw);
       validatedImportedDocument = null;
       replayGenerationStatus.textContent = isContest()
@@ -2507,7 +2554,11 @@
       }
     } finally {
       validatedImportedDocument = null;
-      fileInput.value = "";
+      if (importId === replayImportId) {
+        validatingReplay = false;
+        fileInput.value = "";
+        renderInterface();
+      }
     }
   });
 

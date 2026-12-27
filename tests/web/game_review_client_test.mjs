@@ -69,6 +69,29 @@ test("the replay schema identifies the rules independently of player labels", ()
   assert.throws(() => runner.start(contest), /grading.*CodinGame/u);
 });
 
+test("legacy player labels and seed formats survive import, malformed metadata is rejected", () => {
+  for (const players of [
+    undefined, {}, { one: "Legacy fixture", two: null },
+    { one: { seed: 12345 }, two: { kind: "Human" } },
+    { one: { kind: "UnknownBot", seed: "18446744073709551615", originalArtifact: { rank: 5 } } },
+  ]) {
+    const source = replayFixture();
+    if (players === undefined) delete source.players;
+    else source.players = players;
+    assert.deepEqual(review.prepareReplay(source).sourceReplay, source);
+  }
+  for (const players of [
+    [], "invalid", { one: [] }, { two: false },
+    { one: { kind: { toString: 0 } } }, { two: { kind: ["Relay"] } },
+    { one: { seed: {} } }, { two: { seed: [{ toString: 0 }] } },
+  ]) {
+    assert.throws(() => review.prepareReplay({ ...replayFixture(), players }), /Replay player/u);
+    assert.throws(() => review.prepareReplay({
+      schema: "papersoccer.human-match.v1", replay: { ...contestReplay(), players },
+    }), /Replay player/u);
+  }
+});
+
 test("replay preparation preserves the source and creates a stable SHA-256", () => {
   const source = replayFixture();
   const prepared = review.prepareReplay(source);
@@ -394,6 +417,50 @@ test("cancelled fallback work rejects stale queued results", async () => {
     event.type === "complete" && event.sessionId === first.sessionId), false);
 });
 
+test("a hosted import retries a failed worker startup and reuses the successful worker", async () => {
+  let attempts = 0;
+  class RetryWorker {
+    constructor() {
+      attempts += 1;
+      queueMicrotask(() => {
+        if (attempts === 1) this.onerror({ message: "Transient worker failure" });
+        else this.onmessage({ data: { type: "ready" } });
+      });
+    }
+
+    postMessage({ sessionId, type }) {
+      assert.equal(type, "validate");
+      this.onmessage({ data: { type: "validated", sessionId, snapshot: { finalized: true } } });
+    }
+  }
+  const runner = review.createAnalysisRunner({ protocol: "https:", WorkerConstructor: RetryWorker });
+  await assert.rejects(runner.validate(contestReplay()), /Transient worker failure/u);
+  assert.equal((await runner.validate(contestReplay())).finalized, true);
+  assert.equal((await runner.validate(replayFixture())).finalized, true);
+  assert.equal(attempts, 2);
+  runner.dispose();
+});
+
+test("a direct-file import retries a transient fallback load failure", async () => {
+  let loads = 0;
+  const runner = review.createAnalysisRunner({
+    protocol: "file:",
+    documentObject: {},
+    globalObject: {
+      createPaperSoccerAnalysisModule: async () => ({
+        ccall: (name) => name === "ps_review_snapshot_json" ? '{"finalized":true}' : 1,
+      }),
+    },
+    loadScript: async () => {
+      if (++loads === 1) throw new Error("Transient script failure");
+    },
+  });
+  await assert.rejects(runner.validate(replayFixture()), /Transient script failure/u);
+  assert.equal((await runner.validate(replayFixture())).finalized, true);
+  assert.equal(loads, 2);
+  runner.dispose();
+});
+
 test("hosted worker protocol rejects stale sessions and resolves validation", async () => {
   const events = [];
   const workers = [];
@@ -534,6 +601,11 @@ test("hosted worker protocol rejects stale sessions and resolves validation", as
   assert.equal((await replacement).boundaryPly, 0);
   assert.equal(events.some((event) =>
     event.type === "sandbox" && event.sessionId === firstFork.sessionId), false);
+
+  const badImport = { ...contestReplay(), players: { two: { kind: { toString: 0 } } } };
+  await assert.rejects(runner.validate(badImport), /kind must be a string/u);
+  assert.equal(workers[0].messages.at(-1), secondFork,
+    "malformed player metadata must not close the active fork or reach the worker");
 
   const undo = runner.undoSandbox();
   await new Promise((resolve) => setImmediate(resolve));

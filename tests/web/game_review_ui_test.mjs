@@ -119,8 +119,8 @@ test("the review panel offers refinement, cancellation, diagnostics, and sandbox
   assert.match(appSource, /event\.mode === gameReview\.ReviewMode\.Fast && pendingDeepRefinement/u);
   assert.match(appSource, /gameReview\.canonicalJson\(sourceReplay\) !== originalFingerprint/u);
   assert.match(appSource, /gameReviewPanel\.dataset\.sourceReplaySha256/u);
-  assert.match(appSource, /await analysisRunner\.startSandbox/u);
-  assert.match(appSource, /await analysisRunner\.playSandbox/u);
+  assert.match(appSource, /analysisRunner\.startSandbox/u);
+  assert.match(appSource, /analysisRunner\.playSandbox/u);
   assert.match(appSource, /interactiveLegalMoves\(\)/u);
   assert.match(workerSource, /request\.type === "sandbox-play"/u);
 });

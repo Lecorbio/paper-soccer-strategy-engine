@@ -60,9 +60,10 @@
     return "deepTurnSearch";
   }
 
-  function createPicker(form, expertAvailable) {
+  function createPicker(form, expertAvailable, initialRules = "standard") {
     const list = form.querySelector("#opponentList");
     const rules = form.elements.namedItem("rules");
+    rules.value = initialRules;
     const level = form.elements.namedItem("difficulty");
     const opponent = () => form.elements.namedItem("opponent");
     const selected = { standard: "random", codingame: "relay" };

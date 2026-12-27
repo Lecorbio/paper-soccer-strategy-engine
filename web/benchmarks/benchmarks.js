@@ -399,7 +399,7 @@
       alpha_beta: "Hand alpha-beta",
       jacek_inspired: "Neural alpha-beta",
       mcts: "Tactical MCTS",
-      rank5_derived: "Rank5Derived"
+      rank5_derived: "Full-Turn Alpha-Beta"
     };
     return labels[family] || family.replaceAll("_", " ");
   }
@@ -529,7 +529,7 @@
       "p",
       "",
       "Observed validation scores include pair-bootstrap 95% intervals. " +
-        "Rank5Derived is shown as a defined reference and therefore has no observed interval."
+        "Full-Turn Alpha-Beta (Fast) is shown as a defined reference and therefore has no observed interval."
     );
     const wrapper = createElement(doc, "div", "table-scroll");
     wrapper.tabIndex = 0;
@@ -748,6 +748,26 @@
     }
   }
 
+  // The study is immutable. Translate its historical names for display only.
+  function displayLabels(results) {
+    const relabel = (text) => typeof text === "string"
+      ? text.replace(/Rank5Derived(?:Bot)?/g, "Full-Turn Alpha-Beta (Fast)")
+      : text;
+    return {
+      ...results,
+      study: { ...results.study, headline: relabel(results.study.headline) },
+      entrants: results.entrants.map(entry => ({
+        ...entry, shortLabel: relabel(entry.shortLabel),
+      })),
+      calibration: results.calibration.map(row => ({ ...row, label: relabel(row.label) })),
+      caveats: {
+        ...results.caveats,
+        rank5: relabel(results.caveats.rank5),
+        validationReference: relabel(results.caveats.validationReference),
+      },
+    };
+  }
+
   function render(results, doc) {
     const targetDocument = doc || (typeof document === "undefined" ? null : document);
     if (!targetDocument) {
@@ -755,6 +775,7 @@
     }
     try {
       validateResults(results);
+      results = displayLabels(results);
       renderStudySummary(targetDocument, results);
       renderLinks(targetDocument, results.links);
       renderAbility(targetDocument, results.entrants);
@@ -783,6 +804,7 @@
 
   const api = Object.freeze({
     EXPECTED_SCHEMA,
+    displayLabels,
     formatPercent,
     invertMatchup,
     matchupAccessibleLabel,

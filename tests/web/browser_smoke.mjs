@@ -357,6 +357,7 @@ function mimeType(filename) {
     case ".js":
     case ".mjs": return "text/javascript; charset=utf-8";
     case ".css": return "text/css; charset=utf-8";
+    case ".svg": return "image/svg+xml";
     case ".json": return "application/json; charset=utf-8";
     default: return "application/octet-stream";
   }

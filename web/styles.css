@@ -390,7 +390,7 @@ button.board-target:hover,
   z-index: 3;
   top: 12px;
   right: 12px;
-  max-width: calc(50% - 56px);
+  max-width: calc(50% - 64px);
   border: 1px solid rgba(255, 248, 220, 0.72);
   border-radius: 3px;
   background: #103c32;
@@ -464,6 +464,24 @@ button.board-target:hover,
   margin: 0 0 6px;
   font-size: 0.84rem;
   font-weight: 670;
+}
+
+.is-configuration-locked #matchHeading {
+  font-size: 1.32rem;
+  text-wrap: pretty;
+}
+
+#matchHeading small {
+  display: block;
+  margin-top: 3px;
+  font: 650 0.78rem/1.2 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.025em;
+  color: var(--accent);
+}
+
+#changeSettingsButton, #returnToMatch {
+  flex: none;
+  padding-inline: 9px;
 }
 
 #setupFields {
@@ -643,6 +661,7 @@ button.board-target:hover,
 
 .control-panel.is-initial > :not(.game-setup) { display: none; }
 .control-panel.is-initial .game-setup { padding-bottom: 0; border: 0; }
+.control-panel.is-replay-mode .move-list-section { border-top: 1px solid var(--line); }
 
 #variationControls {
   display: flex;
@@ -776,12 +795,11 @@ button.board-target:hover,
 
 .live-diagnostics {
   display: grid;
-  gap: 6px;
-  margin-top: 2px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--panel-muted);
-  padding: 10px;
+  gap: 4px;
+  margin-top: 0;
+  position: relative;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--line);
 }
 
 .live-diagnostics-heading {
@@ -792,8 +810,10 @@ button.board-target:hover,
 }
 
 .live-diagnostics-heading h2 {
-  margin-top: 2px;
+  font-size: 0.9rem;
 }
+
+.latest-search p:empty { display: none; }
 
 .live-diagnostics-heading button {
   min-height: 32px;
@@ -803,9 +823,9 @@ button.board-target:hover,
 }
 
 .active-bot-configuration {
-  color: var(--ink);
+  color: var(--muted);
   font-size: 0.82rem;
-  font-weight: 720;
+  font-weight: 550;
   line-height: 1.35;
 }
 
@@ -851,7 +871,7 @@ button.board-target:hover,
 }
 
 .replay-summary {
-  padding: 16px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -885,7 +905,7 @@ button.board-target:hover,
 .game-review {
   display: grid;
   gap: 12px;
-  padding: 16px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -1277,10 +1297,9 @@ input[type="range"] {
 .move-list-section {
   display: flex;
   flex: 1;
-  min-height: 0;
+  min-height: 144px;
   flex-direction: column;
-  margin-top: 14px;
-  border-top: 1px solid var(--line);
+  margin-top: 0;
   padding-top: 14px;
 }
 
@@ -1411,12 +1430,13 @@ input[type="range"] {
     justify-content: space-between;
     width: 100%;
     border-top: 1px solid var(--line);
-    align-content: center;
-    gap: 1px;
+    gap: 10px;
     padding: 5px 10px;
   }
 
   .workspace-heading h1 {
+    white-space: normal;
+    text-align: right;
     min-height: 1.25em;
     font-size: 0.88rem;
   }
@@ -1477,9 +1497,18 @@ input[type="range"] {
 
   .mode-switch button,
   .mode-switch button.primary-control {
-    font-size: 0.72rem;
+    font-size: 0.82rem;
   }
 
+  .board-turn-badge {
+    font-size: 0.7rem;
+    padding: 4px;
+  }
+
+  .setup-heading { flex-wrap: wrap; }
+  .segments label { font-size: 0.8rem; gap: 4px; }
+  #opponentList label { gap: 6px; padding-inline: 8px; font-size: 0.84rem; }
+  #rulesStamp { font-size: 0.65rem; }
   .replay-player-grid {
     grid-template-columns: 1fr;
   }

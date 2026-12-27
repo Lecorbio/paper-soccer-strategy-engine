@@ -39,6 +39,53 @@ const TERMINAL_REPLAY = Object.freeze({
   ],
 });
 
+async function checkRejectedImport(page, replayPath, dialogs, originalSha) {
+  await page.click("#closeReviewButton");
+  // This passes shape checks and reaches the C++ validator. Its first
+  // recorded player is wrong, so the displayed Standard game must survive.
+  const invalid = {
+    ...TERMINAL_REPLAY,
+    schema: "papersoccer.replay.v3",
+    rules: { width: 8, height: 10, goalRule: "ownGoalsAllowed", blockedRule: "moverLoses" },
+    moves: TERMINAL_REPLAY.moves.map((move, i) => i ? move : { ...move, player: "two" }),
+  };
+  const badPath = path.join(path.dirname(replayPath), "wrong-contest-player.json");
+  await writeFile(badPath, JSON.stringify(invalid));
+  await setReplayFile(page, badPath);
+  await page.waitFor(
+    "document.querySelector('#fileInput').value === '' && " +
+      "document.querySelector('#replayGenerationStatus').textContent === ''",
+    "The invalid contest replay did not finish validation.", 10000,
+  );
+  assert.equal(dialogs.length, 1);
+  assert.match(dialogs.pop(), /wrong player to move/i);
+  assert.equal(await page.evaluate("document.querySelector('#rulesStamp').textContent"), "Standard");
+  assert.equal(await page.evaluate("document.querySelector('#plyLabel').textContent"), "Move 1 of 11");
+
+  // Observe the synchronous transition into analysis even if Fast finishes
+  // before the next DevTools poll.
+  const restarted = await page.evaluate(() => {
+    document.querySelector("#reviewGameButton").click();
+    return !document.querySelector("#cancelReviewButton").hidden;
+  });
+  assert.equal(restarted, true, "Reopen must rebuild the displaced Standard review.");
+  await page.waitFor(
+    "document.querySelector('#reviewProgressText').textContent.includes('Fast preview complete')",
+    "The retained Standard replay did not finish a fresh review.",
+  );
+  assert.equal(await page.evaluate(
+    "document.querySelector('#gameReviewPanel').dataset.sourceReplaySha256",
+  ), originalSha);
+  await page.click("#tryLineButton");
+  await page.waitFor(
+    "!document.querySelector('#leaveTryLineButton').hidden && " +
+      "document.querySelector('#moveChoices .move-choice') !== null",
+    "Try this line lost the Standard session after a rejected import.", 10000,
+  );
+  assert.match(await page.evaluate("document.querySelector('#boardDescription').textContent"),
+    /Ball at row 6, column 4/u);
+}
+
 async function exerciseScenario(page, url, replayPath, expectedTransport, forceWorkerFailure) {
   const forceWorker = forceWorkerFailure ? `
     globalThis.__browserSmokeForcedWorkerAttempts = 0;
@@ -189,6 +236,7 @@ async function exerciseScenario(page, url, replayPath, expectedTransport, forceW
     "Move 1 of 11",
     "leaving the sandbox must restore the original edge selection",
   );
+  await checkRejectedImport(page, replayPath, dialogs, liveSourceShaBefore);
   assert.deepEqual(
     await page.evaluate("globalThis.__browserSmokeErrors"),
     [],

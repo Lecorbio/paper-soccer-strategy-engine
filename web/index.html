@@ -150,7 +150,7 @@
           <section id="liveDiagnostics" class="live-diagnostics" aria-labelledby="activeGameHeading"
             hidden>
             <div class="live-diagnostics-heading">
-              <h2 id="activeGameHeading">Opponent</h2>
+              <h2 id="activeGameHeading">Match details</h2>
               <button id="exportGameButton" type="button">Export game</button>
             </div>
             <p id="activeBotConfiguration" class="active-bot-configuration"></p>
@@ -173,7 +173,6 @@
           aria-labelledby="replaySetupHeading" aria-describedby="replaySetupHelp" hidden>
           <div class="setup-heading replay-setup-heading">
             <div>
-              <p class="eyebrow">Watch replay</p>
               <h2 id="replaySetupHeading">Choose a replay</h2>
             </div>
           </div>
@@ -195,86 +194,86 @@
           <details class="replay-options">
             <summary>Standard match settings</summary>
             <div class="replay-player-grid">
-            <div class="replay-player-card" role="group"
-              aria-labelledby="replayOnePlayerLabel">
-              <p id="replayOnePlayerLabel" class="replay-player-card-title">
-                Player 1 · attacks top
-              </p>
+              <div class="replay-player-card" role="group"
+                aria-labelledby="replayOnePlayerLabel">
+                <p id="replayOnePlayerLabel" class="replay-player-card-title">
+                  Player 1 · attacks top
+                </p>
 
-              <label class="compact-form-field" for="replayOneBotSelect">
-                <span>Bot</span>
-                <select id="replayOneBotSelect"></select>
-              </label>
+                <label class="compact-form-field" for="replayOneBotSelect">
+                  <span>Bot</span>
+                  <select id="replayOneBotSelect"></select>
+                </label>
 
-              <label id="replayOneSeedField" class="compact-form-field"
-                for="replayOneSeedInput">
-                <span>Seed</span>
-                <input id="replayOneSeedInput" type="text" inputmode="numeric"
-                  value="12345" autocomplete="off" spellcheck="false">
-              </label>
+                <label id="replayOneSeedField" class="compact-form-field"
+                  for="replayOneSeedInput">
+                  <span>Seed</span>
+                  <input id="replayOneSeedInput" type="text" inputmode="numeric"
+                    value="12345" autocomplete="off" spellcheck="false">
+                </label>
 
-              <label id="replayOneIterationsField" class="compact-form-field"
-                for="replayOneIterationsInput" hidden>
-                <span>New simulations per bot move</span>
-                <input id="replayOneIterationsInput" type="number" min="1" max="10000" step="1"
-                  value="2000" inputmode="numeric" autocomplete="off" disabled>
-              </label>
+                <label id="replayOneIterationsField" class="compact-form-field"
+                  for="replayOneIterationsInput" hidden>
+                  <span>Simulations per move</span>
+                  <input id="replayOneIterationsInput" type="number" min="1" max="10000" step="1"
+                    value="2000" inputmode="numeric" autocomplete="off" disabled>
+                </label>
 
-              <label id="replayOneDepthField" class="compact-form-field"
-                for="replayOneDepthInput" hidden>
-                <span>Possession-handoff depth</span>
-                <input id="replayOneDepthInput" type="number" min="1" max="64" step="1"
-                  value="6" inputmode="numeric" autocomplete="off" disabled>
-              </label>
+                <label id="replayOneDepthField" class="compact-form-field"
+                  for="replayOneDepthInput" hidden>
+                  <span>Depth in possessions</span>
+                  <input id="replayOneDepthInput" type="number" min="1" max="64" step="1"
+                    value="6" inputmode="numeric" autocomplete="off" disabled>
+                </label>
 
-              <label id="replayOneRank5Profile" class="compact-form-field" hidden>
-                <span>Difficulty</span>
-                <select id="replayOneLevel"><option value="fast">Fast · 50k</option></select>
-              </label>
+                <label id="replayOneRank5Profile" class="compact-form-field" hidden>
+                  <span>Difficulty</span>
+                  <select id="replayOneLevel"><option value="fast">Fast · 50k</option></select>
+                </label>
+              </div>
+
+              <div class="replay-player-card" role="group"
+                aria-labelledby="replayTwoPlayerLabel">
+                <p id="replayTwoPlayerLabel" class="replay-player-card-title">
+                  Player 2 · attacks bottom
+                </p>
+
+                <label class="compact-form-field" for="replayTwoBotSelect">
+                  <span>Bot</span>
+                  <select id="replayTwoBotSelect"></select>
+                </label>
+
+                <label id="replayTwoSeedField" class="compact-form-field"
+                  for="replayTwoSeedInput">
+                  <span>Seed</span>
+                  <input id="replayTwoSeedInput" type="text" inputmode="numeric"
+                    value="12346" autocomplete="off" spellcheck="false">
+                </label>
+
+                <label id="replayTwoIterationsField" class="compact-form-field"
+                  for="replayTwoIterationsInput" hidden>
+                  <span>Simulations per move</span>
+                  <input id="replayTwoIterationsInput" type="number" min="1" max="10000" step="1"
+                    value="2000" inputmode="numeric" autocomplete="off" disabled>
+                </label>
+
+                <label id="replayTwoDepthField" class="compact-form-field"
+                  for="replayTwoDepthInput" hidden>
+                  <span>Depth in possessions</span>
+                  <input id="replayTwoDepthInput" type="number" min="1" max="64" step="1"
+                    value="6" inputmode="numeric" autocomplete="off" disabled>
+                </label>
+
+                <label id="replayTwoRank5Profile" class="compact-form-field" hidden>
+                  <span>Difficulty</span>
+                  <select id="replayTwoLevel"><option value="fast">Fast · 50k</option></select>
+                </label>
+              </div>
             </div>
 
-            <div class="replay-player-card" role="group"
-              aria-labelledby="replayTwoPlayerLabel">
-              <p id="replayTwoPlayerLabel" class="replay-player-card-title">
-                Player 2 · attacks bottom
-              </p>
-
-              <label class="compact-form-field" for="replayTwoBotSelect">
-                <span>Bot</span>
-                <select id="replayTwoBotSelect"></select>
-              </label>
-
-              <label id="replayTwoSeedField" class="compact-form-field"
-                for="replayTwoSeedInput">
-                <span>Seed</span>
-                <input id="replayTwoSeedInput" type="text" inputmode="numeric"
-                  value="12346" autocomplete="off" spellcheck="false">
-              </label>
-
-              <label id="replayTwoIterationsField" class="compact-form-field"
-                for="replayTwoIterationsInput" hidden>
-                <span>New simulations per bot move</span>
-                <input id="replayTwoIterationsInput" type="number" min="1" max="10000" step="1"
-                  value="2000" inputmode="numeric" autocomplete="off" disabled>
-              </label>
-
-              <label id="replayTwoDepthField" class="compact-form-field"
-                for="replayTwoDepthInput" hidden>
-                <span>Possession-handoff depth</span>
-                <input id="replayTwoDepthInput" type="number" min="1" max="64" step="1"
-                  value="6" inputmode="numeric" autocomplete="off" disabled>
-              </label>
-
-              <label id="replayTwoRank5Profile" class="compact-form-field" hidden>
-                <span>Difficulty</span>
-                <select id="replayTwoLevel"><option value="fast">Fast · 50k</option></select>
-              </label>
-            </div>
-          </div>
-
-          <p class="setup-help">
-            Player 1 moves first. Generation stops after 512 moves.
-          </p>
+            <p class="setup-help">
+              Player 1 moves first. Generation stops after 512 moves.
+            </p>
           </details>
           <p id="replaySetupError" class="form-error" role="alert" aria-atomic="true"></p>
           <p id="replayGenerationStatus" class="generation-status" role="status"

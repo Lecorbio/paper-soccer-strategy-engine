@@ -205,6 +205,29 @@
     }
   }
 
+  function validatePlayers(players) {
+    // Older replays may omit either seat or use a plain label. Keep
+    // provenance fields intact and check what the viewer will display.
+    if (players == null) return;
+    if (typeof players !== "object" || Array.isArray(players)) {
+      throw new Error("Replay players must be an object.");
+    }
+    for (const seat of ["one", "two"]) {
+      const player = players[seat];
+      if (player == null || typeof player === "string") continue;
+      if (typeof player !== "object" || Array.isArray(player)) {
+        throw new Error("Replay player " + seat + " must be a label or an object.");
+      }
+      if (player.kind != null && typeof player.kind !== "string") {
+        throw new Error("Replay player " + seat + " kind must be a string.");
+      }
+      if (player.seed != null && typeof player.seed !== "string" &&
+          !Number.isInteger(player.seed)) {
+        throw new Error("Replay player " + seat + " seed must be a string or integer.");
+      }
+    }
+  }
+
   function prepareReplay(document) {
     const sourceReplay = cloneJson(sourceReplayFrom(document));
     const sourceSchema = sourceReplay.schema ?? REPLAY_V1_SCHEMA;
@@ -227,6 +250,7 @@
                (rules.blockedRule !== undefined && rules.blockedRule !== "playerToMoveLoses")) {
       throw new Error("Replays v1 and v2 require Standard goal and blocking rules.");
     }
+    validatePlayers(sourceReplay.players);
     if (!Array.isArray(sourceReplay.moves)) {
       throw new Error("The replay moves must be an array.");
     }
@@ -776,7 +800,7 @@
       if (backendPromise) {
         return backendPromise;
       }
-      backendPromise = createWorkerBackend().then(function (created) {
+      const pending = createWorkerBackend().then(function (created) {
         backend = created;
         transport = "worker";
         emit({ type: "transport", transport });
@@ -791,16 +815,22 @@
         emit({ type: "transport", transport, workerError });
         return created;
       });
-      return backendPromise;
+      backendPromise = pending;
+      // Share startup only while pending or successful. A later import can
+      // retry a failed load without reloading the page or losing the match.
+      pending.catch(function () {
+        if (backendPromise === pending) backendPromise = null;
+      });
+      return pending;
     }
 
     function begin(kind, document, mode) {
-      closeSandbox();
-      cancel();
       const prepared = prepareReplay(document);
       if (kind === "start") {
         requireStandardReview(prepared.sourceSchema);
       }
+      closeSandbox();
+      cancel();
       const sessionId = nextSessionId();
       let resolve;
       let reject;
@@ -893,8 +923,6 @@
         return begin("validate", document, ReviewMode.Fast);
       },
       async startManual(document, ply) {
-        closeSandbox();
-        cancel();
         const prepared = prepareReplay(document);
         if (prepared.sourceSchema !== REPLAY_V3_SCHEMA) {
           throw new Error("Manual variations require a CodinGame replay.");
@@ -902,6 +930,7 @@
         if (!Number.isInteger(ply) || ply < 0 || ply > prepared.moves.length) {
           throw new Error("Variation ply is outside the source replay.");
         }
+        cancel();
         return sandboxCommand("sandbox-manual", { prepared, ply }, true);
       },
       startSandbox(possession) {
