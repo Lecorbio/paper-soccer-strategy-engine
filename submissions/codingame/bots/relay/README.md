@@ -1,6 +1,6 @@
 # Relay
 
-[**Standalone C++20 bot**](submission.cpp) · [Leaderboard and replays](../../../../docs/results/relay/README.md) · [Experiments](EXPERIMENTS.md) · [Search and training code](../../research/relay/README.md)
+[**Standalone C++20 bot**](submission.cpp) · [Leaderboard and replays](../../../../results/relay/2026-12-27/README.md) · [Experiments](EXPERIMENTS.md) · [Search and training code](../../research/relay/README.md)
 
 Paste the entire source into the C++ editor for [Paper soccer](https://www.codingame.com/ide/puzzle/paper-soccer).
 The network is embedded in the program. No files, packages or model download
@@ -8,14 +8,14 @@ are needed at game time.
 
 ## Results
 
-![CodinGame Paper Soccer, rank 1 of 263](leaderboard.jpg)
+![CodinGame Paper Soccer, rank 1 of 263](../../../../results/relay/2026-12-27/leaderboard.jpg)
 
 Lecorbio finished **#1 of 263** with a rating of **46.62**, ahead of
 jacek at 46.34. All 90 calibration games had finished when these standings
 were recorded on 27 December 2026 at 02:57 UTC. This was submission
 `42121201`. Arena positions change as more games finish.
 
-![Standings showing Lecorbio first, jacek second and Yizhi1026 third](standings.jpg)
+![Standings showing Lecorbio first, jacek second and Yizhi1026 third](../../../../results/relay/2026-12-27/standings.jpg)
 
 | Seat | Wins | Losses | Win rate |
 | --- | ---: | ---: | ---: |
@@ -27,7 +27,7 @@ The local referee confirmed the winner from the moves in 82 games.
 Relay scored 54 goals, blocked the other player 10 times and won three
 games through opponents' own goals. Five invalid turns and three timeouts
 by opponents accounted for the other eight wins. Relay had no invalid
-turns or timeouts. See the [arena record](arena.json).
+turns or timeouts. See the [arena record](../../../../results/relay/2026-12-27/arena.json).
 
 Relay went 4–3 against jacek and 6–0 against Yizhi1026. Compare its
 [55-turn win from kickoff](https://www.codingame.com/share-replay/954113890)
@@ -46,7 +46,7 @@ whole turn as one action, keeping the player unchanged through rebounds.
 It first looks for a legal scoring trail. At a handover, it checks whether
 the other side can score immediately or has any safe landing available.
 
-See [turn 46 against jacek](../../../../docs/results/relay/README.md#one-turn-19-rebounds)
+See [turn 46 against jacek](../../../../results/relay/2026-12-27/README.md#one-turn-19-rebounds)
 for an example. Relay chose a single turn spanning 20 edges.
 
 ### Search and reply selection

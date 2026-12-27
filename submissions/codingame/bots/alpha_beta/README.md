@@ -18,7 +18,8 @@ results below describe its measured status.
 ## Results
 
 The last fully measured baseline ranked 8 of 206 with a score of 42.32. This is a
-historical platform result.
+historical platform result with no recorded observation date. The [19 July 2026
+record](../../../../results/README.md) covers an earlier version.
 
 See the [frozen local
 leaderboard](../../../../benchmarks/codingame_leaderboard/README.md) for comparisons

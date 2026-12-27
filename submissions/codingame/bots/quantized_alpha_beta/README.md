@@ -1,12 +1,12 @@
 # Quantized alpha-beta
 
 A compact value network guides complete-turn alpha-beta search. This bot
-reached **rank 2 of 212 players** on **9 October 2026**.
+reached **rank 2 of 212 players** on **[9 October 2026](../../../../results/quantized_alpha_beta/2026-10-09/README.md)**.
 
-![Recorded CodinGame rank 2 of 212](leaderboard.png)
+![Recorded CodinGame rank 2 of 212](../../../../results/quantized_alpha_beta/2026-10-09/leaderboard.png)
 
 The source is the same bot that completed the
-[27 September calibration and local confirmation](history/2026-09-27/README.md).
+[27 September calibration and local confirmation](../../../../results/quantized_alpha_beta/2026-09-27/README.md).
 The later rank is a dated leaderboard observation; it does not represent a new
 qualification or win-rate estimate.
 
@@ -44,8 +44,8 @@ exact source SHA-256 is:
 
 ## Results and history
 
-The [manifest](manifest.json) preserves the source identity and rank-2
-observation. The [earlier results](history/2026-09-27/README.md) include the
+The [manifest](../../../../results/quantized_alpha_beta/2026-10-09/manifest.json) preserves the source identity and rank-2
+observation. The [earlier results](../../../../results/quantized_alpha_beta/2026-09-27/README.md) include the
 completed calibration, paired local confirmation, and experiment report.
 Source binding used an independent editor copyback; CodinGame does not expose
 a remote source digest.

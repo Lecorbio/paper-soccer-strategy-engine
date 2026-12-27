@@ -105,13 +105,14 @@ API.
 
 ## CodinGame referee and leaderboard boundaries
 
-The [featured standalone bot](../submissions/codingame/bots/quantized_alpha_beta/README.md)
-records the best observed platform rank, **2 of 212 players** on 9 October 2026.
-It uses a 6,301 → 12 → 8 → 1 four-bit value network within complete-turn
-alpha-beta search. The registered `rank_4` and `rank_5` sources retain their
-historical results; `rank_5` remains the source of the separately named
-Rank5Derived demo adapter. The 22-bot offline leaderboard is a distinct frozen
-roster and does not include the newer immutable release.
+[Relay](../results/relay/2026-12-27/README.md) ranked **1 of 263** on
+27 December 2026 using neural best-first search and progressive widening.
+[Quantized alpha-beta](../results/quantized_alpha_beta/2026-10-09/README.md)
+ranked **2 of 212** on 9 October 2026 using a 6,301 → 12 → 8 → 1 four-bit
+value network within complete-turn alpha-beta search. Both releases postdate
+the frozen 22-bot offline leaderboard. The registered `rank_4` and `rank_5`
+sources retain their historical results. The latter supplies the Rank5Derived
+demo adapter.
 
 The CodinGame leaderboard deliberately exercises the generated standalone
 submissions rather than adapting their search code to the arena API. For each

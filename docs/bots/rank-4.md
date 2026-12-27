@@ -18,8 +18,8 @@ results below describe its measured status.
 
 ## Results
 
-History version 56 ranked 4 of 208: 66 wins and 24 losses over 90 games, score
-44.29750553418035. It is a historical snapshot, not the latest bot.
+On 9 August 2026, history version 56 ranked 4 of 208 after 66 wins and
+24 losses, with a score of 44.29750553418035. See the [dated observations](../../results/README.md).
 
 See the [frozen local
 leaderboard](../../benchmarks/codingame_leaderboard/README.md) for comparisons

@@ -5,17 +5,17 @@ from complete-turn alpha-beta search to neural tree search and exact rebound
 proofs. Each bot has its own source, tests, and design notes.
 
 Start with **[Relay](bots/relay/README.md)**, which finished calibration at
-**rank 1 of 263** on **27 December 2026**. It uses progressive widening and a
+**[rank 1 of 263](../../results/relay/2026-12-27/README.md)** on **27 December 2026**. It uses progressive widening and a
 compact network trained on self-play positions. Its
 [research tools](research/relay/README.md) include a native match runner,
 training and model compression.
 
 [Quantized alpha-beta](bots/quantized_alpha_beta/README.md) reached
-**rank 2 of 212 players** on **9 October 2026**.
+**[rank 2 of 212 players](../../results/quantized_alpha_beta/2026-10-09/README.md)** on **9 October 2026**.
 Its [standalone source](bots/quantized_alpha_beta/submission.cpp)
 is 99,032 ASCII characters and uses a four-bit value network with complete-turn
 alpha-beta search. The earlier
-[27 September record](bots/quantized_alpha_beta/history/2026-09-27/README.md)
+[27 September record](../../results/quantized_alpha_beta/2026-09-27/README.md)
 contains the same source. These results are dated observations. Ratings and
 positions change as more games finish.
 

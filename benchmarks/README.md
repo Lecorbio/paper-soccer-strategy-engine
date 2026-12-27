@@ -12,9 +12,9 @@ states its rules, comparison method, and the limits of its conclusions.
 | Large teacher | Local strength, response time, and retained model quality | [Teacher report](large_teacher_campaign/REPORT.md) |
 | Compact value models | Teacher distillation and a completed training experiment | [Training outcome](compact_value_bfm/TRAINED_V2_OUTCOME.md) |
 
-The [featured standalone bot](../submissions/codingame/bots/quantized_alpha_beta/README.md)
-records the best observed public result, rank 2 of 212 on 9 October 2026.
-That dated platform result is separate from these local measurements.
+[Relay](../results/relay/2026-12-27/README.md) ranked first of 263 on
+27 December 2026. The [competition records](../results/README.md) list
+CodinGame observations separately from these local measurements.
 
 The [experiment catalog](../docs/campaigns.md) also covers studies that did not
 produce a stronger bot. Their negative results and incomplete stages remain

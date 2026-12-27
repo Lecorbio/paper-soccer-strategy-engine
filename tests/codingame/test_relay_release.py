@@ -10,15 +10,16 @@ from pathlib import Path
 
 CG = Path(__file__).resolve().parents[2] / "submissions" / "codingame"
 BOT = CG / "bots" / "relay"
-PUBLIC_RECORD = CG.parents[1] / "docs" / "results" / "relay"
+PUBLIC_RECORD = CG.parents[1] / "results" / "relay" / "2026-12-27"
 
 
 class RelayRelease(unittest.TestCase):
     def test_artifacts(self):
         source = (BOT / "submission.cpp").read_bytes()
         descriptor = json.loads((BOT / "submission.json").read_text())
-        arena = json.loads((BOT / "arena.json").read_text())
-        self.assertEqual(arena, json.loads((PUBLIC_RECORD / "arena.json").read_text()))
+        arena = json.loads((PUBLIC_RECORD / "arena.json").read_text())
+        self.assertEqual(arena["observed_at_utc"], "2026-12-27T02:57:09+00:00")
+        self.assertEqual(arena["submission_id"], 42121201)
         self.assertTrue(source.isascii())
         self.assertEqual(len(source), arena["source_ascii_bytes"])
         self.assertLessEqual(len(source), descriptor["source_limit"])
@@ -27,15 +28,14 @@ class RelayRelease(unittest.TestCase):
                 hashlib.sha256(source).hexdigest(), record["source_sha256"]
             )
         for name in ("leaderboard", "standings"):
-            image = (BOT / f"{name}.jpg").read_bytes()
-            self.assertEqual(image, (PUBLIC_RECORD / f"{name}.jpg").read_bytes())
+            image = (PUBLIC_RECORD / f"{name}.jpg").read_bytes()
             self.assertTrue(image.startswith(b"\xff\xd8\xff"))
             self.assertEqual(
                 hashlib.sha256(image).hexdigest(), arena[f"{name}_jpeg_sha256"]
             )
 
     def test_calibration(self):
-        result = json.loads((BOT / "arena.json").read_text())
+        result = json.loads((PUBLIC_RECORD / "arena.json").read_text())
         # Additional games can take the platform's counter past 100.
         self.assertGreaterEqual(result["progress_percent"], 100)
         self.assertFalse(result.get("in_progress", False))

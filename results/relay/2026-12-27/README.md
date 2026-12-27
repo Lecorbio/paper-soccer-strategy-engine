@@ -1,4 +1,4 @@
-[Paper Soccer Strategy Engine](../../../README.md) / [Results](../../README.md#results)
+[Paper Soccer Strategy Engine](../../../README.md) / [Results](../../README.md)
 
 # Relay · First place on CodinGame
 
@@ -15,7 +15,7 @@ who placed third.
 <p align="center">
   <img src="standings.jpg" width="700" alt="Top four on CodinGame. Lecorbio 46.62, jacek 46.34, Yizhi1026 43.83 and Miek93 43.26.">
   <br>
-  <em>CodinGame standings at 02:57 UTC, after all 90 games.</em>
+  <em>CodinGame standings at 02:57:09 UTC, after all 90 games.</em>
 </p>
 
 [Rank screenshot](leaderboard.jpg) · [Top four](standings.jpg) · [Arena record](arena.json) · [Live leaderboard](https://www.codingame.com/multiplayer/bot-programming/paper-soccer/leaderboard)
@@ -51,8 +51,8 @@ games decided on the pitch. The other eight ended in forfeits.
 
 ## From 21st to first
 
-The [October runner-up](../../../submissions/codingame/bots/quantized_alpha_beta/README.md)
-placed 21st when we ran it again in December. Relay entered at 16th, reached
+In the 26–27 December 2026 series, the [October runner-up](../../quantized_alpha_beta/2026-10-09/README.md)
+placed 21st. Relay entered at 16th, reached
 the top five on its second attempt and spent five consecutive runs in
 second place before taking the lead.
 
@@ -83,7 +83,9 @@ rating of the series, 47.13, while another player still led the leaderboard.
 
 ## About this record
 
+[Bot guide](../../../submissions/codingame/bots/relay/README.md) · [Run notes](../../../submissions/codingame/bots/relay/EXPERIMENTS.md)
+
 The [arena record](arena.json) preserves the observation time, submission ID,
 match totals, replay links and SHA-256 hashes of both screenshots and the
-99,984-byte C++ program. The hash identifies the local copy checked against
+[99,984-byte C++ program](../../../submissions/codingame/bots/relay/submission.cpp). The hash identifies the local copy checked against
 the editor before submission. The live standings can change as new games finish.

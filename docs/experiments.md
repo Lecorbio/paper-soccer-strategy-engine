@@ -394,13 +394,17 @@ a separate MCTS measurement and does not measure quiescence or Rank5Derived.
 
 ## CodinGame evidence
 
-The [featured standalone bot](../submissions/codingame/bots/quantized_alpha_beta/README.md)
+[Relay](../results/relay/2026-12-27/README.md) ranked **1 of 263** on
+27 December 2026 after 75 wins and 15 losses in CodinGame calibration.
+See the [competition records](../results/README.md) for all dated observations.
+
+[Quantized alpha-beta](../results/quantized_alpha_beta/2026-10-09/README.md)
 records **rank 2 of 212 players**, observed on 9 October 2026. Its exact source
 and archived leaderboard status screenshot are published together. The source
 is unchanged from the 27 September rank-3 release; this later observation is
 not a new formal qualification or a new paired strength estimate.
 
-The historical `rank_4` generated source records:
+The 9 August 2026 observation of `rank_4` records
 history version 56, agent `6604719`, submission `41114327`, rank 4 of 208 with
 score `44.29750553418035` after a completed 66-24 batch. Its maintained local
 source is 98,624 characters with SHA-256
@@ -412,7 +416,8 @@ remote SHA-256 measurement. See the
 [experiment history](../submissions/codingame/bots/rank_4/EXPERIMENTS.md).
 
 The immutable predecessor remains important for demo provenance: `rank_5`
-history version 26, agent `6561779`, submission `41015554`, ranked 5 of 206 with
+history version 26, agent `6561779`, submission `41015554`, ranked 5 of 206
+(observation date unknown) with
 score `42.42773147296124` after a completed 57-33 batch. Its generated source
 SHA-256 is `f29959c4b6db6225de4e3913ee1eb020c7adf4e5363cabff545bfa275d0dce29`.
 `Rank5DerivedBot` adapts the historical rank-5 source to different browser

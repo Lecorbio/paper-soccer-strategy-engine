@@ -17,7 +17,8 @@ results below describe its measured status.
 
 ## Results
 
-History version 26 ranked 5 of 206 with score 42.42773147296124. The generated source is
+History version 26 ranked 5 of 206 with score 42.42773147296124. The
+[observation date](../../../../results/README.md#earlier-arena-records) is unknown. The generated source is
 93,005 ASCII characters.
 
 See the [frozen local

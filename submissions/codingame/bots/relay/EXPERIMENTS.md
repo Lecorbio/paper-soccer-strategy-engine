@@ -2,7 +2,7 @@
 
 These are completed CodinGame calibrations for Lecorbio on 26 and
 27 December 2026 UTC. The [live leaderboard](https://www.codingame.com/multiplayer/bot-programming/paper-soccer/leaderboard)
-changes as the other players submit. The [arena record](arena.json)
+changes as the other players submit. The [arena record](../../../../results/relay/2026-12-27/arena.json)
 identifies the exact source included in this directory.
 
 | Submission | Main change | Wins | Losses | Rating | Rank |
@@ -41,7 +41,7 @@ The winning version went 4–3 against the runner-up and 6–0 against
 the third-place player, Yizhi1026. It widened from 32 to 96, 288 and
 864 replies, giving more weight to the search result after reaching
 the final stage. It also tried new responses to straight attacks.
-The [final standings](standings.jpg) show the 0.28-point margin.
+The [final standings](../../../../results/relay/2026-12-27/standings.jpg) show the 0.28-point margin.
 
 ## What changed in local matches
 

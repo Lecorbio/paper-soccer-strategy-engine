@@ -6,29 +6,30 @@ interpret a diagnostic as a passing qualification.
 
 ## Recorded public results
 
-[Relay](results/relay/README.md) reached **rank 1 of 263** on 27 December 2026
-with 75 wins in 90 games. The [rank display](results/relay/leaderboard.jpg)
-records the field size. The [standings](results/relay/standings.jpg) show the
-top four players and their ratings. The [arena record](results/relay/arena.json)
+[Relay](../results/relay/2026-12-27/README.md) reached **rank 1 of 263** on 27 December 2026
+with 75 wins in 90 games. The [rank display](../results/relay/2026-12-27/leaderboard.jpg)
+records the field size. The [standings](../results/relay/2026-12-27/standings.jpg) show the
+top four players and their ratings. The [arena record](../results/relay/2026-12-27/arena.json)
 ties both images and the source digest to submission `42121201`.
 
-The [quantized alpha-beta record](../submissions/codingame/bots/quantized_alpha_beta/README.md)
-records **rank 2 of 212 players** on CodinGame Paper Soccer. It includes the
+[Quantized alpha-beta](../results/quantized_alpha_beta/2026-10-09/README.md)
+records **rank 2 of 212 players** on 9 October 2026. It includes the
 exact standalone source, a crop of the archived leaderboard status screenshot,
 and public provenance metadata. The source SHA-256 is
 `78e731a81ce7cc702a200d0832a6c75e967a11b12452051724ab1387c226e4b8`.
 
-The same bytes were released at rank 3/211 on 27 September. The later snapshot
+The same bytes were released at rank 3/211 on [27 September 2026](../results/quantized_alpha_beta/2026-09-27/README.md). The later snapshot
 does not replace that calibration record or establish new formal qualification.
-Full game transcripts and private campaign material remain private.
+The September calibration includes published move sequences. Private campaign
+files and raw captures stay outside the repository.
 
 ## Where evidence lives
 
 - `benchmarks/` contains curated reports, compact data, and reproducibility tools.
 - `submissions/codingame/` contains contest source artifacts and bot-specific
   ledgers. Historical public ranks belong to those exact artifacts.
-- Most `results/` output is ignored local data. The tracked hybrid and arena
-  evidence collections are explicit exceptions to that rule.
+- [Results](../results/README.md) indexes dated arena records and preserved
+  research collections. Most local output is ignored.
 - Detached historical worktrees preserve local models, source snapshots,
   environments, and binaries at paths referenced by receipts.
 - A verified private cleanup bundle preserves every pre-cleanup branch tip and
