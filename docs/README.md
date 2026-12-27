@@ -17,6 +17,7 @@ Start with the [project overview](../README.md), then choose a path below.
 
 ## Results
 
+- [Relay on CodinGame](results/relay/README.md) reached first place out of 263 players. See the leaderboard, match replays and all 12 December runs.
 - [Four-bot benchmark study](../benchmarks/flagship_study/REPORT.md): 4,800 color-swapped games under demo rules.
 - [Local contest leaderboard](../benchmarks/codingame_leaderboard/README.md): a frozen 22-bot, 990-game comparison.
 - [Game Review evaluation](../benchmarks/game_review_gate/REPORT.md): analysis quality and native/WebAssembly measurements.

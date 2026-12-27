@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 392" width="840" height="392" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Relay against jacek, turn 46</title>
+  <desc id="description">The pitch is rotated so Relay attacks right. The green trail follows all 20 edges, from the white ball to the gold stop. Gray edges were already used.</desc>
+  <rect width="840" height="392" fill="#101d2b" rx="16"/>
+  <path d="M76 36H476V156H516V236H476V356H76V236H36V156H76Z" fill="#192d3e" stroke="#8ba6bc" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M476 156H516V236H476" fill="#ffce6122" stroke="#ffce61" stroke-width="3"/>
+  <path d="M276 36V356 M76 156V236 M476 156V236" stroke="#3b5568" stroke-dasharray="4 4"/>
+  <circle cx="276" cy="196" r="52" stroke="#354d5e" fill="none"/>
+  <defs><pattern id="grid" width="40" height="40" x="16" y="16" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="2.4" fill="#7c97ae"/></pattern></defs>
+  <rect x="72" y="32" width="408" height="328" fill="url(#grid)"/>
+  <polyline points="276,196 316,236 316,196 356,156 396,156 396,196 356,156 316,116 356,116 396,156 396,116 356,116 356,156 396,116 436,76 436,36 476,76 436,76 396,76 356,36 356,76 396,36 396,76 396,116 356,76 316,116 276,116 276,76 236,36 196,76 156,116 116,76 156,36 196,76 236,76 276,36 276,76 236,76 196,36 196,76 196,116 236,76 276,116 236,116 196,116 156,116 156,156 196,116 236,156 236,116 196,76 156,76 156,116 196,156 236,156 276,196 236,236 236,196 196,236 236,236 276,236 236,196 276,196 316,196 276,236 316,236 316,276 356,316 396,276 436,316 476,316 436,356 436,316 396,356 356,316 356,356 396,316 396,276 396,236 356,196 396,196 356,236 316,196 356,196 356,236 316,276 276,236 276,276 236,316 196,356 156,316 156,276 196,236 196,276 156,276 116,236 156,236 196,276 236,236 196,196 196,236 236,276 276,236 276,196 316,156" fill="none" stroke="#627e95" stroke-width="2.6" stroke-linejoin="round"/>
+  <polyline points="316,156 356,116 356,76 316,36 276,76 236,116 196,156 236,196 196,196 156,156 196,156 196,196 236,156 276,116 316,156 356,196 316,236 356,236 396,236 396,196 436,156" fill="none" stroke="#101d2b" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="316,156 356,116 356,76 316,36 276,76 236,116 196,156 236,196 196,196 156,156 196,156 196,196 236,156 276,116 316,156 356,196 316,236 356,236 396,236 396,196 436,156" fill="none" stroke="#55e8b3" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(336 136) rotate(-45)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(356 96) rotate(-90)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(336 56) rotate(-135)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(296 56) rotate(135)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(256 96) rotate(135)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(216 136) rotate(135)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(226 186) rotate(45)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(216 196) rotate(180)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(176 176) rotate(-135)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(176 156) rotate(0)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(196 186) rotate(90)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(216 176) rotate(-45)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(256 136) rotate(-45)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(296 136) rotate(45)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(336 176) rotate(45)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(336 216) rotate(135)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(336 236) rotate(0)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(376 236) rotate(0)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(396 216) rotate(-90)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-4 -5L4 0L-4 5" transform="translate(416 176) rotate(-45)" fill="none" stroke="#55e8b3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="316" cy="156" r="8" fill="#fff" stroke="#101d2b" stroke-width="3"/>
+  <circle cx="436" cy="156" r="9" fill="#ffce61" stroke="#101d2b" stroke-width="3"/>
+  <path d="M552 32V360" stroke="#354d5e"/>
+  <text x="581" y="58" text-anchor="start" fill="#55e8b3" font-size="15" font-weight="bold" letter-spacing="2">TURN 46 OF 52</text>
+  <text x="580" y="106" text-anchor="start" fill="#fff" font-size="33" font-weight="bold">19 rebounds</text>
+  <text x="581" y="137" text-anchor="start" fill="#a9bfd2" font-size="19">Relay  vs  jacek</text>
+  <path d="M581 163H804" stroke="#354d5e"/>
+  <circle cx="591" cy="193" r="6" fill="#fff" stroke="none" stroke-width="0"/>
+  <text x="616" y="199" text-anchor="start" fill="#edf6ff" font-size="17">Start of turn</text>
+  <path d="M583 227h17" stroke="#55e8b3" stroke-width="4" stroke-linecap="round"/>
+  <text x="616" y="233" text-anchor="start" fill="#edf6ff" font-size="17">Relay’s path</text>
+  <circle cx="591" cy="261" r="6" fill="#ffce61" stroke="none" stroke-width="0"/>
+  <text x="616" y="267" text-anchor="start" fill="#edf6ff" font-size="17">End of turn</text>
+  <path d="M583 295h17" stroke="#748da2" stroke-width="4" stroke-linecap="round"/>
+  <text x="616" y="301" text-anchor="start" fill="#edf6ff" font-size="17">Used edges</text>
+  <text x="581" y="353" text-anchor="start" fill="#ffce61" font-size="14" font-weight="bold" letter-spacing="1.5">RELAY ATTACKS</text>
+  <path d="M735 348H799L792 342M799 348L792 354" stroke="#ffce61" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

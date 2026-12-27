@@ -1,9 +1,10 @@
 # Bot catalog
 
-All 24 standalone bots are listed here by strategy. Start with
-**[Quantized alpha-beta](quantized_alpha_beta/README.md)** for the strongest
-recorded platform result, or choose a simpler baseline to study the search.
-Every source link opens a self-contained C++20 program.
+All 24 standalone bots are listed here by strategy. Each source link opens
+a self-contained C++20 program. Start with the October runner-up,
+**[Quantized alpha-beta](quantized_alpha_beta/README.md)**, or see the
+[December leaderboard and match replays](../../../docs/results/relay/README.md)
+from Relay's first-place run.
 
 ## Alpha-beta and learned evaluation
 

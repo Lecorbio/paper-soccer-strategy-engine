@@ -1,8 +1,7 @@
 # Quantized alpha-beta
 
-A compact value network guides complete-turn alpha-beta search. This is the
-strongest recorded CodinGame bot in the repository: **rank 2 of 212 players**,
-observed on **9 October 2026**.
+A compact value network guides complete-turn alpha-beta search. This bot
+reached **rank 2 of 212 players** on **9 October 2026**.
 
 ![Recorded CodinGame rank 2 of 212](leaderboard.png)
 

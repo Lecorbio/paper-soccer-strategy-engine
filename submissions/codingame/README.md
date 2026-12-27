@@ -4,14 +4,17 @@ Standalone C++20 bots for [Paper Soccer on CodinGame](https://www.codingame.com/
 from complete-turn alpha-beta search to neural tree search and exact rebound
 proofs. Each bot has its own source, tests, and design notes.
 
-Start with **[Quantized alpha-beta](bots/quantized_alpha_beta/README.md)**, the
-bot behind the best recorded result: **rank 2 of 212 players**, observed on
-**9 October 2026**. Its [standalone source](bots/quantized_alpha_beta/submission.cpp)
+**[Relay](../../docs/results/relay/README.md)** reached **rank 1 of 263** on
+**27 December 2026**. The result page includes the leaderboard, three replays
+and the ratings from 12 rounds of calibration.
+
+**[Quantized alpha-beta](bots/quantized_alpha_beta/README.md)** reached
+**rank 2 of 212 players** on **9 October 2026**.
+Its [standalone source](bots/quantized_alpha_beta/submission.cpp)
 is 99,032 ASCII characters and uses a four-bit value network with complete-turn
 alpha-beta search. The earlier
 [27 September record](bots/quantized_alpha_beta/history/2026-09-27/README.md)
-contains the same source. These are dated platform observations; they do not
-promise a current rank.
+contains the same source. Ratings and positions change as more games finish.
 
 **[Browse all 24 bots](bots/README.md)** ·
 **[Local comparison results](../../benchmarks/codingame_leaderboard/README.md)** ·

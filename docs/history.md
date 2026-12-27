@@ -4,7 +4,13 @@ The current guides organize the repository; frozen records describe what was
 actually run. Do not rewrite an old result to fit a newer implementation or
 interpret a diagnostic as a passing qualification.
 
-## Best recorded public result
+## Recorded public results
+
+[Relay](results/relay/README.md) reached **rank 1 of 263** on 27 December 2026
+with 75 wins in 90 games. The [rank display](results/relay/leaderboard.jpg)
+records the field size. The [standings](results/relay/standings.jpg) show the
+top four players and their ratings. The [arena record](results/relay/arena.json)
+ties both images and the source digest to submission `42121201`.
 
 The [quantized alpha-beta record](../submissions/codingame/bots/quantized_alpha_beta/README.md)
 records **rank 2 of 212 players** on CodinGame Paper Soccer. It includes the

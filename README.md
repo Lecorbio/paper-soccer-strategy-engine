@@ -1,21 +1,38 @@
 # Paper Soccer Strategy Engine
 
-A C++20 engine for a small game with a surprisingly large search space. Play
-paper soccer in the browser, inspect complete-turn decisions, or compare
-standalone CodinGame bots with the native match runner.
-
 [![CI and Pages](https://github.com/Lecorbio/paper-soccer-strategy-engine/actions/workflows/pages.yml/badge.svg)](https://github.com/Lecorbio/paper-soccer-strategy-engine/actions/workflows/pages.yml)
 [![MIT License](https://img.shields.io/github/license/Lecorbio/paper-soccer-strategy-engine)](LICENSE)
+
+Play paper soccer in the browser, follow a C++20 engine through a chain of
+rebounds, or pit standalone CodinGame bots against each other.
 
 **[Play the demo](https://lecorbio.github.io/paper-soccer-strategy-engine/)**
 · **[Explore the bots](submissions/codingame/bots/README.md)**
 · **[Read the documentation](docs/README.md)**
 
-![Paper Soccer match with the board, move history, and search diagnostics](docs/assets/expert-game.png)
+## 🏆 First place on CodinGame
 
-The [quantized alpha-beta bot](submissions/codingame/bots/quantized_alpha_beta/README.md)
-reached **rank 2 of 212 players** on CodinGame, recorded on **9 October 2026**.
-The exact standalone source and dated leaderboard evidence are included.
+[**Relay**](docs/results/relay/README.md) ranked **1st of 263** in Paper Soccer
+on 27 December 2026. Playing as **Lecorbio**, it won **75 of 90 games** (83.3%)
+and edged out jacek by **0.28 points**.
+
+<p align="center">
+  <a href="docs/results/relay/README.md"><img src="docs/results/relay/standings.jpg" alt="CodinGame Paper Soccer standings on 27 December 2026. Lecorbio leads with 46.62, followed by jacek with 46.34, Yizhi1026 with 43.83 and Miek93 with 43.26." width="700"></a>
+</p>
+
+<p align="center">
+  <a href="docs/results/relay/README.md"><strong>Leaderboard and match record</strong></a> ·
+  <a href="https://www.codingame.com/share-replay/954108089">Watch Relay beat the runner-up</a> ·
+  <a href="docs/results/relay/README.md#from-21st-to-first">From 21st to first</a>
+</p>
+
+## Play and review a game
+
+[Open the demo](https://lecorbio.github.io/paper-soccer-strategy-engine/)
+to play against the engine. Step back through the move history to see which
+turns it considered and where the evaluation changed.
+
+![Paper Soccer match with the board, move history, and search diagnostics](docs/assets/expert-game.png)
 
 ## Inside the engine
 
@@ -81,13 +98,14 @@ See [development](docs/development.md) for focused checks and
 
 | Comparison | Recorded result |
 | --- | --- |
-| [CodinGame](submissions/codingame/bots/quantized_alpha_beta/README.md) | Best observed rank: 2 of 212, on 9 October 2026. |
+| [Relay on CodinGame](docs/results/relay/README.md) | Rank 1 of 263 on 27 December 2026. |
+| [Quantized alpha-beta on CodinGame](submissions/codingame/bots/quantized_alpha_beta/README.md) | Rank 2 of 212 on 9 October 2026. |
 | [Four-bot study](benchmarks/flagship_study/REPORT.md) | 4,800 games from 2,400 color-swapped opening pairs under demo rules. |
 | [Local contest leaderboard](benchmarks/codingame_leaderboard/README.md) | 990 protocol-faithful games across a frozen 22-bot roster. |
 | [Game Review evaluation](benchmarks/game_review_gate/REPORT.md) | Selected the deep 400k-node analysis profile with native and WebAssembly checks. |
 
 Platform ranks are dated observations. The local leaderboard uses its own
-frozen roster and scoring model; it is a separate measurement. Completed
+frozen roster and scoring model. Completed
 training experiments, including negative results, are indexed in the
 [research archive](docs/archive/README.md).
 
